@@ -1,0 +1,199 @@
+import React, { useContext, useEffect, useState } from 'react'
+import { ShopContext } from '../context/ShopContext'
+import { assets } from '../assets/assets'
+import Title from '../components/Title'
+import ProductItem from '../components/ProductItem'
+
+const Accessories = () => {
+
+  const [filterProducts,setFilterProducts]=useState([])
+  const {products,search,showSearch} =useContext(ShopContext)
+  const [showFilter,setShowFilter]=useState(false)
+  const[accessoriesCategory,setAccessoriesCategory]=useState([])
+  const[accessoriessubCategory,setAccessoriessubCategory]=useState([])
+  const[sortType,setSortType]=useState('relavant')
+
+    const [color,setColor]=useState([])
+  
+  
+
+  const toggleCategory=(e)=>{
+    if(accessoriesCategory.includes(e.target.value)){
+      setAccessoriesCategory(prev=>prev.filter(item=>item!==e.target.value))
+    }else{
+      setAccessoriesCategory(prev=>[...prev,e.target.value])
+    }
+  }
+
+  const toggleSubCategory=(e)=>{
+    if(accessoriessubCategory.includes(e.target.value)){
+      setAccessoriessubCategory(prev=>prev.filter(item=>item!==e.target.value))
+    }else{
+      setAccessoriessubCategory(prev=>[...prev,e.target.value])
+    }
+  }
+
+  const togglesetColor=(e)=>{
+    if(color.includes(e.target.value)){
+       setColor(prev=>prev.filter(item=>item!==e.target.value))
+    }else{
+       setColor(prev=>[...prev,e.target.value])
+    }
+  }
+
+
+  const applyFilter = () => {
+    let productsCopy = products.filter(item => item.accessories === "Accessories");
+  
+    if (showSearch && search) {
+      const searchKeywords = search.toLowerCase().split(' ');  // Split the search into individual keywords
+  
+      productsCopy = productsCopy.filter(item => {
+        return searchKeywords.some(keyword => 
+          item.name.toLowerCase().includes(keyword) ||
+          item.color?.toLowerCase().includes(keyword) ||
+          item.accessories?.toLowerCase().includes(keyword) ||
+          item.description?.toLowerCase().includes(keyword)
+        );
+      });
+    }
+    if (accessoriesCategory.length > 0) {
+        productsCopy = productsCopy.filter(item => accessoriesCategory.includes(item.accessoriesCategory));
+    }
+    if (accessoriessubCategory.length > 0) {
+      productsCopy = productsCopy.filter(item => accessoriessubCategory.includes(item.accessoriessubCategory));
+    }
+    if(color.length>0){
+      productsCopy=productsCopy.filter(item=>color.includes(item.color))
+    }
+  
+    setFilterProducts(productsCopy);
+  };
+  
+
+  const sortProduct=()=>{
+    let fpCopy=filterProducts.slice()
+    switch(sortType){
+      case 'low-high':
+        setFilterProducts(fpCopy.sort((a,b)=>(a.price-b.price)))
+        break;
+      case 'high-low':
+        setFilterProducts(fpCopy.sort((a,b)=>(b.price-a.price)))
+        break;
+      default:
+        applyFilter();
+        break;
+    }
+  }
+
+
+  useEffect(()=>{
+      applyFilter();
+  },[accessoriesCategory,accessoriessubCategory,color,search,showSearch,products])
+
+  useEffect(()=>{
+    sortProduct();
+  },[sortType])
+
+  useEffect(()=>{
+    window.scrollTo(0, 0);
+  },[])
+  
+
+
+  return (
+    <div className='sm:px-[5vw] md:px-[7vw] lg:px-[8vw] flex flex-col sm:flex-row gap-1 sm:gap-10 pt-2 md:pt-8 border-t'>
+
+      {/* left side filter */}
+      <div className=' min-w-60 px-4'>
+          <p onClick={()=>setShowFilter(!showFilter)} className=' my-2 text-xl flex items-center cursor-pointer gap-2'>FILTERS
+            <img className={`h-3 sm:hidden ${showFilter?'rotate-90':''}`} src={assets.dropdown_icon}/>
+          </p>
+          {/* Category filert */}
+          <div className={`border border-gray-300 pl-5 py-3 my-5 ${showFilter?'':'hidden'} sm:block`} >
+              <p className=' mb-3 text-sm font-medium'>Categories</p>
+              <div className=' flex flex-col gap-2 text-sm font-light text-gray-700'>
+                  <p className=' flex gap-2'>
+                    <input type='checkbox' className=' w-3' value={'accesories-Men'} onChange={toggleCategory}/>Men
+                  </p>
+                  <p className=' flex gap-2'>
+                    <input type='checkbox' className=' w-3' value={'accesories-Women'} onChange={toggleCategory}/>Womens
+                  </p>
+                  <p className=' flex gap-2'>
+                    <input type='checkbox' className=' w-3' value={'accesories-Kids'} onChange={toggleCategory}/>Kids
+                  </p>
+                 
+              </div>
+          </div>
+
+          {/* Color filert */}
+          <div className={`border border-gray-300 pl-5 py-3 my-5 ${showFilter?'':'hidden'} sm:block`} >
+              <p className=' mb-3 text-sm font-medium'>Choose Color</p>
+              <div className=' flex flex-col gap-2 text-sm font-light text-gray-700'>
+                  <p className=' flex gap-2'>
+                    <input type='checkbox' className=' w-3' value={'Red'} onChange={togglesetColor}/>Red
+                  </p>
+                  <p className=' flex gap-2'>
+                    <input type='checkbox' className=' w-3' value={'Gold'} onChange={togglesetColor}/>Gold
+                  </p>
+                  <p className=' flex gap-2'>
+                    <input type='checkbox' className=' w-3' value={'Pink'} onChange={togglesetColor}/>Pink
+                  </p>
+                  <p className=' flex gap-2'>
+                    <input type='checkbox' className=' w-3' value={'Yellow'} onChange={togglesetColor}/>Yellow
+                  </p>
+              </div>
+          </div>
+          
+
+          {/* subcategory filer */}
+          <div className={`border border-gray-300 pl-5 py-3 mt-6 ${showFilter?'':'hidden'} sm:block`} >
+              <p className=' mb-3 text-sm font-medium'>TYPE</p>
+              <div className=' flex flex-col gap-2 text-sm font-light text-gray-700'>
+                  <p className=' flex gap-2'>
+                    <input type='checkbox' className=' w-3' value={'Bag'} onChange={toggleSubCategory}/>Bag
+                  </p>
+                  <p className=' flex gap-2'>
+                    <input type='checkbox' className=' w-3' value={'Shoes'} onChange={toggleSubCategory}/>Shoes
+                  </p>
+                  <p className=' flex gap-2'>
+                    <input type='checkbox' className=' w-3' value={'Wallets'} onChange={toggleSubCategory}/>Wallets 
+                  </p>
+                  <p className=' flex gap-2'>
+                    <input type='checkbox' className=' w-3' value={'Earrings'} onChange={toggleSubCategory}/>Earrings 
+                  </p>
+              </div>
+          </div>
+      </div>
+
+      {/* right side */}
+      <div className=' flex-1'>
+
+          <div className=' flex justify-between text-sm sm:text-2xl mb-4 px-4'>
+              <Title text1={"ACCESSORIES"} text2={"COLLECTIONS"}/>
+              {/* Sort */}
+              <select onChange={(e)=>setSortType(e.target.value)} className=' border-2 border-gray-300 text-sm px-2'>
+                <option value="relavant">Sort By: Relavant</option>
+                <option value="low-high">Sort By: Low-High</option>
+                <option value="high-low">Sort By: High-Low</option>
+              </select>
+          </div>
+
+          {/* map products */}
+          <div className=' grid grid-cols-2 md:gc3 lg:grid-cols-4 gap-1'>
+            {
+              filterProducts.map((item,index)=>(
+                <ProductItem key={index} id={item._id} image={item.image} name={item.name} price={item.price}/>
+              ))
+            }
+          </div>
+
+      </div>
+    
+    </div>
+  )
+}
+
+export default Accessories
+
+
