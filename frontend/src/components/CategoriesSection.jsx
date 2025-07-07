@@ -8,7 +8,7 @@ const CategoriesSection = () => {
    <div className="scroll-container py-1 xl:py-2" >
   <div className="scroll-track">
     <p>🔥 Flat 60% Off on selected styles – Limited Time Offer!</p>
-    <p>🚚 Free Shipping on all orders above ₹888.</p>
+    <p>🚚 Free Shipping on all orders above ₹777.</p>
     <p>🆕 New Arrivals just dropped – Explore the latest collection now!</p>
     <p>🔁 Easy Returns within 7 days – No questions asked!</p>
     <p>💳 Cash on Delivery Available – Shop worry-free!</p>
