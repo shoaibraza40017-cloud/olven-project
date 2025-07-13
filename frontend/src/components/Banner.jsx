@@ -42,9 +42,9 @@ const Banner = () => {
 
   return (
     <div className="w-full overflow-hidden">
-      <h1 className="flex items-center justify-center py-3 xl:py-4 gap-2 text-3xl md:text-3xl xl:text-4xl font-serif">
+      {/* <h1 className="flex items-center justify-center py-3 xl:py-4 gap-2 text-3xl md:text-3xl xl:text-4xl font-serif">
         <span><FaDiceD20 /></span> DudeDice.
-      </h1>
+      </h1> */}
       <Slider {...settings}>
         {bannerImages.map((img, index) => (
           <div key={index}>
