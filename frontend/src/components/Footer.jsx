@@ -13,7 +13,10 @@ const Footer = () => {
           <Link to='/'><img className='h-10 md:h-12 w-[120px] md:w-full' src={assets.logo_image2}/></Link>
           </h2>
           <p className=" text-sm sm:text-xs xl:text-sm text-gray-200 mt-2">
-            There are many variations of passages of Lorem Ipsum available, but the majority have suffered alteration.
+            Dudedice is a premium menswear brand rooted in craftsmanship and originality.
+            <br />
+            We design and manufacture every piece in-house, ensuring top-tier quality and attention to detail. 
+            <br /> <b>By Arif Qalbi</b>
           </p>
           <h3 className="text-lg font-semibold mt-4">Follow Us</h3>
           <div className="flex gap-3 mt-2">
@@ -40,10 +43,10 @@ const Footer = () => {
         <div className=" flex flex-col lg:items-center">
           <h3 className="text-lg font-semibold">CONTACT INFO</h3>
           <ul className="mt-3 space-y-1 xl:space-y-2 text-gray-300">
-            <li className=" text-sm">📞 123 456 789</li>
-            <li className=" text-sm">📧 info@xyz.com</li>
-            <li className=" text-sm">📍 456, NewYork, USA 1518</li>
-            <li className=" flex items-center gap-1 text-sm px-1"><FaWhatsapp color="green" /> whatsapp</li>
+            <li className=" text-sm">📞 90763 51320</li>
+            <li className=" text-sm">📧 DudeDice25@gmail.com</li>
+            <li className=" text-sm">📍 Sion, Mumbai, Maharashtra, India</li>
+            <li className=" flex items-center gap-1 text-sm px-1"><FaWhatsapp color="green" /> 90763 51320</li>
           </ul>
         </div>
 
