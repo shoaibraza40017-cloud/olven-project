@@ -91,7 +91,7 @@ const LatestCollection = () => {
     { name: "T-Shirt", image: assets.p_img27 },
     { name: "Shirt", image: assets.p_img52 },
     { name: "Hoodie", image: assets.p_img36 },
-    { name: "Cargo", image: assets.p_img277 },
+    { name: "Cargo", image: assets.p_img27 },
     { name: "Boxer", image: assets.p_img48 },
   ];
 
