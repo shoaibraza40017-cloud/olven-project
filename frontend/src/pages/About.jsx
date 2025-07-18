@@ -16,7 +16,7 @@ const About = () => {
         <div className="absolute inset-0 bg-black bg-opacity-50"></div>
         <div className="relative text-center text-white px-6">
           <h1 className="text-4xl md:text-6xl font-bold">Crafted with Passion, Worn with Confidence</h1>
-          <p className="mt-4 text-lg md:text-xl">Elevating fashion with sustainability and style.</p>
+          <p className="mt-4 text-lg md:text-xl">Dudedice blends craftsmanship, culture, and confidence into every stitch.</p>
         </div>
       </section>
 
@@ -27,11 +27,11 @@ const About = () => {
           <img src={assets.about_img_storytelling} alt="Our Journey" className="w-full h-[400px] rounded-lg shadow-lg" />
           <div>
             <p className="text-lg">
-              Founded in 2020, our brand was built on a passion for timeless fashion and sustainable choices.
-              From the beginning, we aimed to redefine fashion by blending elegance with ethical sourcing.
+              Born out of a passion for individuality and premium craftsmanship, Dudedice started with a vision: to offer men clothing that speaks power, polish, and personality.
+              As a self-manufacturing brand, we ensure complete control over quality, design, and detail.
             </p>
             <p className="mt-4 text-lg">
-              Today, our collections represent the fusion of comfort, aesthetics, and conscious living.
+              Every collection we launch is an evolution—of bold style, meticulous tailoring, and a commitment to delivering luxury that’s authentic and wearable.
             </p>
           </div>
         </div>
@@ -43,9 +43,9 @@ const About = () => {
           <img src={assets.banner_image1} alt="Founder" className="w-24 h-24 mx-auto rounded-full mb-4" />
           <h3 className="text-2xl font-semibold">A Note from Our Founder</h3>
           <p className="mt-4 text-[17px] italic">
-            "Fashion is more than clothing; it's an expression of identity and values. Our brand exists to inspire confidence and sustainability in every outfit."
+              "I started Dudedice to create not just clothes, but a lifestyle—a way for men to show up every day with purpose and pride. What you wear should make a statement, and ours says: refined, fearless, and unapologetically you."
           </p>
-          <p className="mt-2 font-semibold">- [Founder’s Name]</p>
+          <p className="mt-2 font-semibold">- [Arif Qalbi]</p>
         </div>
       </section>
 
