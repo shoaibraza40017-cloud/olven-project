@@ -54,7 +54,7 @@ const Footer = () => {
         <div className=" hidden md:block">
           <h3 className="text-lg font-semibold">RECENT PRODUCTS</h3>
           <div className="grid grid-cols-3 gap-2 mt-3">
-            <img src={assets.hero_img} alt="Project" className="w-full h-[80px] md:h-[60px] xl:h-[80px] object-cover rounded-md" />
+            <img src={assets.p_img27} alt="Project" className="w-full h-[80px] md:h-[60px] xl:h-[80px] object-cover rounded-md" />
             <img src={assets.p_img27} alt="Project" className="w-full h-[80px] md:h-[60px] xl:h-[80px] object-cover rounded-md" />
             <img src={assets.p_img36} alt="Project" className="w-full h-[80px] md:h-[60px] xl:h-[80px] object-cover rounded-md" />
             <img src={assets.p_img48} alt="Project" className="w-full h-[80px] md:h-[60px] xl:h-[80px] object-cover rounded-md" />

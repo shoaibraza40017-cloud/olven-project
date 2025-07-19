@@ -24,7 +24,7 @@ const About = () => {
       <section className="max-w-6xl mx-auto py-16 px-6">
         <h2 className="text-3xl font-semibold text-center mb-8">Our Story</h2>
         <div className="grid md:grid-cols-2 gap-8 items-center">
-          <img src={assets.about_img_storytelling} alt="Our Journey" className="w-full h-[400px] rounded-lg shadow-lg" />
+          <img src={assets.about_story_telling_new_image} alt="Our Journey" className="w-full h-[400px] rounded-lg shadow-lg" />
           <div>
             <p className="text-lg">
               Born out of a passion for individuality and premium craftsmanship, Dudedice started with a vision: to offer men clothing that speaks power, polish, and personality.
