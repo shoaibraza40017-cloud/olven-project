@@ -54,7 +54,7 @@ const Navbar = () => {
           <img
             className='h-10 md:h-12 w-auto object-contain '
             // src={assets.logo_image}
-            src={assets.logo_image2}
+            src={assets.navbar_logo}
             alt='Logo'
           />
         </Link>

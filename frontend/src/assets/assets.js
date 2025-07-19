@@ -83,9 +83,26 @@ import banner_image5 from './banner_image5.jpg'
 import banner_image6 from './banner_image6.jpg'
 import logo_image from './logo_image.png'
 import logo_image2 from './logo_image2.png'
+import footer_side from './footer_side.png'
 import about_img_neww from './about_img_neww.png'
 import about_img_storytelling from './about_img_storytelling.png'
 import contact_img_new from './contact_img_new.png'
+import navbar_logo from './navbar_logo.png'
+import joggers_image from './joggers_image.png'
+import about_story_telling_new_image from './about_story_telling_new_image.png'
+import rack_images from './rack_images.jpg'
+import new_banner1 from './new_banner1.jpg'
+import small_image2 from './small_image2.jpg'
+import small_image3 from './small_image3.jpg'
+import small_image4 from './small_image4.jpg'
+// import new_banner2 from './new_banner2.jpg'
+
+
+
+
+
+
+
 
 export const assets = {
     logo,
@@ -121,6 +138,19 @@ export const assets = {
     about_img_neww,
     about_img_storytelling,
     contact_img_new,
+    footer_side,
+    navbar_logo,
+    joggers_image,
+    about_story_telling_new_image,
+    rack_images,
+    new_banner1,
+    small_image2,
+    small_image3,
+    small_image4,
+    // new_banner2,
+
+    
+
     // hero_slider_imgs: [ banner_image2, p_img46removebgpreview,p_img25 ,p_img28removebgpreview, banner_image2, p_img46removebgpreview,p_img25 ,p_img28removebgpreview, banner_image2,banner_image2, p_img46removebgpreview,p_img25 ,p_img28removebgpreview, banner_image2, p_img46removebgpreview,p_img25 ,p_img28removebgpreview, banner_image2] ,
     hero_slider_imgs: [ p_img46,p_img28 ,p_img32 ,p_img28,p_img46,p_img25,p_img11 ,p_img46 ,p_img11,p_img32 ] 
 }

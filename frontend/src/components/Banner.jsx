@@ -24,6 +24,10 @@ const Banner = () => {
   const smImages = [
     assets.banner_image1,
     assets.banner_image5,
+    assets.new_banner1,
+    assets.small_image2,
+    assets.small_image3,
+    assets.small_image4,
   ];
 
   const mdImages = [
@@ -34,6 +38,7 @@ const Banner = () => {
   const lgImages = [
     assets.banner_image2,
     assets.banner_image6,
+    assets.new_banner1,
   ];
 
   let bannerImages = smImages;
@@ -45,6 +50,15 @@ const Banner = () => {
       {/* <h1 className="flex items-center justify-center py-3 xl:py-4 gap-2 text-3xl md:text-3xl xl:text-4xl font-serif">
         <span><FaDiceD20 /></span> DudeDice.
       </h1> */}
+      { <h1 className="flex items-center justify-center py-1  gap-2 text-3xl md:text-3xl xl:text-4xl font-serif">
+          <img
+                  className='h-10 md:h-12 w-auto object-contain '
+                  // src={assets.logo_image}
+                  src={assets.navbar_logo}
+                  alt='Logo'
+                />
+      </h1> }
+    
       <Slider {...settings}>
         {bannerImages.map((img, index) => (
           <div key={index}>

@@ -10,7 +10,7 @@ const Footer = () => {
         {/* Left - Brand Section */}
         <div>
           <h2 className="text-4xl font-bold flex items-center gap-2">
-          <Link to='/'><img className='h-10 md:h-12 w-[120px] md:w-full' src={assets.logo_image2}/></Link>
+          <Link to='/'><img className='h-10 md:h-12 w-[120px] md:w-full' src={assets.footer_side}/></Link>
           </h2>
           <p className=" text-sm sm:text-xs xl:text-sm text-gray-200 mt-2">
             Dudedice is a premium menswear brand rooted in craftsmanship and originality.
@@ -54,7 +54,7 @@ const Footer = () => {
         <div className=" hidden md:block">
           <h3 className="text-lg font-semibold">RECENT PRODUCTS</h3>
           <div className="grid grid-cols-3 gap-2 mt-3">
-            <img src={assets.p_img27} alt="Project" className="w-full h-[80px] md:h-[60px] xl:h-[80px] object-cover rounded-md" />
+            <img src={assets.joggers_image} alt="Project" className="w-full h-[80px] md:h-[60px] xl:h-[80px] object-cover rounded-md" />
             <img src={assets.p_img27} alt="Project" className="w-full h-[80px] md:h-[60px] xl:h-[80px] object-cover rounded-md" />
             <img src={assets.p_img36} alt="Project" className="w-full h-[80px] md:h-[60px] xl:h-[80px] object-cover rounded-md" />
             <img src={assets.p_img48} alt="Project" className="w-full h-[80px] md:h-[60px] xl:h-[80px] object-cover rounded-md" />
