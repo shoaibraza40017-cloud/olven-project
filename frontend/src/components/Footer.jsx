@@ -67,7 +67,7 @@ const Footer = () => {
 
       {/* Copyright Section */}
       <div className="text-center text-gray-200 text-sm mt-6 border-t border-gray-700 py-3">
-        Copyright © 2025. <span className="text-[#79aa68]">DudeDice.</span> All Rights Reserved.
+        Copyright © 2025 <span className="text-[#79aa68]">DudeDice</span> All Rights Reserved.
       </div>
     </footer>
   );
