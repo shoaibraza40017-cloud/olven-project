@@ -43,10 +43,10 @@ const Footer = () => {
         <div className=" flex flex-col lg:items-center">
           <h3 className="text-lg font-semibold">CONTACT INFO</h3>
           <ul className="mt-3 space-y-1 xl:space-y-2 text-gray-300">
-            <li className=" text-sm">📞 90763 51320</li>
+            <li className=" text-sm">📞 +91 90763 51320</li>
             <li className=" text-sm">📧 DudeDice25@gmail.com</li>
             <li className=" text-sm">📍 Sion, Mumbai, Maharashtra, India</li>
-            <li className=" flex items-center gap-1 text-sm px-1"><FaWhatsapp color="green" /> 90763 51320</li>
+            <li className=" flex items-center gap-1 text-sm px-1"><FaWhatsapp color="green" /> +91 90763 51320</li>
           </ul>
         </div>
 

@@ -141,7 +141,7 @@ const LatestCollection = () => {
         className="flex flex-nowrap mb-2 sticky top-0 z-10 overflow-x-auto py-4 pl-2 bg-white"
         data-aos="zoom-in" data-aos-duration="1000"
       >
-        {["T-Shirt", "Shirt", "Polo"].map(category => (
+        {["T-Shirt", "Shirt", "Polo", "Hoodie"].map(category => (
           <button
             key={category}
             onClick={() => handleTopwearClick(category)}
