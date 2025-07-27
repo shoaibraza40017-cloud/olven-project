@@ -87,15 +87,16 @@ const Orders = ({ token }) => {
                 <div>
                   {order.items.map((item, index) => {
                     return (
-                      <p key={index} className="py-0.5">
-                        {item.name} x {item.quantity} <span>{item.size}</span>
+                     <p key={index} className="py-0.5 flex gap-3 items-center ">
+                        <img src={item.image} className=' w-14 h-16'/>
+                        {item.name} x {item.quantity} <span>Size: {item.size}</span>
                       </p>
                     );
                   })}
                 </div>
-                <p className="mt-3 mb-2 font-medium">{order.address.firstName + ' ' + order.address.lastName}</p>
+                <p className="mt-3 mb-2 font-medium"> Customer Name: { order.address.firstName + '  ' + order.address.lastName}</p>
                 <div>
-                  <p>{order.address.street + ', ' + order.address.city + ', ' + order.address.state + ', ' + order.address.country + ', ' + order.address.zipcode}</p>
+                  <p> Customer Address: {order.address.street + ', ' + order.address.city + ', ' + order.address.state + ', ' + order.address.country + ', ' + order.address.zipcode}</p>
                 </div>
                 <p>{order.address.phone}</p>
               </div>
