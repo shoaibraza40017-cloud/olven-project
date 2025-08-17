@@ -9,6 +9,7 @@ import Login from "./components/Login";
 import {ToastContainer} from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import Edit from "./pages/Edit";
+import Coupon from "./pages/Coupon";
 
 export const backendUrl = import.meta.env.VITE_BACKEND_URL
 
@@ -36,6 +37,7 @@ const App = () => {
                 <Route path="/list" element={<List token={token}/>} />
                 <Route path="/editProduct/:id" element={<Edit token={token} />} />
                 <Route path="/orders" element={<Orders token={token}/>} />
+                <Route path="/coupons" element={<Coupon token={token} />} />
               </Routes>
             </div>
           </div>

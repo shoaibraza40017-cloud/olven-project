@@ -29,11 +29,11 @@ const Orders = ({ token }) => {
   };
 
   // Change status handler
-  const statusHandler = async (event, orderId,itemId,userId) => {
+  const statusHandler = async (event, orderId,itemId,userId,size) => {
     try {
       const response = await axios.post(
         `${backendUrl}/api/order/status`,
-        { orderId,itemId,userId, status: event.target.value },
+        { orderId,itemId,userId,size, status: event.target.value },
         { headers: { token } }
       );
       if (response.data.success) {
@@ -47,6 +47,7 @@ const Orders = ({ token }) => {
       toast.error(error.message);
     }
   };
+ 
 
   // Filter orders based on the selected status
   const filteredOrders = selectedStatus === 'All' ? orders : orders.filter(order => order.status === selectedStatus);
@@ -107,9 +108,29 @@ const Orders = ({ token }) => {
                 <p>Payment: {order.payment ? 'Done' : 'Pending'}</p>
                 <p>Date: {new Date(order.date).toLocaleDateString()}</p>
               </div>
-              <p>
-                Amount: <span className="text-sm text-gray-800 font-bold">{'$' + order.amount}</span>
-              </p>
+              {order.amount < order.items.reduce((total, item) => total + (item.price * item.quantity), 0) ? (
+                <p className=''>
+                  Actual Amount : <span className="text-sm text-gray-800 font-bold">
+                    {'$' + (order.items.reduce((total, item) => total + (item.price * item.quantity), 0) + 10)}
+                  </span>
+                  <br/>
+                  Amount (Coupon Applied): <span className="text-sm text-gray-800 font-bold">
+                    {'$' + (order.amount + 10)}
+                  </span>
+                  <br/>
+                  <span className="text-xs text-gray-500">(Including $10 shipping fee)</span>
+                </p>
+              ) : (
+                <p className=''>
+                  Price: <span className="text-sm text-gray-800 font-bold">
+                    {'$' + (order.amount + 10)}
+                  </span>
+                  <br/>
+                  <span className="text-xs text-gray-500">No Coupon Added</span> <br/>
+                  <span className="text-xs text-gray-500">(Including $10 shipping fee)</span>
+                </p>
+              )}
+ 
                 
 
                {
@@ -117,8 +138,8 @@ const Orders = ({ token }) => {
                 order.items.map((item,index)=>{
                   return(
                     <div>
-                        <select  value={item.status} onChange={(event) => statusHandler(event, order._id,item._id,order.userId)} className="p-2 font-semibold">
-                          <option value="OrderPlaced">Order Placed</option>
+                          <select  value={item.status} onChange={(event) => statusHandler(event, order._id,item._id,order.userId,item.size)} className="p-2 font-semibold">
+                           <option value="OrderPlaced">Order Placed</option>
                           <option value="Packing">Packing</option>
                           <option value="Shipped">Shipped</option>
                           <option value="OutForDelivery">Out for Delivery</option>

@@ -9,7 +9,7 @@ import cartRouter from './routes/cartRoute.js'
 import orderRouter from './routes/orderRoute.js'
 import wishlistRouter from './routes/WishlistRoute.js'
 import reviewRouter from './routes/reviewRoutes.js'
-
+import couponRouter from './routes/couponRoutes.js';
 // App Config
 const app=express()
 const port= process.env.PORT || 4000
@@ -27,7 +27,7 @@ app.use('/api/cart',cartRouter)
 app.use('/api/order',orderRouter)
 app.use('/api/wishlist',wishlistRouter)
 app.use("/api/reviews", reviewRouter);
-
+app.use('/api/coupons', couponRouter);
 
 app.get('/',(req,res)=>{
   res.send("API Working properly")
