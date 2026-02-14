@@ -1,4 +1,3 @@
-
 import React, { useContext, useState } from 'react'
 import { assets } from '../assets/assets'
 import { Link, NavLink, useLocation } from 'react-router-dom'
@@ -43,12 +42,19 @@ const Navbar = () => {
     { name: 'Accessories', to: '/accessories' },
     { name: 'About Us', to: '/about' },
     { name: 'Contact', to: '/contact' },
+    {name: 'A Vish', to: '/avish'}
   ]
 
   return (
     <>
       {/* NAVBAR CONTAINER */}
-      <div className='w-full flex items-center justify-between py-3 px-4 md:px-16 lg:px-20 xl:px-28 bg-white border-t border-b shadow-md fixed bottom-0 z-30'>
+      <div className="
+  w-full h-16 flex items-center justify-between
+  px-4 md:px-16 lg:px-20 xl:px-28
+  bg-white border-b shadow-md
+  fixed top-0 left-0 z-50
+">
+
         {/* LOGO */}
         <Link to='/' className=' hidden sm:inline'>
           <img

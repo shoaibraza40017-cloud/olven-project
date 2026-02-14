@@ -10,6 +10,7 @@ import Products from './pages/Products'
 import Cart from './pages/Cart'
 import PlaceOrder from './pages/PlaceOrder'
 import Orders from './pages/Orders'
+import Avish from './pages/Avish'
 import Footer from './components/Footer'
 import SearchBar from './components/SearchBar'
 import { ToastContainer, toast } from 'react-toastify';
@@ -48,6 +49,7 @@ const App = () => {
           <Route path='/womens' element={<Womens/>} />
           <Route path='/mens' element={<Mens/>} />
           <Route path='/accessories' element={<Accessories/>} />
+          <Route path='/avish' element={<Avish/>} />
           <Route path='/about' element={<About/>} />
           <Route path='/contact' element={<Contact/>} />
           <Route path='/product/:productId' element={<Products/>} />
