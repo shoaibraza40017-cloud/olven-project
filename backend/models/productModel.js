@@ -1,90 +1,213 @@
-import mongoose from "mongoose";
+import db from "../config/database.js";
 
-const productSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  secondaryName: { type: String, required: true },
-  description: { type: String, required: true },
+/**
+ * CREATE PRODUCT
+ */
+export const createProduct = (product) => {
+  const {
+    name,
+    secondaryName,
+    description,
+    price,
+    oldPrice,
+    discount,
+    image,
+    viewsizeimage,
+    category,
+    subCategory,
+    organicNonorganic,
+    topwearCategory,
+    bottomwearCategory,
+    availableQuantity,
+    accessories,
+    accessoriesCategory,
+    accessoriessubCategory,
+    sizes,
+    bestseller = false,
+    color,
+    status = "",
+    date,
+    ownerType = "admin",
+    ownerId = null,
+    isCollaboratorProduct = false,
+  } = product;
 
-  price: { type: Number, required: true },
-  oldPrice: { type: Number },
-  discount: { type: Number },
+  return db.prepare(`
+    INSERT INTO products (
+      name, secondary_name, description,
+      price, old_price, discount,
+      image, viewsizeimage,
+      category, sub_category,
+      organic_nonorganic, topwear_category, bottomwear_category,
+      available_quantity,
+      accessories, accessories_category, accessories_sub_category,
+      sizes,
+      bestseller, color,
+      status, date,
+      owner_type, owner_id, is_collaborator_product
+    )
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+  `).run(
+    name,
+    secondaryName,
+    description,
+    price,
+    oldPrice,
+    discount,
+    JSON.stringify(image),
+    JSON.stringify(viewsizeimage),
+    category,
+    subCategory,
+    organicNonorganic,
+    topwearCategory,
+    bottomwearCategory,
+    availableQuantity,
+    accessories,
+    accessoriesCategory,
+    accessoriessubCategory,
+    JSON.stringify(sizes),
+    bestseller ? 1 : 0,
+    color,
+    status,
+    date,
+    ownerType,
+    ownerId,
+    isCollaboratorProduct ? 1 : 0
+  );
+};
 
-  image: { type: Array, required: true },
-  viewsizeimage: { type: Array, required: true },
+/**
+ * GET ALL PRODUCTS
+ */
+export const getAllProducts = () => {
+  const rows = db.prepare(`
+    SELECT * FROM products
+    ORDER BY created_at DESC
+  `).all();
 
-  category: { type: String },
-  subCategory: { type: String },
+  return rows.map(formatProduct);
+};
 
-  organicNonorganic: { type: String },
+/**
+ * GET PRODUCT BY ID
+ */
+export const getProductById = (id) => {
+  const row = db.prepare(`
+    SELECT * FROM products WHERE id = ?
+  `).get(id);
 
-  topwearCategory: { type: String },
-  bottomwearCategory: { type: String },
+  return row ? formatProduct(row) : null;
+};
 
-  availableQuantity: { type: Number, required: true },
+/**
+ * DELETE PRODUCT
+ */
+export const deleteProduct = (id) => {
+  return db.prepare(`
+    DELETE FROM products WHERE id = ?
+  `).run(id);
+};
 
-  accessories: { type: String, required: true },
-  accessoriesCategory: { type: String },
-  accessoriessubCategory: { type: String },
+/**
+ * UPDATE STOCK
+ */
+export const updateProductQuantity = (id, qty) => {
+  return db.prepare(`
+    UPDATE products
+    SET available_quantity = ?
+    WHERE id = ?
+  `).run(qty, id);
+};
 
-  sizes: { type: Array, required: true },
+/**
+ * ✅ UPDATE PRODUCT (NEW – SAFE SQLITE UPDATE)
+ */
+export const updateProduct = (productId, data) => {
+  const {
+    name,
+    secondaryName,
+    description,
+    price,
+    oldPrice,
+    discount,
+    image,
+    viewsizeimage,
+    category,
+    subCategory,
+    organicNonorganic,
+    topwearCategory,
+    bottomwearCategory,
+    availableQuantity,
+    accessories,
+    accessoriesCategory,
+    accessoriessubCategory,
+    sizes,
+    bestseller = false,
+    color,
+    status = "",
+    date,
+  } = data;
 
-  bestseller: { type: Boolean },
-  color: { type: String },
+  return db.prepare(`
+    UPDATE products SET
+      name = ?,
+      secondary_name = ?,
+      description = ?,
+      price = ?,
+      old_price = ?,
+      discount = ?,
+      image = ?,
+      viewsizeimage = ?,
+      category = ?,
+      sub_category = ?,
+      organic_nonorganic = ?,
+      topwear_category = ?,
+      bottomwear_category = ?,
+      available_quantity = ?,
+      accessories = ?,
+      accessories_category = ?,
+      accessories_sub_category = ?,
+      sizes = ?,
+      bestseller = ?,
+      color = ?,
+      status = ?,
+      date = ?
+    WHERE id = ?
+  `).run(
+    name,
+    secondaryName,
+    description,
+    price,
+    oldPrice,
+    discount,
+    JSON.stringify(image),
+    JSON.stringify(viewsizeimage),
+    category,
+    subCategory,
+    organicNonorganic,
+    topwearCategory,
+    bottomwearCategory,
+    availableQuantity,
+    accessories,
+    accessoriesCategory,
+    accessoriessubCategory,
+    JSON.stringify(sizes),
+    bestseller ? 1 : 0,
+    color,
+    status,
+    date,
+    productId
+  );
+};
 
-  status: { type: String, default: "" },
-  date: { type: Number, required: true },
-
-  // 🔥 NEW FIELDS (COLLABORATOR LOGIC)
-  ownerType: {
-    type: String,
-    enum: ["admin", "collaborator"],
-    default: "admin"
-  },
-
-  ownerId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "user"
-  },
-
-  isCollaboratorProduct: {
-    type: Boolean,
-    default: false
-  }
+/**
+ * Helper to convert DB row → API object
+ */
+const formatProduct = (row) => ({
+  ...row,
+  image: JSON.parse(row.image),
+  viewsizeimage: JSON.parse(row.viewsizeimage),
+  sizes: JSON.parse(row.sizes),
+  bestseller: Boolean(row.bestseller),
+  isCollaboratorProduct: Boolean(row.is_collaborator_product),
 });
-
-const productModel =
-  mongoose.models.product || mongoose.model("product", productSchema);
-
-export default productModel;
-
-
-// import mongoose from "mongoose";
-
-// const productSchema=new mongoose.Schema({
-//   name:{type:String,required:true},
-//   secondaryName:{type:String,required:true},
-//   description:{type:String,required:true},
-//   price:{type:Number,required:true},
-//   oldPrice:{type:Number,required:false},
-//   discount:{type:Number,required:false},
-//   image:{type:Array,required:true},
-//   viewsizeimage:{type:Array,required:true},
-//   category:{type:String,required:false},
-//   subCategory:{type:String,required:false},
-//   organicNonorganic:{type:String,required:false},
-//   topwearCategory:{type:String,required:false},
-//   bottomwearCategory:{type:String,required:false},
-//   availableQuantity:{type:Number,required:true},
-//   accessories:{type:String,required:true},
-//   accessoriesCategory: {type:String,required:false},
-//   accessoriessubCategory: {type:String,required:false},
-//   sizes:{type:Array,required:true},
-//   bestseller:{type:Boolean},
-//   color:{type:String,required:false},
-//   date:{type:Number, required:true},
-//   status:{type:String,required:false, default:""},
-// })
-
-// const productModel = mongoose.models.product ||  mongoose.model("product",productSchema)
-
-// export default productModel

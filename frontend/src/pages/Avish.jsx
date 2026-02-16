@@ -63,7 +63,7 @@ export default function App() {
   };
 
   return (
-    <main className="pt-16 bg-gray-50">
+    <main className="pt-20 bg-gray-50">
       {/* HERO SCROLLER - REDUCED HEIGHT (h-[70vh] instead of h-screen) */}
       <section className="relative group">
         {/* Scrollable container */}

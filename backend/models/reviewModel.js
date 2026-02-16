@@ -1,31 +1,31 @@
-import mongoose from "mongoose";
+import db from "../config/database.js";
 
-const reviewSchema = mongoose.Schema(
-  {
-    productId: {
-      type: mongoose.Schema.Types.ObjectId,
-      required: true,
-      ref: "product", // assuming you have a product model
-    },
-    name: {
-      type: String,
-      required: true,
-    },
-    comment: {
-      type: String,
-      required: true,
-    },
-    rating: {
-      type: Number,
-      required: true,
-    },
-  },
-  {
-    timestamps: true,
-    minimize: false,
-  }
-);
+/**
+ * CREATE REVIEW
+ */
+export const createReview = ({ productId, name, comment, rating }) => {
+  return db.prepare(`
+    INSERT INTO reviews (product_id, name, comment, rating)
+    VALUES (?, ?, ?, ?)
+  `).run(productId, name, comment, rating);
+};
 
-const reviewModel = mongoose.models.review || mongoose.model("review", reviewSchema);
+/**
+ * GET REVIEWS BY PRODUCT
+ */
+export const getReviewsByProduct = (productId) => {
+  return db.prepare(`
+    SELECT * FROM reviews
+    WHERE product_id = ?
+    ORDER BY created_at DESC
+  `).all(productId);
+};
 
-export default reviewModel;
+/**
+ * DELETE REVIEW (ADMIN)
+ */
+export const deleteReview = (id) => {
+  return db.prepare(`
+    DELETE FROM reviews WHERE id = ?
+  `).run(id);
+};

@@ -1,73 +1,95 @@
-import mongoose from "mongoose";
+import db from "../config/database.js";
 
-const orderSchema = new mongoose.Schema({
-  userId: { type: String, required: true },
+export const createOrder = (order) => {
+  const {
+    userId,
+    items,
+    amount,
+    address,
+    status = "OrderPlaced",
+    paymentMethod,
+    payment = false,
+    date
+  } = order;
 
-  items: [
-    {
-      productId: { type: String },
-      name: String,
-      price: Number,
-      quantity: Number,
+  const insertOrder = db.prepare(`
+    INSERT INTO orders (
+      user_id, amount, address, status,
+      payment_method, payment, date
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `);
 
-      ownerType: {
-        type: String,
-        enum: ["admin", "collaborator"]
-      },
+  const result = insertOrder.run(
+    userId,
+    amount,
+    JSON.stringify(address),
+    status,
+    paymentMethod,
+    payment ? 1 : 0,
+    date
+  );
 
-      ownerId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "user"
-      }
-    }
-  ],
+  const orderId = result.lastInsertRowid;
 
-  amount: { type: Number, required: true },
-  address: { type: Object, required: true },
+  const insertItem = db.prepare(`
+    INSERT INTO order_items (
+      order_id, product_id, name,
+      price, quantity, owner_type, owner_id
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `);
 
-  status: {
-    type: String,
-    enum: [
-      "OrderPlaced",
-      "Packing",
-      "Shipped",
-      "OutForDelivery",
-      "Delivered",
-      "Cancelled"
-    ],
-    default: "OrderPlaced"
-  },
+  for (const item of items) {
+    insertItem.run(
+      orderId,
+      item.productId,
+      item.name,
+      item.price,
+      item.quantity,
+      item.ownerType,
+      item.ownerId
+    );
+  }
 
-  paymentMethod: { type: String, required: true },
-  payment: { type: Boolean, default: false },
+  return orderId;
+};
 
-  date: { type: Number, required: true }
-});
+export const getOrderById = (id) => {
+  const order = db.prepare(`
+    SELECT * FROM orders WHERE id = ?
+  `).get(id);
 
-const orderModel =
-  mongoose.models.order || mongoose.model("order", orderSchema);
+  if (!order) return null;
 
-export default orderModel;
+  const items = db.prepare(`
+    SELECT * FROM order_items WHERE order_id = ?
+  `).all(id);
 
+  return {
+    ...order,
+    address: JSON.parse(order.address),
+    payment: Boolean(order.payment),
+    items
+  };
+};
 
+export const getOrdersByUser = (userId) => {
+  const orders = db.prepare(`
+    SELECT * FROM orders WHERE user_id = ?
+    ORDER BY created_at DESC
+  `).all(userId);
 
-// import mongoose from 'mongoose'
+  return orders.map(order => ({
+    ...order,
+    address: JSON.parse(order.address),
+    payment: Boolean(order.payment)
+  }));
+};
 
-// const orderSchema = new mongoose.Schema({
-//   userId:{type:String , required:true},
-//   items:{type:Array , required:true},
-//   amount:{type:Number , required:true},
-//   address:{type:Object , required:true},
-//    status: {
-//     type: String,
-//     enum: ['OrderPlaced', 'Packing', 'Shipped', 'OutForDelivery', 'Delivered', 'Cancelled'],
-//     default: 'OrderPlaced'
-//   },
-//   paymentMethod:{type:String , required:true},
-//   payment:{type:Boolean , required:true, default:false},
-//   date:{type:Number, required:true}
-// })
-
-// const orderModel = mongoose.models.order || mongoose.model('order', orderSchema)
-
-// export default orderModel
+export const updateOrderStatus = (id, status) => {
+  return db.prepare(`
+    UPDATE orders SET status = ?
+    WHERE id = ?
+  `).run(status, id);
+};

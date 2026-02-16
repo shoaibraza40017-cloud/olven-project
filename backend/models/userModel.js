@@ -1,43 +1,84 @@
-import mongoose from "mongoose";
+import db from "../config/database.js";
 
-const userSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
+/**
+ * CREATE USER
+ */
+export const createUser = ({ name, email, password, role = "user" }) => {
+  return db.prepare(`
+    INSERT INTO users (name, email, password, role)
+    VALUES (?, ?, ?, ?)
+  `).run(name, email, password, role);
+};
 
-  role: {
-    type: String,
-    enum: ["admin", "collaborator", "user"],
-    default: "user"
-  },
+/**
+ * GET USER BY EMAIL
+ */
+export const getUserByEmail = (email) => {
+  const row = db.prepare(`
+    SELECT * FROM users WHERE email = ?
+  `).get(email);
 
-  cartData: { type: Object, default: {} },
-  wishlist: { type: [String], default: [] },
+  return row ? formatUser(row) : null;
+};
 
-  resetPasswordToken: { type: String },
-  resetPasswordExpires: { type: Date }
-}, { minimize: false });
+/**
+ * GET USER BY ID
+ */
+export const getUserById = (id) => {
+  const row = db.prepare(`
+    SELECT * FROM users WHERE id = ?
+  `).get(id);
 
-const userModel =
-  mongoose.models.user || mongoose.model("user", userSchema);
+  return row ? formatUser(row) : null;
+};
 
-export default userModel;
+/**
+ * UPDATE CART
+ */
+export const updateUserCart = (id, cartData) => {
+  return db.prepare(`
+    UPDATE users SET cart_data = ?
+    WHERE id = ?
+  `).run(JSON.stringify(cartData), id);
+};
 
+/**
+ * UPDATE WISHLIST
+ */
+export const updateUserWishlist = (id, wishlist) => {
+  return db.prepare(`
+    UPDATE users SET wishlist = ?
+    WHERE id = ?
+  `).run(JSON.stringify(wishlist), id);
+};
 
+/**
+ * SET RESET PASSWORD TOKEN
+ */
+export const setResetPassword = (email, token, expires) => {
+  return db.prepare(`
+    UPDATE users
+    SET reset_password_token = ?, reset_password_expires = ?
+    WHERE email = ?
+  `).run(token, expires, email);
+};
 
+/**
+ * RESET PASSWORD
+ */
+export const resetPassword = (token, newPassword) => {
+  return db.prepare(`
+    UPDATE users
+    SET password = ?, reset_password_token = NULL, reset_password_expires = NULL
+    WHERE reset_password_token = ?
+  `).run(newPassword, token);
+};
 
-// import mongoose from "mongoose";
-
-// const userSchema = mongoose.Schema({
-//     name : {type:String, required:true},
-//     email : {type:String, required:true, unique:true},
-//     password : {type:String, required:true},
-//     cartData : {type:Object, default:{}},
-//     wishlist: { type: [String], default: [] },
-//     resetPasswordToken: { type: String },
-//     resetPasswordExpires: { type: Date }
-// },{minimize:false})
-
-// const userModel = mongoose.models.user || mongoose.model("user",userSchema)
-
-// export default userModel
+/**
+ * Helper: DB → API object
+ */
+const formatUser = (row) => ({
+  ...row,
+  cartData: JSON.parse(row.cart_data || "{}"),
+  wishlist: JSON.parse(row.wishlist || "[]"),
+});

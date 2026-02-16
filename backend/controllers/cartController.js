@@ -1,71 +1,95 @@
-import userModel from "../models/userModel.js"
+import {
+  getUserById,
+  updateUserCart
+} from "../models/userModel.js";
 
-// add products to user cart
-const addToCart = async(req,res)=>{
-    try {
-      const {userId,itemId,size}=req.body
-      const userData = await userModel.findById(userId)
-      let cartData = await userData.cartData;
-      if(cartData[itemId]){
-        if(cartData[itemId][size]){
-            cartData[itemId][size]+=1
-        }
-        else{
-          cartData[itemId][size]=1
-        }
+/**
+ * ADD PRODUCT TO CART
+ */
+const addToCart = async (req, res) => {
+  try {
+    const { userId, itemId, size } = req.body;
+
+    const user = getUserById(userId);
+    if (!user) {
+      return res.json({ success: false, message: "User not found" });
+    }
+
+    let cartData = user.cartData || {};
+
+    if (cartData[itemId]) {
+      if (cartData[itemId][size]) {
+        cartData[itemId][size] += 1;
+      } else {
+        cartData[itemId][size] = 1;
       }
-      else{
-        cartData[itemId]={}
-        cartData[itemId][size]=1
-      }
-
-      await userModel.findByIdAndUpdate(userId,{cartData})
-      res.json({success:true,message:"Product Added to Cart"})
-
-    } catch (error) {
-      console.log(error)
-      res.json({success:false,message:error.message})
+    } else {
+      cartData[itemId] = {};
+      cartData[itemId][size] = 1;
     }
-}
 
+    updateUserCart(userId, cartData);
 
-// update  user cart
-const updateCart = async(req,res)=>{
-    try {
-      const {userId,itemId,size,quantity}=req.body
-      const userData = await userModel.findById(userId)
-      let cartData = await userData.cartData;
+    res.json({ success: true, message: "Product Added to Cart" });
 
-      cartData[itemId][size]=quantity
-      await userModel.findByIdAndUpdate(userId,{cartData})
-      res.json({success:true,message:"Cart Updated"})
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
 
-    } catch (error) {
-      console.log(error)
-      res.json({success:false,message:error.message})
+/**
+ * UPDATE CART
+ */
+const updateCart = async (req, res) => {
+  try {
+    const { userId, itemId, size, quantity } = req.body;
+
+    const user = getUserById(userId);
+    if (!user) {
+      return res.json({ success: false, message: "User not found" });
     }
-}
 
+    let cartData = user.cartData || {};
 
-// get user cart
-const getUserCart = async(req,res)=>{
-    try {
-      const {userId} = req.body
-      const userData = await userModel.findById(userId)
-      let cartData = await userData.cartData;
+    if (!cartData[itemId]) cartData[itemId] = {};
+    cartData[itemId][size] = quantity;
 
-      res.json({success:true,cartData})
-      
-    } catch (error) {
-      console.log(error)
-      res.json({success:false,message:error.message})
+    updateUserCart(userId, cartData);
+
+    res.json({ success: true, message: "Cart Updated" });
+
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
+/**
+ * GET USER CART
+ */
+const getUserCart = async (req, res) => {
+  try {
+    const { userId } = req.body;
+
+    const user = getUserById(userId);
+    if (!user) {
+      return res.json({ success: false, message: "User not found" });
     }
-}
 
-export {addToCart,updateCart,getUserCart} 
+    res.json({
+      success: true,
+      cartData: user.cartData || {}
+    });
 
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
 
-
-
-
-
+export {
+  addToCart,
+  updateCart,
+  getUserCart
+};

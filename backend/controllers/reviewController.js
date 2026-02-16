@@ -1,30 +1,47 @@
-import reviewModel from "../models/reviewModel.js";
+import {
+  createReview,
+  getReviewsByProduct
+} from "../models/reviewModel.js";
 
-// Get all reviews for a specific product
-export const getReviews = async (req, res) => {
+/**
+ * Get all reviews for a specific product
+ */
+export const getReviews = (req, res) => {
   try {
     const productId = req.params.productId;
-    const reviews = await reviewModel.find({ productId }).sort({ createdAt: -1 });
+
+    const reviews = getReviewsByProduct(productId);
+
     res.json(reviews);
   } catch (err) {
+    console.error("Get Reviews Error:", err);
     res.status(500).json({ error: "Failed to fetch reviews" });
   }
 };
 
-// Add a new review
-export const addReview = async (req, res) => {
+/**
+ * Add a new review
+ */
+export const addReview = (req, res) => {
   try {
     const { productId, name, comment, rating } = req.body;
 
     console.log("Incoming Review:", req.body); // Debug log
 
-    const newReview = new reviewModel({ productId, name, comment, rating });
-    await newReview.save();
+    createReview({
+      productId,
+      name,
+      comment,
+      rating: Number(rating)
+    });
 
-    res.status(201).json(newReview);
+    res.status(201).json({
+      success: true,
+      message: "Review added successfully"
+    });
+
   } catch (err) {
-    console.error("Review Error:", err); // Print full error
-    res.status(500).json({ error: err.message }); // Return error reason
+    console.error("Review Error:", err);
+    res.status(500).json({ error: err.message });
   }
 };
-
