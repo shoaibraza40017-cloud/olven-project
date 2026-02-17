@@ -1,35 +1,30 @@
-import express from 'express'
-import adminAuth from '../middleware/adminAuth.js'
-import authUser from '../middleware/auth.js'
+import express from "express";
+import authUser from "../middleware/auth.js";
+import adminAuth from "../middleware/adminAuth.js";
+
 import {
   placeOrder,
   placeOrderStripe,
   placeOrderRazorpay,
+  verifyRazorpay,
   allOrders,
   userOrders,
   updateStatus,
-  cancelOrder,
-  verifyRazorpay,
-  orderDetails
-} from '../controllers/orderController.js'
+  cancelOrder
+} from "../controllers/orderController.js";
 
-const orderRouter = express.Router()
+const orderRouter = express.Router();
 
-// admin features
-orderRouter.post('/list', adminAuth, allOrders)
-orderRouter.post('/status', adminAuth, updateStatus)
-orderRouter.post('/cancel', authUser, cancelOrder)
+// ADMIN
+orderRouter.post("/list", adminAuth, allOrders);
+orderRouter.post("/status", adminAuth, updateStatus);
 
-// payment features
-orderRouter.post('/place', authUser, placeOrder)
-orderRouter.post('/stripe', authUser, placeOrderStripe)
-orderRouter.post('/razorpay', authUser, placeOrderRazorpay)
+// USER
+orderRouter.post("/place", authUser, placeOrder);
+orderRouter.post("/stripe", authUser, placeOrderStripe);
+orderRouter.post("/razorpay", authUser, placeOrderRazorpay);
+orderRouter.post("/verifyRazorpay", authUser, verifyRazorpay);
+orderRouter.post("/userorders", authUser, userOrders);
+orderRouter.post("/cancel", authUser, cancelOrder);
 
-// Verify Payment
-orderRouter.post('/verifyRazorpay', authUser, verifyRazorpay)
-
-// user feature in frontend
-orderRouter.post('/userorders', authUser, userOrders)
-orderRouter.get('/orderDetails/:userId', authUser, orderDetails)
-
-export default orderRouter
+export default orderRouter;

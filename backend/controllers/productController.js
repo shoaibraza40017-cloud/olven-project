@@ -3,7 +3,8 @@ import {
   createProduct,
   getAllProducts,
   getProductById,
-  deleteProduct
+  deleteProduct,
+  updateProduct
 } from "../models/productModel.js";
 
 /* ===============================
@@ -73,7 +74,7 @@ const addProduct = async (req, res) => {
 
       // 🔥 Collaborator logic
       ownerType: isCollaborator ? "collaborator" : "admin",
-      ownerId: req.user.id,
+      ownerId: req.user?.id || "ADMIN",
       isCollaboratorProduct: isCollaborator
     };
 

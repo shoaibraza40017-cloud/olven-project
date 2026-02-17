@@ -12,10 +12,11 @@ CREATE TABLE IF NOT EXISTS coupons (
 
 CREATE TABLE IF NOT EXISTS orders (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+
   user_id TEXT NOT NULL,
 
-  amount REAL NOT NULL,
-  address TEXT NOT NULL,        -- stored as JSON string
+  amount REAL NOT NULL,                -- final amount after coupon
+  address TEXT NOT NULL,               -- JSON string
 
   status TEXT CHECK (
     status IN (
@@ -28,27 +29,51 @@ CREATE TABLE IF NOT EXISTS orders (
     )
   ) DEFAULT 'OrderPlaced',
 
-  payment_method TEXT NOT NULL,
-  payment INTEGER DEFAULT 0,    -- 0=false, 1=true
+  payment_method TEXT NOT NULL,         -- COD / Razorpay / Stripe
+  payment INTEGER DEFAULT 0,             -- 0 = unpaid, 1 = paid
 
-  date INTEGER NOT NULL,        -- timestamp (same as Mongo)
+  date INTEGER NOT NULL,                 -- order placed timestamp
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS order_items (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+
   order_id INTEGER NOT NULL,
 
-  product_id TEXT,
-  name TEXT,
-  price REAL,
-  quantity INTEGER,
+  product_id TEXT NOT NULL,
+  name TEXT NOT NULL,
 
-  owner_type TEXT CHECK (owner_type IN ('admin','collaborator')),
-  owner_id TEXT,
+  price REAL NOT NULL,
+  quantity INTEGER NOT NULL,
 
-  FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+  size TEXT NOT NULL,                    -- S / M / L / XL
+  image TEXT NOT NULL,                   -- JSON string ["url1","url2"]
+
+  status TEXT CHECK (
+    status IN (
+      'OrderPlaced',
+      'Packing',
+      'Shipped',
+      'OutForDelivery',
+      'Delivered',
+      'Cancelled'
+    )
+  ) DEFAULT 'OrderPlaced',
+
+  owner_type TEXT CHECK (
+    owner_type IN ('admin','collaborator')
+  ) NOT NULL,
+
+  owner_id TEXT NOT NULL,
+
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (order_id)
+    REFERENCES orders(id)
+    ON DELETE CASCADE
 );
+
 
 CREATE TABLE IF NOT EXISTS products (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

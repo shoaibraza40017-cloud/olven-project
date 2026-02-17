@@ -1,6 +1,3 @@
-
-
-
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import React, { useContext, useEffect, useState } from "react";
@@ -20,7 +17,7 @@ const ProductItem = ({ id, image, name, price,discount,oldPrice }) => {
   
     const fetchProductData=async()=>{
         products.map((item)=>{
-            if(item._id===productId){
+            if(item.id===productId){
                 setProductData(item)
                 setImageForCart(item.image[0])
                 return null;
@@ -82,9 +79,6 @@ const ProductItem = ({ id, image, name, price,discount,oldPrice }) => {
             alt={name}
           />
         </div>
-
-        {/* Product Info */}
-        {/* <p className="pt-3 pb-1 text-xs p-2 text-black">{name}</p> */}
         <p className=" text-xs pt-2 pl-2 text-black">
           {truncateByWord(name, 25)}
         </p>
@@ -95,12 +89,6 @@ const ProductItem = ({ id, image, name, price,discount,oldPrice }) => {
                 <span className="text-gray-400 line-through text-sm pl-2"> {currency}{oldPrice}</span>
             )}
         </p>
-
-
-          {/* Star Rating */}
-          {/* <div className="flex items-center text-yellow-500 text-xs">
-            <FaStar size={12} /> <span className="ml-1 text-gray-600">4.9</span>
-          </div> */}
         </div>
       </Link>
 
