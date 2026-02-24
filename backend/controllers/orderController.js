@@ -1,0 +1,415 @@
+import mongoose from "mongoose";
+import orderModel from "../models/orderModel.js";
+import productModel from "../models/productModel.js";
+import userModel from "../models/userModel.js";
+import razorpay from 'razorpay'
+import { sendEmail } from "../utils/mailer.js";
+
+
+
+// global declaration
+const currency ='inr'
+const deliveryCharge=10
+
+// gateway initilaztion
+const razorpayInstance = new razorpay({
+  key_id : process.env.RAZORPAY_KEY_ID,
+  key_secret: process.env.RAZORPAY_KEY_SECRET
+})
+
+// placing order using COD (cash on delivery)
+const placeOrder = async (req, res) => {
+  try {
+    // ✅ USER FROM JWT
+    const userId = req.user._id;
+
+    const { items, amount, address, orderFrom } = req.body;
+
+    /**
+     * 🔥 IMPORTANT
+     * We FIX items here and make sure image (Cloudinary URL)
+     * is saved inside the order
+     */
+    const fixedItems = items.map(item => ({
+      productId: item._id,
+      name: item.name,
+      price: item.price,
+      quantity: item.quantity,
+      size: item.size || "",
+      image: item.image || "", // ✅ CLOUDINARY IMAGE URL
+    }));
+
+    // ================= CREATE ORDER =================
+    const newOrder = new orderModel({
+      userId,
+      items: fixedItems,
+      amount,
+      address,
+      paymentMethod: "COD",
+      payment: false,
+      orderFrom,
+      date: Date.now(),
+    });
+
+    await newOrder.save();
+
+    // Generate order table for email
+    const orderTable = generateOrderTable(fixedItems);
+
+    // ================= ADMIN EMAIL =================
+    const internalEmails =
+      orderFrom === "COLLABORATOR"
+        ? [process.env.ADMIN_EMAIL, process.env.PARTNER_EMAIL]
+        : [process.env.ADMIN_EMAIL];
+
+    await sendEmail({
+      to: internalEmails,
+      subject: "🛒 New Order Received",
+      html: `
+        <h2>New Order Placed</h2>
+        <p><b>Order ID:</b> ${newOrder._id}</p>
+        <p><b>Total:</b> ₹${amount}</p>
+        <p><b>Address:</b> ${address}</p>
+        ${orderTable}
+      `,
+    });
+
+    // ================= USER EMAIL =================
+    const user = await userModel.findById(userId);
+
+    await sendEmail({
+      to: user.email,
+      subject: "✅ Order Confirmed – DudeDice",
+      html: `
+        <h2>Hello ${user.firstName} 👋</h2>
+        <p>Your order has been placed successfully.</p>
+        <p><b>Order ID:</b> ${newOrder._id}</p>
+        <p><b>Total:</b> ₹${amount}</p>
+        ${orderTable}
+        <p>🚚 Delivery in <b>7–10 working days</b></p>
+      `,
+    });
+
+    // ================= CLEAR CART =================
+    user.cartData = {};
+    await user.save();
+
+    return res.json({
+      success: true,
+      message: "Order placed successfully",
+    });
+
+  } catch (error) {
+    console.error("Place order error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Order placement failed",
+    });
+  }
+};
+
+// placing order using stripe 
+const placeOrderStripe = async (req,res)=>{
+};
+
+// placing order using razorpay
+const placeOrderRazorpay = async (req, res) => {
+  try {
+    const userId = req.user._id; // ✅ FROM JWT
+    const { items, amount, address } = req.body;
+
+    const newOrder = new orderModel({
+      userId,
+      items,
+      address,
+      amount,
+      paymentMethod: "Razorpay",
+      payment: false,
+      date: Date.now()
+    });
+
+    await newOrder.save();
+
+    const options = {
+      amount: amount * 100,
+      currency: "INR",
+      receipt: newOrder._id.toString()
+    };
+
+    razorpayInstance.orders.create(options, (err, order) => {
+      if (err) {
+        return res.json({ success: false, message: err });
+      }
+      res.json({ success: true, order });
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
+const generateOrderTable = (items) => {
+  return `
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+      <thead>
+        <tr>
+          <th align="left">Product</th>
+          <th align="center">Qty</th>
+          <th align="right">Price</th>
+          <th align="right">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${items.map(item => `
+          <tr>
+            <td>${item.name}</td>
+            <td align="center">${item.quantity}</td>
+            <td align="right">₹${item.price}</td>
+            <td align="right">₹${item.price * item.quantity}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+};
+
+const verifyRazorpay = async (req, res) => {
+  try {
+    const userId = req.user._id; // ✅ ALWAYS from JWT
+    const { razorpay_order_id } = req.body;
+
+    const orderInfo = await razorpayInstance.orders.fetch(razorpay_order_id);
+
+    if (orderInfo.status === "paid") {
+      await orderModel.findByIdAndUpdate(orderInfo.receipt, {
+        payment: true,
+      });
+
+      await userModel.findByIdAndUpdate(userId, {
+        cartData: {},
+      });
+
+      res.json({ success: true, message: "Payment Successful" });
+    } else {
+      res.json({ success: false, message: "Payment Failed" });
+    }
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+// All orders data for admin panel
+const allOrders= async (req,res)=>{
+  try {
+    const orders = await orderModel.find({})
+    res.json({success:true,orders})
+  } catch (error) {
+    console.log(error)
+    res.json({success:false,message:error.message})
+  }
+}
+
+// user Order data for frontend
+const userOrders = async (req, res) => {
+  try {
+    const orders = await orderModel
+      .find({ userId: req.user._id })   // ✅ FROM JWT
+      .sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      orders
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch orders"
+    });
+  }
+};
+
+// user Order data for frontend
+const orderDetails =async (req,res)=>{
+  try {
+
+    console.log("isinide the orderdetailas");
+    
+    const {userId} = req.params;
+    console.log(userId)
+  
+    const response = await orderModel.find({userId})
+    console.log(response);
+    res.json({success:true,response})
+
+  } catch (error) {
+     console.log(error)
+    res.json({success:false,message:error.message})
+  }
+}
+
+const updateStatus = async (req, res) => {
+
+  try {
+
+    const { orderId, itemId, userId, size, status } = req.body;
+ 
+    console.log("status::", status);
+ 
+    // Find the order
+
+    const order = await orderModel.findById(orderId);
+
+    if (!order) {
+
+      return res.json({ success: false, message: "Order not found" });
+
+    }
+ 
+    // ✅ Update item-level status (with itemId + size)
+
+    if (order.userId === userId) {
+
+      console.log("inside the if statement");
+ 
+      await orderModel.updateOne(
+
+        { _id: orderId },
+
+        { $set: { "items.$[elem].status": status } },
+
+        { arrayFilters: [{ "elem._id": itemId, "elem.size": size }] }
+
+      );
+
+    }
+ 
+    // ✅ Stock management when shipped
+
+    if (status === "Shipped") {
+
+      console.log("Status inside shipped", status);
+ 
+      const product = await productModel.findById(itemId);
+
+      if (!product) {
+
+        return res.json({ success: false, message: "Product not found" });
+
+      }
+ 
+      console.log("Current Quantity:", product.availableQuantity);
+ 
+      await productModel.findByIdAndUpdate(
+
+        itemId,
+
+        { $inc: { availableQuantity: -1 } }
+
+      );
+ 
+      console.log("Updated Quantity:", product.availableQuantity - 1);
+
+    }
+ 
+    // ✅ Update parent order status
+
+    order.status = status;
+
+    await order.save();
+ 
+    // ✅ Send email notification to user
+
+    const user = await userModel.findById(userId);
+
+    if (!user) {
+
+      return res.json({ success: false, message: "User not found" });
+
+    }
+ 
+    try {
+
+      await sendEmail({
+
+        to: user.email,
+
+        subject: "DudeDice - Order Status Update",
+
+        html: `<h1>Hello ${user.name || ""}!</h1>
+<p>Your order <b>${orderId}</b> status is now: <b>${status}</b>.</p>`
+
+      });
+
+      console.log("Email sent successfully ✅");
+
+    } catch (err) {
+
+      console.error("Error sending email ❌:", err);
+
+    }
+ 
+    res.json({ success: true, message: "Status Updated" });
+ 
+  } catch (error) {
+
+    console.log(error);
+
+    res.json({ success: false, message: error.message });
+
+  }
+
+};
+
+const cancelOrder = async (req, res) => {
+  try {
+    const { orderId, itemId ,size } = req.body;
+ 
+    const order = await orderModel.findById(orderId);
+    if (!order) {
+       console.log("Order not found for ID:", orderId); // <-- Log this
+      return res.json({ success: false, message: "Order not found" });
+    }
+ 
+    // const item = order.items.find(item => item._id.toString() === itemId);
+    const item = order.items.find(
+      (i) => i._id.toString() === itemId && i.size === size
+    );
+ 
+ 
+    console.log("below is item")
+    console.log(item)
+    if (!item) {
+      return res.json({ success: false, message: "Item not found in order" });
+    }
+ 
+    // Disallow cancelling if already delivered or cancelled
+    if (item.status === 'Delivered' || item.status === 'Cancelled') {
+      return res.json({ success: false, message: `Cannot cancel a ${item.status} item.` });
+    }
+ 
+    // Restock the quantity if item is shipped or out for delivery
+    if (item.status === 'Shipped' || item.status === 'OutForDelivery') {
+      await productModel.findByIdAndUpdate(item._id, {
+        $inc: { availableQuantity: item.quantity }
+      });
+    }
+ 
+    // Update item status to "Cancelled"
+    await orderModel.updateOne(
+      { _id: orderId },
+      { $set: { "items.$[elem].status": "Cancelled" } },
+      { arrayFilters: [{ "elem._id": itemId,"elem.size": size }] }
+    );
+ 
+    return res.json({ success: true, message: 'Item cancelled successfully' });
+ 
+  } catch (error) {
+    console.log("Cancel Order Error:", error);
+    res.json({ success: false, message: "Internal Server Error" });
+  }
+};
+
+export {placeOrder,placeOrderStripe,placeOrderRazorpay,verifyRazorpay,allOrders,userOrders,orderDetails,updateStatus,cancelOrder}
