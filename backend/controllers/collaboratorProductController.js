@@ -1,5 +1,5 @@
 import {v2 as cloudinary} from 'cloudinary'
-import productModel from '../models/productModel.js'
+import collaboratorProductModel from '../models/collaboratorProductModel.js'
 
 // function for add product
 const addProduct=async(req,res)=>{
@@ -9,8 +9,10 @@ const addProduct=async(req,res)=>{
       const image2 = req.files.image2 && req.files.image2[0]
       const image3 = req.files.image3 && req.files.image3[0]
       const image4 = req.files.image4 && req.files.image4[0]
+      const image5 = req.files.image5 && req.files.image5[0]
+      const image6 = req.files.image6 && req.files.image6[0]
 
-      const images= [image1,image2,image3,image4].filter((item)=>item!==undefined)
+      const images= [image1,image2,image3,image4,image5,image6].filter((item)=>item!==undefined)
       
       let imagesUrl = await Promise.all(
         images.map(async(item)=>{
@@ -59,14 +61,14 @@ const addProduct=async(req,res)=>{
 
       console.log(productData)
 
-      const product = new productModel(productData)
+      const product = new collaboratorProductModel(productData)
       await product.save()
 
       // console.log(name,description,price,oldPrice,discount,category,subCategory,organicNonorganic,sizes,bestseller)
       // console.log(image1,image2,image3,image4)
       // console.log(imagesUrl)
 
-      res.json({success:true,message:"Product Added"})
+      res.json({success:true,message:"Avish Product Added"})
 
     } catch (error) {
       console.log(error)
@@ -78,8 +80,8 @@ const addProduct=async(req,res)=>{
 // function for All List Products
 const listProduct=async(req,res)=>{
     try {
-      const products = await productModel.find({});
-      res.json({success:true,products})
+      const products = await collaboratorProductModel.find({});
+      res.json({success:true,collaboratorProductModelproducts:products})
     } catch (error) {
       console.log(error)
       res.json({success:false,message:error.message})
@@ -90,7 +92,7 @@ const listProduct=async(req,res)=>{
 // function for Remove Products
 const removeProduct=async(req,res)=>{
     try {
-       await productModel.findByIdAndDelete(req.body.id)
+       await collaboratorProductModel.findByIdAndDelete(req.body.id)
        res.json({success:true,message:"Product Removed"})
     } catch (error) {
       console.log(error)
@@ -103,7 +105,7 @@ const removeProduct=async(req,res)=>{
 const singleProduct=async(req,res)=>{
     try {
        const {productId} =req.body
-       const product = await productModel.findById(productId)
+       const product = await collaboratorProductModel.findById(productId)
        res.json({success:true,product})
 
     } catch (error) {
@@ -127,8 +129,10 @@ const editProduct = async (req,res)=>{
       const image2 = req.files.image2 && req.files.image2[0]
       const image3 = req.files.image3 && req.files.image3[0]
       const image4 = req.files.image4 && req.files.image4[0]
+      const image5 = req.files.image5 && req.files.image5[0]
+      const image6 = req.files.image6 && req.files.image6[0]
 
-      const images= [image1,image2,image3,image4].filter((item)=>item!==undefined)
+      const images= [image1,image2,image3,image4,image5,image6].filter((item)=>item!==undefined)
       
       let imagesUrl = await Promise.all(
         images.map(async(item)=>{
@@ -174,7 +178,7 @@ const editProduct = async (req,res)=>{
       }
 
       // console.log(productData)
-      const product = await productModel.findByIdAndUpdate(
+      const product = await collaboratorProductModel.findByIdAndUpdate(
       productId,
   productData,
   { new: true }

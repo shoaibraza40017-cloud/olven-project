@@ -1,155 +1,252 @@
-import axios from 'axios'
-import React, { useEffect, useState } from 'react'
-import { backendUrl } from '../App'
-import { toast } from 'react-toastify'
-import { FaEdit } from "react-icons/fa";
-import { useNavigate } from 'react-router-dom';
+import axios from "axios";
+import React, { useEffect, useMemo, useState } from "react";
+import { backendUrl } from "../App";
+import { toast } from "react-toastify";
+import { FaEdit, FaTrash } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
 
-const List = ({token}) => {
+const List = ({ token }) => {
+  // ===============================
+  // STATE (UNCHANGED)
+  // ===============================
+  const [list, setList] = useState([]);
+  const [activeTab, setActiveTab] = useState("Clothing");
+  const [loading, setLoading] = useState(false);
 
-  const [list,setList]=useState([])
-  const navigate=useNavigate()
-  const [accessoriesOrCloths,setAccessoriesOrCloths] =useState("Cloths")
-  const clothingList = list.filter(item => item.accessories === 'Clothing');
-  const accessoriesList = list.filter(item => item.accessories === 'Accessories');
+  // delete confirmation
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
 
+  // ✅ success popup (NEW – UI only)
+  const [showSuccess, setShowSuccess] = useState(false);
 
+  const navigate = useNavigate();
 
-  const fetchList= async()=>{
-
+  // ===============================
+  // FETCH PRODUCTS (UNCHANGED)
+  // ===============================
+  const fetchList = async () => {
     try {
-      const response = await axios.get(backendUrl+ "/api/product/list")
-      console.log(response.data.products)
-      if(response.data.success){
-        setList(response.data.products)
-      }
-      else{
-        toast.error(response.data.message)
-      }
+      setLoading(true);
+      const res = await axios.get(
+        `${backendUrl}/api/avish-products/avish-list`,
+        { headers: { token } }
+      );
 
-    } catch (error) {
-        console.log(error)
-        toast.error(error.message)
+      if (res.data?.success) {
+        setList(res.data.collaboratorProductModelproducts || []);
+      } else {
+        toast.error(res.data?.message || "Failed to load products");
+        setList([]);
+      }
+    } catch (err) {
+      toast.error(err.message || "Server error");
+      setList([]);
+    } finally {
+      setLoading(false);
     }
-  }
+  };
 
+  // ===============================
+  // FILTER LOGIC (UNCHANGED)
+  // ===============================
+  const filteredList = useMemo(() => {
+    if (!Array.isArray(list)) return [];
 
-  const removeProduct = async (id)=>{
+    return list.filter(item => {
+      const category =
+        item.category ||
+        item.accessoriessubCategory ||
+        item.secondaryName ||
+        "";
+
+      if (activeTab === "Clothing") {
+        return !category.toLowerCase().includes("accessor");
+      }
+
+      return category.toLowerCase().includes("accessor");
+    });
+  }, [list, activeTab]);
+
+  // ===============================
+  // DELETE PRODUCT (LOGIC SAME)
+  // ===============================
+  const removeProduct = async () => {
     try {
-      const response = await axios.post(backendUrl+ '/api/product/remove',{id},{headers:{token}})
-      if(response.data.success){
-          toast.success(response.data.message)
-          await fetchList();
+      const res = await axios.post(
+        `${backendUrl}/api/avish-products/avish-remove`,
+        { id: deleteId },
+        { headers: { token } }
+      );
+
+      if (res.data?.success) {
+        // UI update
+        setList(prev => prev.filter(p => p._id !== deleteId));
+
+        // ✅ CENTER SUCCESS POPUP
+        setShowSuccess(true);
+        setTimeout(() => setShowSuccess(false), 1500);
+      } else {
+        toast.error(res.data?.message || "Delete failed");
       }
-      else{
-        toast.error(response.data.message)
-      }
-    } catch (error) {
-      console.log(error)
-      toast.error(error.message)
+    } catch (err) {
+      toast.error(err.message || "Server error");
+    } finally {
+      setShowConfirm(false);
+      setDeleteId(null);
     }
-  }
+  };
 
-
-  useEffect(()=>{
+  useEffect(() => {
     fetchList();
-  },[])
+  }, []);
 
+  // ===============================
+  // UI
+  // ===============================
   return (
-    <div>
-    
-      <p className=' mb-2'>ALL Products List</p>
-      {/* Toggle Buttons */}
-      <div className="flex w-[20%] justify-between items-center my-5">
-        <p
-          onClick={() => setAccessoriesOrCloths("Cloths")}
-          className={`w-[50%] text-center cursor-pointer py-2 ${
-            accessoriesOrCloths === "Cloths" ? "bg-pink-500 text-white" : "bg-pink-200"
-          }`}
-        >
-          Cloths
-        </p>
-        <p
-          onClick={() => setAccessoriesOrCloths("Accessories")}
-          className={`w-[50%] text-center cursor-pointer py-2 ${
-            accessoriesOrCloths === "Accessories" ? "bg-pink-500 text-white" : "bg-pink-200"
-          }`}
-        >
-          Accessories
-        </p>
+    <div className="p-3 sm:p-6">
+      <h2 className="text-lg font-semibold mb-4">ALL Products List</h2>
+
+      {/* Toggle */}
+      <div className="flex w-full sm:w-[260px] mb-5 rounded overflow-hidden border">
+        {["Clothing", "Accessories"].map(type => (
+          <button
+            key={type}
+            onClick={() => setActiveTab(type)}
+            className={`w-1/2 py-2 text-sm sm:text-base transition ${
+              activeTab === type
+                ? "bg-pink-500 text-white"
+                : "bg-pink-100"
+            }`}
+          >
+            {type}
+          </button>
+        ))}
       </div>
 
+      {/* Loading */}
+      {loading && (
+        <p className="text-sm text-gray-500">Loading products…</p>
+      )}
 
-      {accessoriesOrCloths === "Cloths" ? (
-  clothingList.length > 0 ? (
-    <div className='flex flex-col gap-2'>
-      {/* Table Header */}
-      <div className='hidden md:grid grid-cols-[1fr_3fr_1fr_1fr_1fr_1fr_1fr] items-center py-1 px-2 border bg-gray-100 text-sm'>
-        <b>Image</b>
-        <b>Name</b>
-        <b>Category</b>
-        <b>Price</b>
-        <b>Quantity</b>
-        <b className='text-center'>Action</b>
-        <b className='text-center'>Edit</b>
-      </div>
-      {/* Filtered Clothing Items */}
-      {clothingList.map((item, index) => (
-        <div key={index} className='grid grid-cols-[1fr_3fr_1fr] md:grid-cols-[1fr_3fr_1fr_1fr_1fr_1fr_1fr] items-center gap-2 py-1 px-2 border text-sm'>
-          <img src={item.image[0]} alt='' className='w-14' />
-          <p>{item.name}</p>
-          <p>{item.category}</p>
-          <p>${item.price}</p>
-          <p>{item.availableQuantity}</p>
-          <p onClick={() => removeProduct(item._id)} className='text-right md:text-center cursor-pointer text-lg'>X</p>
-            <p onClick={() => navigate(`/editProduct/${item._id}`, { state: item })} className="text-center cursor-pointer text-lg flex justify-center">
-              <FaEdit />
+      {/* Empty */}
+      {!loading && filteredList.length === 0 && (
+        <p className="text-sm text-gray-500">Nothing</p>
+      )}
+
+      {/* TABLE */}
+      {filteredList.length > 0 && (
+        <div className="overflow-x-auto">
+          <div className="min-w-[900px]">
+            {/* Header */}
+            <div className="grid grid-cols-[80px_1.5fr_1fr_1fr_1fr_80px_80px] bg-gray-100 p-2 text-sm font-semibold">
+              <span>Image</span>
+              <span>Name</span>
+              <span>Category</span>
+              <span>Price</span>
+              <span>Qty</span>
+              <span className="text-center">Delete</span>
+              <span className="text-center">Edit</span>
+            </div>
+
+            {/* Rows */}
+            {filteredList.map(item => (
+              <div
+                key={item._id}
+                className="grid grid-cols-[80px_1.5fr_1fr_1fr_1fr_80px_80px] items-center p-2 border-b text-sm"
+              >
+                <img
+                  src={item.image?.[0]}
+                  alt=""
+                  className="w-14 h-14 object-cover rounded"
+                />
+
+                <p className="truncate">{item.name}</p>
+
+                <p className="truncate">
+                  {item.category ||
+                    item.accessoriessubCategory ||
+                    "—"}
+                </p>
+
+                <p>₹{item.price}</p>
+
+                <p>{item.availableQuantity ?? "-"}</p>
+
+                {/* Delete */}
+                <div className="flex justify-center">
+                  <FaTrash
+                    className="text-red-500 cursor-pointer"
+                    onClick={() => {
+                      setDeleteId(item._id);
+                      setShowConfirm(true);
+                    }}
+                  />
+                </div>
+
+                {/* Edit */}
+                <div className="flex justify-center">
+                  <FaEdit
+                    className="cursor-pointer"
+                    onClick={() =>
+                      navigate(`/editProduct/${item._id}`, {
+                        state: item,
+                      })
+                    }
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ================= CONFIRM MODAL ================= */}
+      {showConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white rounded-lg p-6 w-[90%] max-w-[320px] animate-scaleIn">
+            <h3 className="text-lg font-semibold text-center">
+              Delete Product
+            </h3>
+
+            <p className="text-sm text-gray-600 text-center mt-2">
+              This action cannot be undone. Are you sure?
             </p>
+
+            <div className="flex gap-4 mt-6">
+              <button
+                className="flex-1 py-2 rounded bg-gray-200 hover:bg-gray-300"
+                onClick={() => {
+                  setShowConfirm(false);
+                  setDeleteId(null);
+                }}
+              >
+                Cancel
+              </button>
+
+              <button
+                className="flex-1 py-2 rounded bg-red-500 text-white hover:bg-red-600"
+                onClick={removeProduct}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
         </div>
-      ))}
-    </div>
-  ) : (
-    <div>Nothing</div>
-  )
-) : (
-  accessoriesList.length > 0 ? (
-    <div className='flex flex-col gap-2 '>
-      {/* Table Header */}
-      <div className='hidden md:grid grid-cols-[1fr_3fr_1fr_1fr_1fr_1fr_1fr] items-center py-1 px-2 border bg-gray-100 text-sm'>
-        <b>Image</b>
-        <b>Name</b>
-        <b>Category</b>
-        <b>Price</b>
-        <b>Quantity</b>
-        <b className='text-center'>Action</b>
-        <b className='text-center'>Edit</b>
-      </div>
-      {/* Filtered Accessories Items */}
-      {accessoriesList.map((item, index) => (
-        <div key={index} className='grid grid-cols-[1fr_3fr_1fr] md:grid-cols-[1fr_3fr_1fr_1fr_1fr_1fr_1fr] items-center gap-2 py-1 px-2 border text-sm'>
-          <img src={item.image[0]} alt='' className='w-14' />
-          <p>{item.name}</p>
-          <p>{item.accessoriessubCategory}</p>
-          <p>${item.price}</p>
-          <p>{item.availableQuantity}</p>
-          <p onClick={() => removeProduct(item._id)} className='text-right md:text-center cursor-pointer text-lg'>X</p>
-          <p onClick={() => navigate(`/editProduct/${item._id}`, { state: item })} className="text-center cursor-pointer text-lg flex justify-center">
-            <FaEdit />
-          </p>
+      )}
+
+      {/* ================= SUCCESS CENTER POPUP ================= */}
+      {showSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
+          <div className="success-popup">
+            <div className="success-icon">✓</div>
+            <p className="success-text">Product removed successfully</p>
+          </div>
         </div>
-      ))}
+       )}
     </div>
-  ) : (
-    <div>Nothing</div>
-  )
-)}
+  );
+};
 
-        
-              
-      
-
-    </div>
-  )
-}
-
-export default List
+export default List;

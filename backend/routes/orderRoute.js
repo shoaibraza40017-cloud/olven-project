@@ -8,7 +8,10 @@ const orderRouter = express.Router()
 // admin features
 orderRouter.post('/list',adminAuth ,allOrders)
 orderRouter.post('/status',adminAuth ,updateStatus)
-orderRouter.post('/cancel',authUser , cancelOrder);
+orderRouter.post('/cancel', authUser, cancelOrder);
+
+// admin cancel (same logic)
+orderRouter.post('/admin-cancel', adminAuth, cancelOrder);
 
 
 // payment features

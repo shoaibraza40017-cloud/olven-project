@@ -18,6 +18,10 @@ const Orders = () => {
 
   const [orders, setOrders] = useState([]);
 
+  // 🔹 Cancel popup state
+  const [showModal, setShowModal] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+
   // ================= LOAD ORDERS =================
   const loadOrderData = async () => {
     try {
@@ -28,7 +32,7 @@ const Orders = () => {
         {},
         {
           headers: {
-            Authorization: `Bearer ${token}`, // ✅ FIX
+            Authorization: `Bearer ${token}`,
           },
         }
       );
@@ -42,20 +46,25 @@ const Orders = () => {
     }
   };
 
-  // ================= CANCEL ITEM =================
-  const cancelOrderHandler = async (orderId, itemId, status, size) => {
-    try {
-      if (status === "Cancelled" || status === "Delivered") {
-        toast.error("Item already cancelled or delivered");
-        return;
-      }
+  // ================= OPEN CANCEL MODAL =================
+  const openCancelModal = (orderId, item) => {
+    setSelectedItem({
+      orderId,
+      itemId: item._id,
+      size: item.size,
+    });
+    setShowModal(true);
+  };
 
+  // ================= CONFIRM CANCEL =================
+  const confirmCancel = async () => {
+    try {
       const res = await axios.post(
         backendUrl + "/api/order/cancel",
-        { orderId, itemId, size },
+        selectedItem,
         {
           headers: {
-            Authorization: `Bearer ${token}`, // ✅ FIX
+            Authorization: `Bearer ${token}`,
           },
         }
       );
@@ -69,6 +78,9 @@ const Orders = () => {
     } catch (error) {
       console.log(error);
       toast.error("Cancel failed");
+    } finally {
+      setShowModal(false);
+      setSelectedItem(null);
     }
   };
 
@@ -95,10 +107,8 @@ const Orders = () => {
             {/* Order Header */}
             <div className="flex justify-between items-center mb-4">
               <p className="text-sm font-semibold text-gray-700">
-                Address: {order.address.street},{" "}
-                {order.address.city},{" "}
-                {order.address.state},{" "}
-                {order.address.zipcode}
+                Address: {order.address.street}, {order.address.city},{" "}
+                {order.address.state}, {order.address.zipcode}
               </p>
               <p className="text-sm text-gray-500">
                 Placed on:{" "}
@@ -107,133 +117,156 @@ const Orders = () => {
             </div>
 
             {/* Items */}
-            {order.items.map((item) => (
-              <div
-                key={item._id + item.size}
-                className="py-4 border-t flex flex-col md:flex-row gap-6"
-              >
-                <div className="flex gap-4 w-full md:w-[35%]">
-                  <img
-                    src={item.image[0]}
-                    alt={item.name}
-                    className="w-20 h-20 object-cover rounded"
-                  />
-                  <div>
-                    <p className="font-semibold text-base sm:text-lg">
-                      {item.name}
-                    </p>
+            {order.items.map((item) => {
+              const currentIndex = trackingStages.includes(item.status)
+                ? trackingStages.indexOf(item.status)
+                : -1;
 
-                    <p className="text-sm text-gray-600 mt-1">
-                      Price: {currency}
-                      {item.price * item.quantity + delivery_fee}
-                    </p>
+              return (
+                <div
+                  key={item._id + item.size}
+                  className="py-4 border-t flex flex-col md:flex-row gap-6"
+                >
+                  <div className="flex gap-4 w-full md:w-[35%]">
+                    <img
+                      src={item.image[0]}
+                      alt={item.name}
+                      className="w-20 h-20 object-cover rounded"
+                    />
+                    <div>
+                      <p className="font-semibold text-base sm:text-lg">
+                        {item.name}
+                      </p>
 
-                    <p className="text-sm text-gray-600 mt-1">
-                      Quantity: {item.quantity} | Size:{" "}
-                      {item.size}
-                    </p>
+                      <p className="text-sm text-gray-600 mt-1">
+                        Price: {currency}
+                        {item.price * item.quantity}
+                      </p>
 
-                    <p className="text-sm text-gray-500 mt-2">
-                      Payment: {order.paymentMethod}
-                    </p>
+                      <p className="text-sm text-gray-600 mt-1">
+                        Quantity: {item.quantity} | Size:{" "}
+                        {item.size}
+                      </p>
+
+                      <p className="text-sm text-gray-500 mt-2">
+                        Payment: {order.paymentMethod}
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                {/* Status & Cancel */}
-                <div className="flex flex-col gap-4 w-full md:w-[65%]">
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`w-3 h-3 rounded-full ${
-                          item.status === "Delivered"
-                            ? "bg-green-500"
-                            : item.status === "Cancelled"
-                            ? "bg-red-500"
-                            : "bg-yellow-500"
-                        }`}
-                      ></span>
-                      <p className="text-sm">{item.status}</p>
+                  {/* Status & Cancel */}
+                  <div className="flex flex-col gap-4 w-full md:w-[65%]">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`w-3 h-3 rounded-full ${
+                            item.status === "Delivered"
+                              ? "bg-green-500"
+                              : item.status === "Cancelled"
+                              ? "bg-red-500"
+                              : "bg-yellow-500"
+                          }`}
+                        ></span>
+                        <p className="text-sm">{item.status}</p>
+                      </div>
+
+                      {item.status !== "Delivered" &&
+                        item.status !== "Cancelled" && (
+                          <button
+                            onClick={() =>
+                              openCancelModal(order._id, item)
+                            }
+                            className="text-xs text-red-600 border border-red-600 px-3 py-1 rounded hover:bg-red-100"
+                          >
+                            Cancel Item
+                          </button>
+                        )}
                     </div>
 
-                    {item.status !== "Delivered" &&
-                      item.status !== "Cancelled" && (
-                        <button
-                          onClick={() => {
-                            if (
-                              window.confirm(
-                                "Cancel this item?"
-                              )
-                            ) {
-                              cancelOrderHandler(
-                                order._id,
-                                item._id,
-                                item.status,
-                                item.size
-                              );
-                            }
-                          }}
-                          className="text-xs text-red-600 border border-red-600 px-3 py-1 rounded hover:bg-red-100"
-                        >
-                          Cancel Item
-                        </button>
-                      )}
-                  </div>
+                    {/* Tracking */}
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center">
+                        {trackingStages.map((stage, i) => {
+                          const isCompleted =
+                            i <= currentIndex &&
+                            item.status !== "Cancelled";
 
-                  {/* Tracking */}
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center">
-                      {trackingStages.map((stage, i) => {
-                        const currentIndex =
-                          trackingStages.indexOf(item.status);
-                        const isCompleted =
-                          i <= currentIndex &&
-                          item.status !== "Cancelled";
-
-                        return (
-                          <div
-                            key={i}
-                            className="flex items-center flex-1"
-                          >
+                          return (
                             <div
-                              className={`w-4 h-4 rounded-full border-2 ${
-                                item.status === "Cancelled"
-                                  ? "bg-red-500 border-red-500"
-                                  : isCompleted
-                                  ? "bg-green-500 border-green-500"
-                                  : "bg-white border-gray-400"
-                              }`}
-                            ></div>
-                            {i <
-                              trackingStages.length - 1 && (
+                              key={i}
+                              className="flex items-center flex-1"
+                            >
                               <div
-                                className={`flex-1 h-1 ${
-                                  isCompleted
-                                    ? "bg-green-500"
-                                    : "bg-gray-300"
+                                className={`w-4 h-4 rounded-full border-2 ${
+                                  item.status === "Cancelled"
+                                    ? "bg-red-500 border-red-500"
+                                    : isCompleted
+                                    ? "bg-green-500 border-green-500"
+                                    : "bg-white border-gray-400"
                                 }`}
                               ></div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
+                              {i <
+                                trackingStages.length - 1 && (
+                                <div
+                                  className={`flex-1 h-1 ${
+                                    isCompleted
+                                      ? "bg-green-500"
+                                      : "bg-gray-300"
+                                  }`}
+                                ></div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
 
-                    <div className="flex justify-between text-[10px] text-gray-500">
-                      {trackingStages.map((stage) => (
-                        <span
-                          key={stage}
-                          className="w-[20%] text-center"
-                        >
-                          {stage}
-                        </span>
-                      ))}
+                      <div className="flex justify-between text-[10px] text-gray-500">
+                        {trackingStages.map((stage) => (
+                          <span
+                            key={stage}
+                            className="w-[20%] text-center"
+                          >
+                            {stage}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         ))
+      )}
+
+      {/* ================= CONFIRMATION MODAL ================= */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="bg-white rounded-lg p-6 w-[90%] max-w-md shadow-xl text-center">
+            <h2 className="text-lg font-semibold mb-3">
+              Cancel this item?
+            </h2>
+            <p className="text-sm text-gray-600 mb-6">
+              Are you sure you want to cancel this order item?
+            </p>
+
+            <div className="flex justify-center gap-4">
+              <button
+                onClick={confirmCancel}
+                className="bg-red-600 text-white px-5 py-2 rounded hover:bg-red-700"
+              >
+                Yes, Cancel
+              </button>
+
+              <button
+                onClick={() => setShowModal(false)}
+                className="bg-gray-300 px-5 py-2 rounded hover:bg-gray-400"
+              >
+                No
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

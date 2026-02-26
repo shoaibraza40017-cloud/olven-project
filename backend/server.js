@@ -46,6 +46,7 @@
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
+const port= process.env.PORT || 4000
 
 import connectDB from "./config/mongodb.js";
 import connectClodinary from "./config/cloudinary.js";
@@ -60,6 +61,7 @@ import couponRouter from "./routes/couponRoutes.js";
 import collaboratorProductRoutes from "./routes/collaboratorProductRoutes.js";
 import collaboratorCartRoute from "./routes/collaboratorCartRoute.js";
 import adminHeroRoutes from "./routes/adminHeroRoutes.js";
+import collaboratorOrderRoute from "./routes/collaboratorOrderRoute.js";
 
 // App Config
 const app = express();
@@ -86,15 +88,16 @@ app.use("/api/reviews", reviewRouter);
 app.use("/api/coupons", couponRouter);
 app.use("/api/avish-products", collaboratorProductRoutes);
 app.use("/api/avish-cart", collaboratorCartRoute);
+app.use("/api/avish-orders", collaboratorOrderRoute);
 
 // Test route
 app.get("/", (req, res) => {
   res.status(200).send("API Working properly 🚀");
 });
 
-/* ❌ REMOVE THIS (VERY IMPORTANT)
-app.listen(port, () => console.log("Server Started"));
-*/
+
+app.listen(port, () => console.log("Server Started on PORT: " + port));
+
 
 // ✅ REQUIRED FOR VERCEL
 export default app;

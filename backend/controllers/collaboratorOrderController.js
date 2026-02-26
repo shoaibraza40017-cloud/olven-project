@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
-import orderModel from "../models/collabroratorOrderModel.js";
-import productModel from "../models/collabroratorProductModel.js";
+import collabroratorOrderModel from "../models/collabroratorOrderModel.js";
+import productModel from "../models/collaboratorProductModel.js";
 import userModel from "../models/collaboratorUserModel.js";
 import razorpay from 'razorpay'
 import { sendEmail } from "../utils/mailer.js";
@@ -32,7 +32,7 @@ const razorpayInstance = new razorpay({
 //       date:Date.now()
 //     }
 
-//     const newOrder = new orderModel(orderData);
+//     const newOrder = new collabroratorOrderModel(orderData);
 //     await newOrder.save()
 //     try {
 //     await sendEmail({
@@ -57,7 +57,7 @@ const placeOrder = async (req, res) => {
   try {
     const { userId, items, amount, address, orderFrom } = req.body;
 
-    const newOrder = new orderModel({
+    const newOrder = new collabroratorOrderModel({
       userId,
       items,
       amount,
@@ -140,7 +140,7 @@ const placeOrderRazorpay = async (req,res)=>{
         payment:false,
         date: Date.now()
       }
-      const newOrder = new orderModel(orderData);
+      const newOrder = new collabroratorOrderModel(orderData);
       await newOrder.save()
 
       const options = {
@@ -169,7 +169,7 @@ const verifyRazorpay = async (req,res)=>{
       const {userId,razorpay_order_id}=req.body
       const orderInfo = await razorpayInstance.orders.fetch(razorpay_order_id)
       if(orderInfo.status==='paid'){
-        await orderModel.findByIdAndUpdate(orderInfo.receipt,{payment:true})
+        await collabroratorOrderModel.findByIdAndUpdate(orderInfo.receipt,{payment:true})
         await userModel.findByIdAndUpdate(userId,{cartData:{}})
         res.json({success:true,message:"Payment Successful"})
       }else{
@@ -186,7 +186,7 @@ const verifyRazorpay = async (req,res)=>{
 // All orders data for admin panel
 const allOrders= async (req,res)=>{
   try {
-    const orders = await orderModel.find({})
+    const orders = await collabroratorOrderModel.find({})
     res.json({success:true,orders})
   } catch (error) {
     console.log(error)
@@ -198,7 +198,7 @@ const allOrders= async (req,res)=>{
 const userOrders = async (req,res)=>{
   try {
     const {userId} = req.body
-    const orders = await orderModel.find({userId})
+    const orders = await collabroratorOrderModel.find({userId})
     res.json({success:true, orders})
   }
    catch (error) {
@@ -216,7 +216,7 @@ const orderDetails =async (req,res)=>{
     const {userId} = req.params;
     console.log(userId)
   
-    const response = await orderModel.find({userId})
+    const response = await collabroratorOrderModel.find({userId})
     console.log(response);
     res.json({success:true,response})
 
@@ -237,7 +237,7 @@ const updateStatus = async (req, res) => {
  
     // Find the order
 
-    const order = await orderModel.findById(orderId);
+    const order = await collabroratorOrderModel.findById(orderId);
 
     if (!order) {
 
@@ -251,7 +251,7 @@ const updateStatus = async (req, res) => {
 
       console.log("inside the if statement");
  
-      await orderModel.updateOne(
+      await collabroratorOrderModel.updateOne(
 
         { _id: orderId },
 
@@ -346,7 +346,7 @@ const updateStatus = async (req, res) => {
 //   try {
 //     const { orderId, itemId ,size } = req.body;
  
-//     const order = await orderModel.findById(orderId);
+//     const order = await collabroratorcollabroratorOrderModel.findById(orderId);
 //     if (!order) {
 //        console.log("Order not found for ID:", orderId); // <-- Log this
 //       return res.json({ success: false, message: "Order not found" });
@@ -377,7 +377,7 @@ const updateStatus = async (req, res) => {
 //     }
  
 //     // Update item status to "Cancelled"
-//     await orderModel.updateOne(
+//     await collabroratorcollabroratorOrderModel.updateOne(
 //       { _id: orderId },
 //       { $set: { "items.$[elem].status": "Cancelled" } },
 //       { arrayFilters: [{ "elem._id": itemId,"elem.size": size }] }
@@ -396,7 +396,7 @@ const cancelOrder = async (req, res) => {
     const { orderId, itemId, size } = req.body;
 
     // 1️⃣ Find order
-    const order = await orderModel.findById(orderId);
+    const order = await collabroratorOrderModel.findById(orderId);
     if (!order) {
       return res.json({ success: false, message: "Order not found" });
     }
@@ -426,7 +426,7 @@ const cancelOrder = async (req, res) => {
     }
 
     // 5️⃣ Update item status
-    await orderModel.updateOne(
+    await collabroratorOrderModel.updateOne(
       { _id: orderId },
       { $set: { "items.$[elem].status": "Cancelled" } },
       { arrayFilters: [{ "elem._id": itemId, "elem.size": size }] }

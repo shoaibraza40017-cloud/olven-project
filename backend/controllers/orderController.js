@@ -210,12 +210,33 @@ const allOrders= async (req,res)=>{
   }
 }
 
-// user Order data for frontend
+/*
 const userOrders = async (req, res) => {
   try {
     const orders = await orderModel
       .find({ userId: req.user._id })   // ✅ FROM JWT
       .sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      orders
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch orders"
+    });
+  }
+};
+*/
+
+const userOrders = async (req, res) => {
+  try {
+    const orders = await orderModel
+      .find({ userId: req.user._id })   // ✅ user from JWT
+      .sort({ createdAt: -1 });         // ✅ works now
 
     res.json({
       success: true,
@@ -363,49 +384,162 @@ const updateStatus = async (req, res) => {
 
 };
 
+
+/*
+// const cancelOrder = async (req, res) => {
+//   try {
+//     const { orderId, itemId ,size } = req.body;
+ 
+//     const order = await orderModel.findById(orderId);
+//     if (!order) {
+//        console.log("Order not found for ID:", orderId); // <-- Log this
+//       return res.json({ success: false, message: "Order not found" });
+//     }
+ 
+//     // const item = order.items.find(item => item._id.toString() === itemId);
+//     const item = order.items.find(
+//       (i) => i._id.toString() === itemId && i.size === size
+//     );
+ 
+ 
+//     console.log("below is item")
+//     console.log(item)
+//     if (!item) {
+//       return res.json({ success: false, message: "Item not found in order" });
+//     }
+ 
+//     // Disallow cancelling if already delivered or cancelled
+//     if (item.status === 'Delivered' || item.status === 'Cancelled') {
+//       return res.json({ success: false, message: `Cannot cancel a ${item.status} item.` });
+//     }
+ 
+//     // Restock the quantity if item is shipped or out for delivery
+//     if (item.status === 'Shipped' || item.status === 'OutForDelivery') {
+//       await productModel.findByIdAndUpdate(item._id, {
+//         $inc: { availableQuantity: item.quantity }
+//       });
+//     }
+ 
+//     // Update item status to "Cancelled"
+//     await orderModel.updateOne(
+//       { _id: orderId },
+//       { $set: { "items.$[elem].status": "Cancelled" } },
+//       { arrayFilters: [{ "elem._id": itemId,"elem.size": size }] }
+//     );
+ 
+//     return res.json({ success: true, message: 'Item cancelled successfully' });
+ 
+//   } catch (error) {
+//     console.log("Cancel Order Error:", error);
+//     res.json({ success: false, message: "Internal Server Error" });
+//   }
+// };
+*/
+
+
+// const updateStatus = async (req, res) => {
+//   try {
+//     const { orderId, itemId, status } = req.body;
+
+//     if (status === "Cancelled") {
+//       return res.json({
+//         success: false,
+//         message: "Use cancel API for cancellation",
+//       });
+//     }
+
+//     const order = await orderModel.findById(orderId);
+//     if (!order) {
+//       return res.json({ success: false, message: "Order not found" });
+//     }
+
+//     const item = order.items.find(
+//       i => i._id.toString() === itemId
+//     );
+
+//     if (!item) {
+//       return res.json({ success: false, message: "Item not found" });
+//     }
+
+//     if (["Cancelled", "Delivered"].includes(item.status)) {
+//       return res.json({
+//         success: false,
+//         message: `Item already ${item.status}`,
+//       });
+//     }
+
+//     if (status === "Shipped" && item.productId) {
+//       await productModel.findByIdAndUpdate(item.productId, {
+//         $inc: { availableQuantity: -item.quantity },
+//       });
+//     }
+
+//     await orderModel.updateOne(
+//       { _id: orderId },
+//       { $set: { "items.$[elem].status": status } },
+//       {
+//         arrayFilters: [{ "elem._id": itemId }],
+//       }
+//     );
+
+//     return res.json({
+//       success: true,
+//       message: "Status updated successfully",
+//     });
+
+//   } catch (error) {
+//     console.error("Update status error:", error);
+//     return res.json({
+//       success: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+
 const cancelOrder = async (req, res) => {
   try {
-    const { orderId, itemId ,size } = req.body;
- 
+    const { orderId, itemId, size } = req.body;
+
     const order = await orderModel.findById(orderId);
     if (!order) {
-       console.log("Order not found for ID:", orderId); // <-- Log this
       return res.json({ success: false, message: "Order not found" });
     }
- 
-    // const item = order.items.find(item => item._id.toString() === itemId);
+
     const item = order.items.find(
-      (i) => i._id.toString() === itemId && i.size === size
+      i => i._id.toString() === itemId && i.size === size
     );
- 
- 
-    console.log("below is item")
-    console.log(item)
+
     if (!item) {
       return res.json({ success: false, message: "Item not found in order" });
     }
- 
-    // Disallow cancelling if already delivered or cancelled
-    if (item.status === 'Delivered' || item.status === 'Cancelled') {
-      return res.json({ success: false, message: `Cannot cancel a ${item.status} item.` });
+
+    if (["Delivered", "Cancelled"].includes(item.status)) {
+      return res.json({
+        success: false,
+        message: `Cannot cancel ${item.status} item`
+      });
     }
- 
-    // Restock the quantity if item is shipped or out for delivery
-    if (item.status === 'Shipped' || item.status === 'OutForDelivery') {
-      await productModel.findByIdAndUpdate(item._id, {
+
+    // ✅ Restock only if shipped
+    if (["Shipped", "OutForDelivery"].includes(item.status)) {
+      await productModel.findByIdAndUpdate(item.productId, {
         $inc: { availableQuantity: item.quantity }
       });
     }
- 
-    // Update item status to "Cancelled"
+
+    // ✅ Cancel item
     await orderModel.updateOne(
       { _id: orderId },
       { $set: { "items.$[elem].status": "Cancelled" } },
-      { arrayFilters: [{ "elem._id": itemId,"elem.size": size }] }
+      { arrayFilters: [{ "elem._id": itemId, "elem.size": size }] }
     );
- 
-    return res.json({ success: true, message: 'Item cancelled successfully' });
- 
+
+    res.json({
+      success: true,
+      message: "Item cancelled successfully"
+    });
+
   } catch (error) {
     console.log("Cancel Order Error:", error);
     res.json({ success: false, message: "Internal Server Error" });

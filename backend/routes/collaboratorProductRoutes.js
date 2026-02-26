@@ -11,6 +11,8 @@ productRouter.post('/avish-add',adminAuth, upload.fields
     {name:'image2',maxCount:1},
     {name:'image3',maxCount:1},
     {name:'image4',maxCount:1},
+    {name:'image5',maxCount:1},
+    {name:'image6',maxCount:1},
     {name:'sizeimage1',maxCount:1},
     {name:'sizeimage2',maxCount:1},
   ]) 
@@ -26,6 +28,8 @@ productRouter.put('/avish-edit/:productId',upload.fields
     {name:'image2',maxCount:1},
     {name:'image3',maxCount:1},
     {name:'image4',maxCount:1},
+    {name:'image5',maxCount:1},
+    {name:'image6',maxCount:1},
     {name:'sizeimage1',maxCount:1},
     {name:'sizeimage2',maxCount:1},
   ]),editProduct)

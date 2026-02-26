@@ -15,6 +15,6 @@ const collaboratorOrderSchema = new mongoose.Schema({
   date:{type:Number, required:true}
 })
 
-const orderModel = mongoose.models.order || mongoose.model('order', collaboratorOrderSchema)
+const orderModel = mongoose.models.order || mongoose.model('Collaborator Orders', collaboratorOrderSchema)
 
-export default orderModel
+export default collaboratorOrderSchema
