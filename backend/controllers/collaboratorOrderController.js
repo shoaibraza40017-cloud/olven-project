@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
-import collabroratorOrderModel from "../models/collabroratorOrderModel.js";
+import orderModel from "../models/collabroratorOrderModel.js";
 import productModel from "../models/collaboratorProductModel.js";
-import userModel from "../models/collaboratorUserModel.js";
+import userModel from "../models/userModel.js";
 import razorpay from 'razorpay'
 import { sendEmail } from "../utils/mailer.js";
 
@@ -18,77 +18,75 @@ const razorpayInstance = new razorpay({
 })
 
 // placing order using COD (cash on delivery)
-// const placeOrder = async (req,res)=>{
-  
-//   try {
-//     const {userId, items,amount, address} = req.body;
-//     const orderData = {
-//       userId,
-//       items,
-//       amount,
-//       address,
-//       paymentMethod:'COD',
-//       payment:false,
-//       date:Date.now()
-//     }
-
-//     const newOrder = new collabroratorOrderModel(orderData);
-//     await newOrder.save()
-//     try {
-//     await sendEmail({
-//       to: process.env.SMTP_USER, // replace with user's email
-//       subject: "Test Email from DudeDIce",
-//       html: `<h1>Hello!</h1><p>New order has been placed.</p>`
-//     });
-//     console.log("Test email sent successfully ✅");
-//   } catch (err) {
-//     console.error("Error sending email ❌:", err);
-//   }
-//     await userModel.findByIdAndUpdate(userId,{cartData:{}})
-//     res.json({success:true, message:"Order Placed"})
-
-//   } catch (error) {
-//       console.log(error)
-//       res.json({success:false,message:error.message})
-//   }
-// }
-
 const placeOrder = async (req, res) => {
   try {
-    const { userId, items, amount, address, orderFrom } = req.body;
+    // ✅ USER FROM JWT
+    const userId = req.user._id;
 
-    const newOrder = new collabroratorOrderModel({
+    const { items, amount, address, orderFrom } = req.body;
+
+    /**
+     * 🔥 IMPORTANT
+     * We FIX items here and make sure image (Cloudinary URL)
+     * is saved inside the order
+     */
+    const fixedItems = [];
+
+for (const item of items) {
+  const product = await productModel.findById(item._id);
+
+  if (!product) {
+    return res.status(404).json({
+      success: false,
+      message: "Product not found"
+    });
+  }
+
+  fixedItems.push({
+    productId: product._id,
+    name: product.name,
+    price: product.price,
+    quantity: item.quantity,
+    size: item.size || "",
+    image: product.image,        // ✅ ALWAYS PRESENT (ARRAY)
+    status: "OrderPlaced",
+    cancelledBy: null
+  });
+}
+
+    // ================= CREATE ORDER =================
+    const newOrder = new orderModel({
       userId,
-      items,
+      items: fixedItems,
       amount,
       address,
       paymentMethod: "COD",
       payment: false,
       orderFrom,
-      date: Date.now()
+      date: Date.now(),
     });
 
     await newOrder.save();
 
-    const orderTable = generateOrderTable(items);
+    // Generate order table for email
+    const orderTable = generateOrderTable(fixedItems);
 
-    // ================= ADMIN + PARTNER =================
+    // ================= ADMIN EMAIL =================
     const internalEmails =
       orderFrom === "COLLABORATOR"
         ? [process.env.ADMIN_EMAIL, process.env.PARTNER_EMAIL]
         : [process.env.ADMIN_EMAIL];
 
     await sendEmail({
-      to: internalEmails, // array works in nodemailer
+      to: internalEmails,
       subject: "🛒 New Order Received",
       html: `
         <h2>New Order Placed</h2>
-        <p><b>Order Type:</b> ${orderFrom}</p>
         <p><b>Order ID:</b> ${newOrder._id}</p>
         <p><b>Total:</b> ₹${amount}</p>
         <p><b>Address:</b> ${address}</p>
         ${orderTable}
-      `
+      `,
     });
 
     // ================= USER EMAIL =================
@@ -98,95 +96,128 @@ const placeOrder = async (req, res) => {
       to: user.email,
       subject: "✅ Order Confirmed – DudeDice",
       html: `
-        <h2>Hello ${user.name} 👋</h2>
+        <h2>Hello ${user.firstName} 👋</h2>
         <p>Your order has been placed successfully.</p>
-
         <p><b>Order ID:</b> ${newOrder._id}</p>
         <p><b>Total:</b> ₹${amount}</p>
-
         ${orderTable}
-
         <p>🚚 Delivery in <b>7–10 working days</b></p>
-
-        <p>Thank you for shopping with us ❤️</p>
-      `
+      `,
     });
 
-    await userModel.findByIdAndUpdate(userId, { cartData: {} });
+    // ================= CLEAR CART =================
+    user.cartData = {};
+    await user.save();
 
-    res.json({ success: true, message: "Order placed successfully" });
+    return res.json({
+      success: true,
+      message: "Order placed successfully",
+    });
 
   } catch (error) {
-    console.error(error);
-    res.json({ success: false, message: error.message });
+    console.error("Place order error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Order placement failed",
+    });
   }
 };
 
 // placing order using stripe 
 const placeOrderStripe = async (req,res)=>{
-
-}
+};
 
 // placing order using razorpay
-const placeOrderRazorpay = async (req,res)=>{
-    try {
-      const {userId,items,amount,address}=req.body
-      const orderData={
-        userId,
-        items,
-        address,
-        amount,
-        paymentMethod:"Razorpay",
-        payment:false,
-        date: Date.now()
+const placeOrderRazorpay = async (req, res) => {
+  try {
+    const userId = req.user._id; // ✅ FROM JWT
+    const { items, amount, address } = req.body;
+
+    const newOrder = new orderModel({
+      userId,
+      items,
+      address,
+      amount,
+      paymentMethod: "Razorpay",
+      payment: false,
+      date: Date.now()
+    });
+
+    await newOrder.save();
+
+    const options = {
+      amount: amount * 100,
+      currency: "INR",
+      receipt: newOrder._id.toString()
+    };
+
+    razorpayInstance.orders.create(options, (err, order) => {
+      if (err) {
+        return res.json({ success: false, message: err });
       }
-      const newOrder = new collabroratorOrderModel(orderData);
-      await newOrder.save()
+      res.json({ success: true, order });
+    });
 
-      const options = {
-        amount: amount*100,
-        currency:currency.toUpperCase(),
-        receipt: newOrder._id.toString()
-      }
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
 
-      await razorpayInstance.orders.create(options,(error,order)=>{
-        if (error){
-          console.log(error)
-          return res.json({success:false,message:error})
-        }
-        res.json({success:true,order})
-      })
+const generateOrderTable = (items) => {
+  return `
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+      <thead>
+        <tr>
+          <th align="left">Product</th>
+          <th align="center">Qty</th>
+          <th align="right">Price</th>
+          <th align="right">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${items.map(item => `
+          <tr>
+            <td>${item.name}</td>
+            <td align="center">${item.quantity}</td>
+            <td align="right">₹${item.price}</td>
+            <td align="right">₹${item.price * item.quantity}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+};
 
-    } catch (error) {
-      console.log(error)
-       res.json({success:false,message:error.message})
+const verifyRazorpay = async (req, res) => {
+  try {
+    const userId = req.user._id; // ✅ ALWAYS from JWT
+    const { razorpay_order_id } = req.body;
+
+    const orderInfo = await razorpayInstance.orders.fetch(razorpay_order_id);
+
+    if (orderInfo.status === "paid") {
+      await orderModel.findByIdAndUpdate(orderInfo.receipt, {
+        payment: true,
+      });
+
+      await userModel.findByIdAndUpdate(userId, {
+        cartData: {},
+      });
+
+      res.json({ success: true, message: "Payment Successful" });
+    } else {
+      res.json({ success: false, message: "Payment Failed" });
     }
-}
-
-
-const verifyRazorpay = async (req,res)=>{
-    try {
-      const {userId,razorpay_order_id}=req.body
-      const orderInfo = await razorpayInstance.orders.fetch(razorpay_order_id)
-      if(orderInfo.status==='paid'){
-        await collabroratorOrderModel.findByIdAndUpdate(orderInfo.receipt,{payment:true})
-        await userModel.findByIdAndUpdate(userId,{cartData:{}})
-        res.json({success:true,message:"Payment Successful"})
-      }else{
-        res.json({success:false,message:"Payment Failed"})
-      }
-    } catch (error) {
-      console.log(error)
-       res.json({success:false,message:error.message})
-    }
-}
-
-
-
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
 // All orders data for admin panel
 const allOrders= async (req,res)=>{
   try {
-    const orders = await collabroratorOrderModel.find({})
+    const orders = await orderModel.find({})
     res.json({success:true,orders})
   } catch (error) {
     console.log(error)
@@ -194,18 +225,47 @@ const allOrders= async (req,res)=>{
   }
 }
 
-// user Order data for frontend
-const userOrders = async (req,res)=>{
+/*
+const userOrders = async (req, res) => {
   try {
-    const {userId} = req.body
-    const orders = await collabroratorOrderModel.find({userId})
-    res.json({success:true, orders})
+    const orders = await orderModel
+      .find({ userId: req.user._id })   // ✅ FROM JWT
+      .sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      orders
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch orders"
+    });
   }
-   catch (error) {
-    console.log(error)
-    res.json({success:false,message:error.message})
+};
+*/
+
+const userOrders = async (req, res) => {
+  try {
+    const orders = await orderModel
+      .find({ userId: req.user._id })   // ✅ user from JWT
+      .sort({ createdAt: -1 });         // ✅ works now
+
+    res.json({
+      success: true,
+      orders
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch orders"
+    });
   }
-}
+};
 
 // user Order data for frontend
 const orderDetails =async (req,res)=>{
@@ -216,7 +276,7 @@ const orderDetails =async (req,res)=>{
     const {userId} = req.params;
     console.log(userId)
   
-    const response = await collabroratorOrderModel.find({userId})
+    const response = await orderModel.find({userId})
     console.log(response);
     res.json({success:true,response})
 
@@ -226,127 +286,110 @@ const orderDetails =async (req,res)=>{
   }
 }
 
+/*
+const updateStatus = async (req, res) => {
+  try {
+    const { orderId, itemId, status } = req.body;
+
+    console.log("status::", status);
+
+    // 1️⃣ Find order
+    const order = await orderModel.findById(orderId);
+    if (!order) {
+      return res.json({ success: false, message: "Order not found" });
+    }
+
+    // 2️⃣ Update item-level status
+    await orderModel.updateOne(
+      { _id: orderId },
+      { $set: { "items.$[elem].status": status } },
+      { arrayFilters: [{ "elem._id": itemId }] }
+    );
+
+    // 3️⃣ Update parent order status
+    order.status = status;
+    await order.save();
+
+    // 4️⃣ Stock management
+    if (status === "Shipped") {
+      const product = await productModel.findById(itemId);
+      if (product) {
+        await productModel.findByIdAndUpdate(
+          itemId,
+          { $inc: { availableQuantity: -1 } }
+        );
+      }
+    }
+
+    // 5️⃣ Fetch USER FROM ORDER (NOT REQUEST)
+    const user = await userModel.findById(order.userId);
+    if (user) {
+      await sendEmail({
+        to: user.email,
+        subject: "DudeDice - Order Status Update",
+        html: `
+          <h1>Hello ${user.name || ""}</h1>
+          <p>Your order <b>${orderId}</b> status is now <b>${status}</b>.</p>
+        `
+      });
+    }
+
+    res.json({ success: true, message: "Status Updated" });
+
+  } catch (error) {
+    console.error(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+*/
 
 const updateStatus = async (req, res) => {
-
   try {
+    const { orderId, itemId, status } = req.body;
 
-    const { orderId, itemId, userId, size, status } = req.body;
- 
-    console.log("status::", status);
- 
-    // Find the order
-
-    const order = await collabroratorOrderModel.findById(orderId);
-
+    const order = await orderModel.findById(orderId);
     if (!order) {
-
       return res.json({ success: false, message: "Order not found" });
-
     }
- 
-    // ✅ Update item-level status (with itemId + size)
 
-    if (order.userId === userId) {
-
-      console.log("inside the if statement");
- 
-      await collabroratorOrderModel.updateOne(
-
-        { _id: orderId },
-
-        { $set: { "items.$[elem].status": status } },
-
-        { arrayFilters: [{ "elem._id": itemId, "elem.size": size }] }
-
-      );
-
+    const item = order.items.find(i => i._id.toString() === itemId);
+    if (!item) {
+      return res.json({ success: false, message: "Item not found" });
     }
- 
-    // ✅ Stock management when shipped
 
-    if (status === "Shipped") {
-
-      console.log("Status inside shipped", status);
- 
-      const product = await productModel.findById(itemId);
-
-      if (!product) {
-
-        return res.json({ success: false, message: "Product not found" });
-
-      }
- 
-      console.log("Current Quantity:", product.availableQuantity);
- 
-      await productModel.findByIdAndUpdate(
-
-        itemId,
-
-        { $inc: { availableQuantity: -1 } }
-
-      );
- 
-      console.log("Updated Quantity:", product.availableQuantity - 1);
-
-    }
- 
-    // ✅ Update parent order status
-
-    order.status = status;
-
-    await order.save();
- 
-    // ✅ Send email notification to user
-
-    const user = await userModel.findById(userId);
-
-    if (!user) {
-
-      return res.json({ success: false, message: "User not found" });
-
-    }
- 
-    try {
-
-      await sendEmail({
-
-        to: user.email,
-
-        subject: "DudeDice - Order Status Update",
-
-        html: `<h1>Hello ${user.name || ""}!</h1>
-<p>Your order <b>${orderId}</b> status is now: <b>${status}</b>.</p>`
-
+    // ❌ ADMIN cannot touch user-cancelled item
+    if (item.status === "Cancelled" && item.cancelledBy === "USER") {
+      return res.json({
+        success: false,
+        message: "User cancelled this item. Admin cannot update it."
       });
-
-      console.log("Email sent successfully ✅");
-
-    } catch (err) {
-
-      console.error("Error sending email ❌:", err);
-
     }
- 
+
+    // ✅ Update status
+    await orderModel.updateOne(
+      { _id: orderId },
+      { $set: { "items.$[elem].status": status } },
+      { arrayFilters: [{ "elem._id": itemId }] }
+    );
+
+    item.status = status;
+    order.status = status;
+    await order.save();
+
     res.json({ success: true, message: "Status Updated" });
- 
+
   } catch (error) {
-
-    console.log(error);
-
     res.json({ success: false, message: error.message });
-
   }
-
 };
 
- 
 
+/*
 // const cancelOrder = async (req, res) => {
 //   try {
 //     const { orderId, itemId ,size } = req.body;
  
-//     const order = await collabroratorcollabroratorOrderModel.findById(orderId);
+//     const order = await orderModel.findById(orderId);
 //     if (!order) {
 //        console.log("Order not found for ID:", orderId); // <-- Log this
 //       return res.json({ success: false, message: "Order not found" });
@@ -377,7 +420,7 @@ const updateStatus = async (req, res) => {
 //     }
  
 //     // Update item status to "Cancelled"
-//     await collabroratorcollabroratorOrderModel.updateOne(
+//     await orderModel.updateOne(
 //       { _id: orderId },
 //       { $set: { "items.$[elem].status": "Cancelled" } },
 //       { arrayFilters: [{ "elem._id": itemId,"elem.size": size }] }
@@ -390,150 +433,166 @@ const updateStatus = async (req, res) => {
 //     res.json({ success: false, message: "Internal Server Error" });
 //   }
 // };
+*/
 
+
+// const updateStatus = async (req, res) => {
+//   try {
+//     const { orderId, itemId, status } = req.body;
+
+//     if (status === "Cancelled") {
+//       return res.json({
+//         success: false,
+//         message: "Use cancel API for cancellation",
+//       });
+//     }
+
+//     const order = await orderModel.findById(orderId);
+//     if (!order) {
+//       return res.json({ success: false, message: "Order not found" });
+//     }
+
+//     const item = order.items.find(
+//       i => i._id.toString() === itemId
+//     );
+
+//     if (!item) {
+//       return res.json({ success: false, message: "Item not found" });
+//     }
+
+//     if (["Cancelled", "Delivered"].includes(item.status)) {
+//       return res.json({
+//         success: false,
+//         message: `Item already ${item.status}`,
+//       });
+//     }
+
+//     if (status === "Shipped" && item.productId) {
+//       await productModel.findByIdAndUpdate(item.productId, {
+//         $inc: { availableQuantity: -item.quantity },
+//       });
+//     }
+
+//     await orderModel.updateOne(
+//       { _id: orderId },
+//       { $set: { "items.$[elem].status": status } },
+//       {
+//         arrayFilters: [{ "elem._id": itemId }],
+//       }
+//     );
+
+//     return res.json({
+//       success: true,
+//       message: "Status updated successfully",
+//     });
+
+//   } catch (error) {
+//     console.error("Update status error:", error);
+//     return res.json({
+//       success: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+/*
 const cancelOrder = async (req, res) => {
   try {
     const { orderId, itemId, size } = req.body;
 
-    // 1️⃣ Find order
-    const order = await collabroratorOrderModel.findById(orderId);
+    const order = await orderModel.findById(orderId);
     if (!order) {
       return res.json({ success: false, message: "Order not found" });
     }
 
-    // 2️⃣ Find item inside order
     const item = order.items.find(
-      (i) => i._id.toString() === itemId && i.size === size
+      i => i._id.toString() === itemId && i.size === size
     );
 
     if (!item) {
       return res.json({ success: false, message: "Item not found in order" });
     }
 
-    // 3️⃣ Prevent invalid cancel
-    if (item.status === "Delivered" || item.status === "Cancelled") {
+    if (["Delivered", "Cancelled"].includes(item.status)) {
       return res.json({
         success: false,
-        message: `Cannot cancel ${item.status} item`,
+        message: `Cannot cancel ${item.status} item`
       });
     }
 
-    // 4️⃣ Restock product if already shipped
-    if (item.status === "Shipped" || item.status === "OutForDelivery") {
+    // ✅ Restock only if shipped
+    if (["Shipped", "OutForDelivery"].includes(item.status)) {
       await productModel.findByIdAndUpdate(item.productId, {
-        $inc: { availableQuantity: item.quantity },
+        $inc: { availableQuantity: item.quantity }
       });
     }
 
-    // 5️⃣ Update item status
-    await collabroratorOrderModel.updateOne(
+    // ✅ Cancel item
+    await orderModel.updateOne(
       { _id: orderId },
       { $set: { "items.$[elem].status": "Cancelled" } },
       { arrayFilters: [{ "elem._id": itemId, "elem.size": size }] }
     );
 
-    // ================= EMAIL SECTION =================
-
-    // Get user
-    const user = await userModel.findById(order.userId);
-
-    // Safe orderFrom fallback
-    const orderFrom = order.orderFrom || "ADMIN";
-
-    // Admin + Partner emails
-    const internalEmails =
-      orderFrom === "COLLABORATOR"
-        ? [process.env.ADMIN_EMAIL, process.env.PARTNER_EMAIL]
-        : [process.env.ADMIN_EMAIL];
-
-    // Cancel table
-    const cancelTable = `
-      <table border="1" cellpadding="8" cellspacing="0" width="100%">
-        <tr>
-          <th>Product</th>
-          <th>Size</th>
-          <th>Quantity</th>
-          <th>Status</th>
-        </tr>
-        <tr>
-          <td>${item.name}</td>
-          <td>${item.size}</td>
-          <td>${item.quantity}</td>
-          <td style="color:red;"><b>Cancelled</b></td>
-        </tr>
-      </table>
-    `;
-
-    console.log("📧 Admin Emails:", internalEmails);
-    console.log("📧 User Email:", user.email);
-
-    // 6️⃣ Admin + Partner Email
-    try {
-      await sendEmail({
-        to: internalEmails,
-        subject: "❌ Order Item Cancelled",
-        html: `
-          <h2>Order Cancellation Alert</h2>
-          <p><b>Order ID:</b> ${order._id}</p>
-          <p><b>Order Type:</b> ${orderFrom}</p>
-          ${cancelTable}
-        `,
-      });
-      console.log("✅ Admin email sent");
-    } catch (err) {
-      console.error("❌ Admin email failed:", err.message);
-    }
-
-    // 7️⃣ User Email
-    try {
-      await sendEmail({
-        to: user.email,
-        subject: "❌ Item Cancelled – DudeDice",
-        html: `
-          <h2>Hello ${user.name} 👋</h2>
-          <p>Your item has been <b style="color:red;">cancelled successfully</b>.</p>
-          <p><b>Order ID:</b> ${order._id}</p>
-          ${cancelTable}
-          <p>If any refund applies, it will be processed within <b>5–7 working days</b>.</p>
-          <p>Thanks for shopping with us ❤️</p>
-        `,
-      });
-      console.log("✅ User email sent");
-    } catch (err) {
-      console.error("❌ User email failed:", err.message);
-    }
-
-    // 8️⃣ Final response
-    return res.json({
+    res.json({
       success: true,
-      message: "Item cancelled successfully & emails triggered",
+      message: "Item cancelled successfully"
     });
 
   } catch (error) {
-    console.error("Cancel Order Error:", error);
-    return res.json({ success: false, message: "Internal Server Error" });
+    console.log("Cancel Order Error:", error);
+    res.json({ success: false, message: "Internal Server Error" });
   }
 };
-export default cancelOrder;
+*/
 
-const generateCancelTable = (item) => {
-  return `
-    <table border="1" cellpadding="8" cellspacing="0" width="100%">
-      <tr>
-        <th>Product</th>
-        <th>Size</th>
-        <th>Qty</th>
-        <th>Status</th>
-      </tr>
-      <tr>
-        <td>${item.name}</td>
-        <td>${item.size}</td>
-        <td>${item.quantity}</td>
-        <td style="color:red;"><b>Cancelled</b></td>
-      </tr>
-    </table>
-  `;
+const cancelOrder = async (req, res) => {
+  try {
+    const { orderId, itemId, size } = req.body;
+
+    const order = await orderModel.findById(orderId);
+    if (!order) {
+      return res.json({ success: false, message: "Order not found" });
+    }
+
+    const item = order.items.find(
+      i => i._id.toString() === itemId && i.size === size
+    );
+
+    if (!item) {
+      return res.json({ success: false, message: "Item not found in order" });
+    }
+
+    if (["Delivered", "Cancelled"].includes(item.status)) {
+      return res.json({
+        success: false,
+        message: `Cannot cancel ${item.status} item`
+      });
+    }
+
+    // ✅ Restock only if shipped
+    if (["Shipped", "OutForDelivery"].includes(item.status)) {
+      await productModel.findByIdAndUpdate(item.productId, {
+        $inc: { availableQuantity: item.quantity }
+      });
+    }
+
+    // ✅ Cancel item
+    await orderModel.updateOne(
+      { _id: orderId },
+      { $set: { "items.$[elem].status": "Cancelled" } },
+      { arrayFilters: [{ "elem._id": itemId, "elem.size": size }] }
+    );
+
+    res.json({
+      success: true,
+      message: "Item cancelled successfully"
+    });
+
+  } catch (error) {
+    console.log("Cancel Order Error:", error);
+    res.json({ success: false, message: "Internal Server Error" });
+  }
 };
- 
 
 export {placeOrder,placeOrderStripe,placeOrderRazorpay,verifyRazorpay,allOrders,userOrders,orderDetails,updateStatus,cancelOrder}

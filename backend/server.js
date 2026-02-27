@@ -62,6 +62,7 @@ import collaboratorProductRoutes from "./routes/collaboratorProductRoutes.js";
 import collaboratorCartRoute from "./routes/collaboratorCartRoute.js";
 import adminHeroRoutes from "./routes/adminHeroRoutes.js";
 import collaboratorOrderRoute from "./routes/collaboratorOrderRoute.js";
+import heroRoutes from "./routes/adminHeroRoutes.js";
 
 // App Config
 const app = express();
@@ -89,6 +90,7 @@ app.use("/api/coupons", couponRouter);
 app.use("/api/avish-products", collaboratorProductRoutes);
 app.use("/api/avish-cart", collaboratorCartRoute);
 app.use("/api/avish-orders", collaboratorOrderRoute);
+app.use("/api/admin", heroRoutes);
 
 // Test route
 app.get("/", (req, res) => {

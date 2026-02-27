@@ -17,6 +17,10 @@ const orderItemSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    image: {
+      type: [String],          // ✅ REQUIRED FIX
+      required: true,
+    },
     status: {
       type: String,
       enum: [
@@ -62,7 +66,13 @@ const orderSchema = new mongoose.Schema({
   date: {
     type: Number,
     required: true,
-  }
+  },
+
+  cancelledBy: {
+  type: String,
+  enum: ["USER", "ADMIN"],
+  default: null
+}
 },
   {
     timestamps: true, // ✅ CORRECT PLACE

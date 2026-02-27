@@ -2,7 +2,7 @@
 
 import mongoose from "mongoose";
 
-const collaboratorProductSchema=new mongoose.Schema({
+const productSchema=new mongoose.Schema({
   name:{type:String,required:true},
   secondaryName:{type:String,required:true},
   description:{type:String,required:true},
@@ -27,7 +27,7 @@ const collaboratorProductSchema=new mongoose.Schema({
   status:{type:String,required:false, default:""},
 })
 
-const collaboratorProductModel = mongoose.models.collaboratorProduct ||  mongoose.model("collaboratorProduct",collaboratorProductSchema)
+const collaboratorProductModel = mongoose.models.collaboratorProduct ||  mongoose.model("collaboratorProduct",productSchema)
 
 export default collaboratorProductModel
 

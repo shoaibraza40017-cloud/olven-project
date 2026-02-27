@@ -30,14 +30,29 @@ const placeOrder = async (req, res) => {
      * We FIX items here and make sure image (Cloudinary URL)
      * is saved inside the order
      */
-    const fixedItems = items.map(item => ({
-      productId: item._id,
-      name: item.name,
-      price: item.price,
-      quantity: item.quantity,
-      size: item.size || "",
-      image: item.image || "", // ✅ CLOUDINARY IMAGE URL
-    }));
+    const fixedItems = [];
+
+for (const item of items) {
+  const product = await productModel.findById(item._id);
+
+  if (!product) {
+    return res.status(404).json({
+      success: false,
+      message: "Product not found"
+    });
+  }
+
+  fixedItems.push({
+    productId: product._id,
+    name: product.name,
+    price: product.price,
+    quantity: item.quantity,
+    size: item.size || "",
+    image: product.image,        // ✅ ALWAYS PRESENT (ARRAY)
+    status: "OrderPlaced",
+    cancelledBy: null
+  });
+}
 
     // ================= CREATE ORDER =================
     const newOrder = new orderModel({
@@ -271,117 +286,101 @@ const orderDetails =async (req,res)=>{
   }
 }
 
+/*
 const updateStatus = async (req, res) => {
-
   try {
+    const { orderId, itemId, status } = req.body;
 
-    const { orderId, itemId, userId, size, status } = req.body;
- 
     console.log("status::", status);
- 
-    // Find the order
+
+    // 1️⃣ Find order
+    const order = await orderModel.findById(orderId);
+    if (!order) {
+      return res.json({ success: false, message: "Order not found" });
+    }
+
+    // 2️⃣ Update item-level status
+    await orderModel.updateOne(
+      { _id: orderId },
+      { $set: { "items.$[elem].status": status } },
+      { arrayFilters: [{ "elem._id": itemId }] }
+    );
+
+    // 3️⃣ Update parent order status
+    order.status = status;
+    await order.save();
+
+    // 4️⃣ Stock management
+    if (status === "Shipped") {
+      const product = await productModel.findById(itemId);
+      if (product) {
+        await productModel.findByIdAndUpdate(
+          itemId,
+          { $inc: { availableQuantity: -1 } }
+        );
+      }
+    }
+
+    // 5️⃣ Fetch USER FROM ORDER (NOT REQUEST)
+    const user = await userModel.findById(order.userId);
+    if (user) {
+      await sendEmail({
+        to: user.email,
+        subject: "DudeDice - Order Status Update",
+        html: `
+          <h1>Hello ${user.name || ""}</h1>
+          <p>Your order <b>${orderId}</b> status is now <b>${status}</b>.</p>
+        `
+      });
+    }
+
+    res.json({ success: true, message: "Status Updated" });
+
+  } catch (error) {
+    console.error(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+*/
+
+const updateStatus = async (req, res) => {
+  try {
+    const { orderId, itemId, status } = req.body;
 
     const order = await orderModel.findById(orderId);
-
     if (!order) {
-
       return res.json({ success: false, message: "Order not found" });
-
     }
- 
-    // ✅ Update item-level status (with itemId + size)
 
-    if (order.userId === userId) {
-
-      console.log("inside the if statement");
- 
-      await orderModel.updateOne(
-
-        { _id: orderId },
-
-        { $set: { "items.$[elem].status": status } },
-
-        { arrayFilters: [{ "elem._id": itemId, "elem.size": size }] }
-
-      );
-
+    const item = order.items.find(i => i._id.toString() === itemId);
+    if (!item) {
+      return res.json({ success: false, message: "Item not found" });
     }
- 
-    // ✅ Stock management when shipped
 
-    if (status === "Shipped") {
-
-      console.log("Status inside shipped", status);
- 
-      const product = await productModel.findById(itemId);
-
-      if (!product) {
-
-        return res.json({ success: false, message: "Product not found" });
-
-      }
- 
-      console.log("Current Quantity:", product.availableQuantity);
- 
-      await productModel.findByIdAndUpdate(
-
-        itemId,
-
-        { $inc: { availableQuantity: -1 } }
-
-      );
- 
-      console.log("Updated Quantity:", product.availableQuantity - 1);
-
-    }
- 
-    // ✅ Update parent order status
-
-    order.status = status;
-
-    await order.save();
- 
-    // ✅ Send email notification to user
-
-    const user = await userModel.findById(userId);
-
-    if (!user) {
-
-      return res.json({ success: false, message: "User not found" });
-
-    }
- 
-    try {
-
-      await sendEmail({
-
-        to: user.email,
-
-        subject: "DudeDice - Order Status Update",
-
-        html: `<h1>Hello ${user.name || ""}!</h1>
-<p>Your order <b>${orderId}</b> status is now: <b>${status}</b>.</p>`
-
+    // ❌ ADMIN cannot touch user-cancelled item
+    if (item.status === "Cancelled" && item.cancelledBy === "USER") {
+      return res.json({
+        success: false,
+        message: "User cancelled this item. Admin cannot update it."
       });
-
-      console.log("Email sent successfully ✅");
-
-    } catch (err) {
-
-      console.error("Error sending email ❌:", err);
-
     }
- 
+
+    // ✅ Update status
+    await orderModel.updateOne(
+      { _id: orderId },
+      { $set: { "items.$[elem].status": status } },
+      { arrayFilters: [{ "elem._id": itemId }] }
+    );
+
+    item.status = status;
+    order.status = status;
+    await order.save();
+
     res.json({ success: true, message: "Status Updated" });
- 
+
   } catch (error) {
-
-    console.log(error);
-
     res.json({ success: false, message: error.message });
-
   }
-
 };
 
 
@@ -496,6 +495,56 @@ const updateStatus = async (req, res) => {
 //   }
 // };
 
+/*
+const cancelOrder = async (req, res) => {
+  try {
+    const { orderId, itemId, size } = req.body;
+
+    const order = await orderModel.findById(orderId);
+    if (!order) {
+      return res.json({ success: false, message: "Order not found" });
+    }
+
+    const item = order.items.find(
+      i => i._id.toString() === itemId && i.size === size
+    );
+
+    if (!item) {
+      return res.json({ success: false, message: "Item not found in order" });
+    }
+
+    if (["Delivered", "Cancelled"].includes(item.status)) {
+      return res.json({
+        success: false,
+        message: `Cannot cancel ${item.status} item`
+      });
+    }
+
+    // ✅ Restock only if shipped
+    if (["Shipped", "OutForDelivery"].includes(item.status)) {
+      await productModel.findByIdAndUpdate(item.productId, {
+        $inc: { availableQuantity: item.quantity }
+      });
+    }
+
+    // ✅ Cancel item
+    await orderModel.updateOne(
+      { _id: orderId },
+      { $set: { "items.$[elem].status": "Cancelled" } },
+      { arrayFilters: [{ "elem._id": itemId, "elem.size": size }] }
+    );
+
+    res.json({
+      success: true,
+      message: "Item cancelled successfully"
+    });
+
+  } catch (error) {
+    console.log("Cancel Order Error:", error);
+    res.json({ success: false, message: "Internal Server Error" });
+  }
+};
+*/
 
 const cancelOrder = async (req, res) => {
   try {

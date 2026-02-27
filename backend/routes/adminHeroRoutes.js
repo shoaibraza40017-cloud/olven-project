@@ -6,32 +6,62 @@ import adminAuth from "../middleware/adminAuth.js";
 const router = express.Router();
 
 router.post(
-  "/hero",               // ✅ super admin only
+  "/hero",
   heroUpload.single("image"),
   async (req, res) => {
     try {
-      // ❌ Disable old hero
-      await HeroBanner.updateMany({}, { isActive: false });
+      const { title, subtitle } = req.body;
 
-      // ✅ Save new hero
-      const hero = new HeroBanner({
-        image: req.file.filename,
-        title: req.body.title,
-        subtitle: req.body.subtitle,
-        isActive: true
-      });
-
-      await hero.save();
+      await HeroBanner.findOneAndUpdate(
+        {}, // match first document
+        {
+          image: req.file.filename,
+          title,
+          subtitle,
+          isActive: true
+        },
+        {
+          upsert: true, // 🔥 create if not exists
+          new: true
+        }
+      );
 
       res.json({
         success: true,
-        message: "Hero banner updated successfully"
+        message: "Hero banner replaced successfully"
       });
 
     } catch (err) {
-      res.status(500).json({ success: false, message: err.message });
+      res.status(500).json({
+        success: false,
+        message: err.message
+      });
     }
   }
 );
+
+router.get("/hero", async (req, res) => {
+  try {
+    const hero = await HeroBanner.findOne().sort({ updatedAt: -1 });
+
+    if (!hero) {
+      return res.json({
+        success: true,
+        hero: null
+      });
+    }
+
+    res.json({
+      success: true,
+      hero
+    });
+
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message
+    });
+  }
+});
 
 export default router;

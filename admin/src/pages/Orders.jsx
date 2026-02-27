@@ -95,8 +95,10 @@ const statusHandler = async (event, orderId, itemId) => {
   // Stats calculation
   const totalOrders = orders.length;
   const pendingOrders = orders.filter(o => o.status !== 'Delivered' && o.status !== 'Cancelled').length;
-  const deliveredOrders = orders.filter(o => o.status === 'Delivered').length;
-  const cancelledOrders = orders.filter(o => o.status === 'Cancelled').length;
+  const deliveredOrders = orders.filter(order => order.items.some(item => item.status === "Delivered")).length;
+  const cancelledOrders = orders.filter(order =>
+  order.items.some(item => item.status === "Cancelled")
+).length;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-6 px-4 sm:px-6 lg:px-8">
@@ -279,6 +281,12 @@ const statusHandler = async (event, orderId, itemId) => {
                                 
                                 {/* Status Selector */}
                                 <select
+                                disabled={item.status === "Cancelled" && item.cancelledBy === "USER"}
+                                className={`px-3 py-1.5 border rounded-lg text-xs
+                                  ${item.status === "Cancelled" && item.cancelledBy === "USER"
+                                    ? "bg-gray-200 cursor-not-allowed"
+                                    : "bg-white"}
+                                `}
                                  value={item.status}
                                 onChange={(e) =>
                                   statusHandler(

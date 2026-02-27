@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
+import { backendUrl } from "../App";
 
 const HeroUpload = () => {
   const [image, setImage] = useState(null);
@@ -34,7 +35,7 @@ const HeroUpload = () => {
       setLoading(true);
 
       const res = await axios.post(
-        "http://localhost:5000/api/admin/hero",
+        `${backendUrl}/api/admin/hero`,
         formData,
         {
           headers: {

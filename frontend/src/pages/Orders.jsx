@@ -129,7 +129,7 @@ const Orders = () => {
                 >
                   <div className="flex gap-4 w-full md:w-[35%]">
                     <img
-                      src={item.image[0]}
+                      src={item?.image?.[0] || "/placeholder.png"}
                       alt={item.name}
                       className="w-20 h-20 object-cover rounded"
                     />
