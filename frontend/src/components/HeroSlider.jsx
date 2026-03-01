@@ -21,16 +21,10 @@ export default function HeroSlider({ banners }) {
     return () => clearInterval(interval);
   }, [index, total]);
 
-  const goTo = (i) => {
-    ref.current.scrollTo({
-      left: i * ref.current.clientWidth,
-      behavior: "smooth",
-    });
-    setIndex(i);
-  };
+  if (!total) return null;
 
   return (
-    <section className="relative">
+    <section className="relative mt-20">
       <div
         ref={ref}
         className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide h-[70vh]"
@@ -42,30 +36,17 @@ export default function HeroSlider({ banners }) {
 
       {/* ARROWS */}
       <button
-        onClick={() => goTo((index - 1 + total) % total)}
-        className="absolute left-6 top-1/2 -translate-y-1/2 text-white text-4xl"
+        onClick={() => setIndex((index - 1 + total) % total)}
+        className="absolute left-6 top-1/2 -translate-y-1/2 text-white text-4xl z-10"
       >
         ‹
       </button>
       <button
-        onClick={() => goTo((index + 1) % total)}
-        className="absolute right-6 top-1/2 -translate-y-1/2 text-white text-4xl"
+        onClick={() => setIndex((index + 1) % total)}
+        className="absolute right-6 top-1/2 -translate-y-1/2 text-white text-4xl z-10"
       >
         ›
       </button>
-
-      {/* DOTS */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-3">
-        {banners.map((_, i) => (
-          <span
-            key={i}
-            onClick={() => goTo(i)}
-            className={`w-3 h-3 rounded-full cursor-pointer ${
-              index === i ? "bg-black" : "bg-gray-300"
-            }`}
-          />
-        ))}
-      </div>
     </section>
   );
 }

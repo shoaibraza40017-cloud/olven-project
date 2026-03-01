@@ -13,7 +13,14 @@ const userSchema = new mongoose.Schema({
   otpExpires: Date,
 
   resetPasswordToken: String,
-  resetPasswordExpires: Date
+  resetPasswordExpires: Date,
+
+  // ✅ ADD THIS
+  cartData: {
+    type: Object,
+    default: {}
+  }
+
 }, { timestamps: true });
 
-export default mongoose.model("user", userSchema);
+export default mongoose.model("User", userSchema);

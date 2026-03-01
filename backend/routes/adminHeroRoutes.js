@@ -10,25 +10,31 @@ router.post(
   heroUpload.single("image"),
   async (req, res) => {
     try {
-      const { title, subtitle } = req.body;
+      const { title, subtitle, sequence } = req.body;
 
-      await HeroBanner.findOneAndUpdate(
-        {}, // match first document
+      if (![1, 2, 3, 4].includes(Number(sequence))) {
+        return res.status(400).json({
+          success: false,
+          message: "Sequence must be 1, 2, 3 or 4"
+        });
+      }
+
+      await HeroBanner.updateOne(
+        { sequence },
         {
-          image: req.file.filename,
-          title,
-          subtitle,
-          isActive: true
+          $set: {
+            image: req.file.filename,
+            title,
+            subtitle,
+            isActive: true
+          }
         },
-        {
-          upsert: true, // 🔥 create if not exists
-          new: true
-        }
+        { upsert: true }
       );
 
       res.json({
         success: true,
-        message: "Hero banner replaced successfully"
+        message: `Hero banner ${sequence} updated successfully`
       });
 
     } catch (err) {
@@ -42,18 +48,12 @@ router.post(
 
 router.get("/hero", async (req, res) => {
   try {
-    const hero = await HeroBanner.findOne().sort({ updatedAt: -1 });
-
-    if (!hero) {
-      return res.json({
-        success: true,
-        hero: null
-      });
-    }
+    const heroes = await HeroBanner.find({ isActive: true })
+      .sort({ sequence: 1 });
 
     res.json({
       success: true,
-      hero
+      heroes
     });
 
   } catch (err) {

@@ -1,5 +1,5 @@
 import express from 'express'
-import { listProduct,addProduct,removeProduct,singleProduct, editProduct } from '../controllers/productController.js'
+import { listProduct,addProduct,removeProduct,singleProduct, editProduct, getVariants } from '../controllers/productController.js'
 import upload from '../middleware/multer.js';
 import adminAuth from '../middleware/adminAuth.js';
 
@@ -18,6 +18,7 @@ productRouter.post('/add',adminAuth, upload.fields
   ,addProduct)
   
 productRouter.post('/remove' ,adminAuth,removeProduct)
+productRouter.get("/variants/:parentId", getVariants);
 productRouter.post('/single',adminAuth,singleProduct)
 productRouter.get('/list',listProduct)
 productRouter.put('/edit/:productId',upload.fields

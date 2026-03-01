@@ -6,8 +6,8 @@ import { FaEdit, FaTrash } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 
 const List = ({ token }) => {
-  // ===============================
-  // STATE (UNCHANGED)
+    // ===============================
+  // STATE
   // ===============================
   const [list, setList] = useState([]);
   const [activeTab, setActiveTab] = useState("Clothing");
@@ -17,24 +17,26 @@ const List = ({ token }) => {
   const [showConfirm, setShowConfirm] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
 
-  // ✅ success popup (NEW – UI only)
+  // success popup
   const [showSuccess, setShowSuccess] = useState(false);
 
   const navigate = useNavigate();
 
   // ===============================
-  // FETCH PRODUCTS (UNCHANGED)
+  // FETCH PRODUCTS (FIXED)
   // ===============================
   const fetchList = async () => {
     try {
       setLoading(true);
+
       const res = await axios.get(
         `${backendUrl}/api/avish-products/avish-list`,
         { headers: { token } }
       );
 
       if (res.data?.success) {
-        setList(res.data.collaboratorProductModelproducts || []);
+        // ✅ FIX: correct response key
+        setList(Array.isArray(res.data.products) ? res.data.products : []);
       } else {
         toast.error(res.data?.message || "Failed to load products");
         setList([]);
@@ -48,28 +50,39 @@ const List = ({ token }) => {
   };
 
   // ===============================
-  // FILTER LOGIC (UNCHANGED)
+  // NORMALIZE DATA (IMPORTANT)
   // ===============================
-  const filteredList = useMemo(() => {
-    if (!Array.isArray(list)) return [];
+  const normalizedList = useMemo(() => {
+    return list.map(item => {
+      let accessoriesParsed = [];
 
-    return list.filter(item => {
-      const category =
-        item.category ||
-        item.accessoriessubCategory ||
-        item.secondaryName ||
-        "";
-
-      if (activeTab === "Clothing") {
-        return !category.toLowerCase().includes("accessor");
+      try {
+        accessoriesParsed = JSON.parse(item.accessories || "[]");
+      } catch (e) {
+        accessoriesParsed = [];
       }
 
-      return category.toLowerCase().includes("accessor");
+      return {
+        ...item,
+        isAccessory: accessoriesParsed.length > 0,
+      };
     });
-  }, [list, activeTab]);
+  }, [list]);
 
   // ===============================
-  // DELETE PRODUCT (LOGIC SAME)
+  // FILTER LOGIC (FIXED)
+  // ===============================
+  const filteredList = useMemo(() => {
+    return normalizedList.filter(item => {
+      if (activeTab === "Clothing") {
+        return !item.isAccessory;
+      }
+      return item.isAccessory;
+    });
+  }, [normalizedList, activeTab]);
+
+  // ===============================
+  // DELETE PRODUCT
   // ===============================
   const removeProduct = async () => {
     try {
@@ -80,10 +93,8 @@ const List = ({ token }) => {
       );
 
       if (res.data?.success) {
-        // UI update
         setList(prev => prev.filter(p => p._id !== deleteId));
 
-        // ✅ CENTER SUCCESS POPUP
         setShowSuccess(true);
         setTimeout(() => setShowSuccess(false), 1500);
       } else {

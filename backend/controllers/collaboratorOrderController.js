@@ -1,8 +1,12 @@
 import mongoose from "mongoose";
-import orderModel from "../models/collabroratorOrderModel.js";
+
+import collaboratorOrderModel from "../models/collabroratorOrderModel.js";
 import productModel from "../models/collaboratorProductModel.js";
 import userModel from "../models/userModel.js";
-import razorpay from 'razorpay'
+import CollaboratorCart from "../models/CollaboratorCartModel.js";
+
+import Razorpay from "razorpay";
+import crypto from "crypto";
 import { sendEmail } from "../utils/mailer.js";
 
 
@@ -12,7 +16,7 @@ const currency ='inr'
 const deliveryCharge=10
 
 // gateway initilaztion
-const razorpayInstance = new razorpay({
+const razorpayInstance = new Razorpay({
   key_id : process.env.RAZORPAY_KEY_ID,
   key_secret: process.env.RAZORPAY_KEY_SECRET
 })
@@ -20,102 +24,76 @@ const razorpayInstance = new razorpay({
 // placing order using COD (cash on delivery)
 const placeOrder = async (req, res) => {
   try {
-    // ✅ USER FROM JWT
     const userId = req.user._id;
+    const { amount, address } = req.body;
 
-    const { items, amount, address, orderFrom } = req.body;
+    const cart = await CollaboratorCart.findOne({ userId });
 
-    /**
-     * 🔥 IMPORTANT
-     * We FIX items here and make sure image (Cloudinary URL)
-     * is saved inside the order
-     */
+    if (!cart || !cart.cartData || Object.keys(cart.cartData).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Cart is empty",
+      });
+    }
+
     const fixedItems = [];
 
-for (const item of items) {
-  const product = await productModel.findById(item._id);
+    for (const productId of Object.keys(cart.cartData)) {
 
-  if (!product) {
-    return res.status(404).json({
-      success: false,
-      message: "Product not found"
-    });
+  // 🚫 Skip invalid ObjectId like "Tshirt-101"
+  if (!mongoose.Types.ObjectId.isValid(productId)) {
+    console.log("Skipping invalid cart key:", productId);
+    continue;
   }
 
-  fixedItems.push({
-    productId: product._id,
-    name: product.name,
-    price: product.price,
-    quantity: item.quantity,
-    size: item.size || "",
-    image: product.image,        // ✅ ALWAYS PRESENT (ARRAY)
-    status: "OrderPlaced",
-    cancelledBy: null
-  });
+  const product = await productModel.findById(productId);
+
+  if (!product) continue;
+
+  const sizeMap = cart.cartData[productId];
+
+  for (const size of Object.keys(sizeMap)) {
+    fixedItems.push({
+      productId: product._id,
+      name: product.name,
+      price: product.price,
+      quantity: sizeMap[size],
+      size,
+      image: product.image,
+      status: "OrderPlaced",
+    });
+  }
 }
 
-    // ================= CREATE ORDER =================
-    const newOrder = new orderModel({
+    if (fixedItems.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No valid items found in cart",
+      });
+    }
+
+    const newOrder = new productModel({
       userId,
       items: fixedItems,
       amount,
       address,
       paymentMethod: "COD",
       payment: false,
-      orderFrom,
       date: Date.now(),
     });
 
     await newOrder.save();
 
-    // Generate order table for email
-    const orderTable = generateOrderTable(fixedItems);
-
-    // ================= ADMIN EMAIL =================
-    const internalEmails =
-      orderFrom === "COLLABORATOR"
-        ? [process.env.ADMIN_EMAIL, process.env.PARTNER_EMAIL]
-        : [process.env.ADMIN_EMAIL];
-
-    await sendEmail({
-      to: internalEmails,
-      subject: "🛒 New Order Received",
-      html: `
-        <h2>New Order Placed</h2>
-        <p><b>Order ID:</b> ${newOrder._id}</p>
-        <p><b>Total:</b> ₹${amount}</p>
-        <p><b>Address:</b> ${address}</p>
-        ${orderTable}
-      `,
-    });
-
-    // ================= USER EMAIL =================
-    const user = await userModel.findById(userId);
-
-    await sendEmail({
-      to: user.email,
-      subject: "✅ Order Confirmed – DudeDice",
-      html: `
-        <h2>Hello ${user.firstName} 👋</h2>
-        <p>Your order has been placed successfully.</p>
-        <p><b>Order ID:</b> ${newOrder._id}</p>
-        <p><b>Total:</b> ₹${amount}</p>
-        ${orderTable}
-        <p>🚚 Delivery in <b>7–10 working days</b></p>
-      `,
-    });
-
-    // ================= CLEAR CART =================
-    user.cartData = {};
-    await user.save();
+    cart.cartData = {};
+    await cart.save();
 
     return res.json({
       success: true,
-      message: "Order placed successfully",
+      message: "COD order placed successfully",
     });
 
   } catch (error) {
-    console.error("Place order error:", error);
+    console.error("🔥 Place order error:", error);
     return res.status(500).json({
       success: false,
       message: "Order placement failed",
@@ -130,37 +108,67 @@ const placeOrderStripe = async (req,res)=>{
 // placing order using razorpay
 const placeOrderRazorpay = async (req, res) => {
   try {
-    const userId = req.user._id; // ✅ FROM JWT
-    const { items, amount, address } = req.body;
+    const userId = req.user._id;
+    const { amount, address } = req.body;
 
-    const newOrder = new orderModel({
+    const cart = await CollaboratorCart.findOne({ userId });
+    if (!cart || !cart.cartData) {
+      return res.status(400).json({ success: false, message: "Cart empty" });
+    }
+
+    const fixedItems = [];
+
+    for (const parentId of Object.keys(cart.cartData)) {
+      const product = await collaboratorOrderModel.findOne({
+        $or: [
+          { parentId },
+          { productCode: parentId },
+          { _id: mongoose.Types.ObjectId.isValid(parentId) ? parentId : null },
+        ],
+      });
+
+      if (!product) continue;
+
+      for (const size of Object.keys(cart.cartData[parentId])) {
+        fixedItems.push({
+          productId: product._id,
+          name: product.name,
+          price: product.price,
+          quantity: cart.cartData[parentId][size],
+          size,
+          image: product.image,
+          status: "OrderPlaced",
+        });
+      }
+    }
+
+    const newOrder = new collaboratorOrderModel({
       userId,
-      items,
-      address,
+      items: fixedItems,
       amount,
+      address,
       paymentMethod: "Razorpay",
       payment: false,
-      date: Date.now()
+      date: Date.now(),
     });
 
     await newOrder.save();
 
-    const options = {
+    const razorpayOrder = await razorpayInstance.orders.create({
       amount: amount * 100,
       currency: "INR",
-      receipt: newOrder._id.toString()
-    };
+      receipt: newOrder._id.toString(),
+    });
 
-    razorpayInstance.orders.create(options, (err, order) => {
-      if (err) {
-        return res.json({ success: false, message: err });
-      }
-      res.json({ success: true, order });
+    res.json({
+      success: true,
+      order: razorpayOrder,
+      mongoOrderId: newOrder._id,
     });
 
   } catch (error) {
-    console.log(error);
-    res.json({ success: false, message: error.message });
+    console.error("Razorpay Order Error:", error);
+    res.status(500).json({ success: false, message: error.message });
   }
 };
 
@@ -191,33 +199,58 @@ const generateOrderTable = (items) => {
 
 const verifyRazorpay = async (req, res) => {
   try {
-    const userId = req.user._id; // ✅ ALWAYS from JWT
-    const { razorpay_order_id } = req.body;
+    const userId = req.user._id;
 
-    const orderInfo = await razorpayInstance.orders.fetch(razorpay_order_id);
+    const {
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+      orderId // your MongoDB order ID
+    } = req.body;
 
-    if (orderInfo.status === "paid") {
-      await orderModel.findByIdAndUpdate(orderInfo.receipt, {
-        payment: true,
+    // 🔐 Generate signature
+    const body = razorpay_order_id + "|" + razorpay_payment_id;
+
+    const expectedSignature = crypto
+      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+      .update(body.toString())
+      .digest("hex");
+
+    // ❌ Signature mismatch
+    if (expectedSignature !== razorpay_signature) {
+      return res.status(400).json({
+        success: false,
+        message: "Payment verification failed"
       });
-
-      await userModel.findByIdAndUpdate(userId, {
-        cartData: {},
-      });
-
-      res.json({ success: true, message: "Payment Successful" });
-    } else {
-      res.json({ success: false, message: "Payment Failed" });
     }
+
+    // ✅ Mark order as paid
+    await collaboratorOrderModel.findByIdAndUpdate(orderId, {
+      payment: true
+    });
+
+    // ✅ Clear cart
+    await collaboratorOrderModel.findByIdAndUpdate(userId, {
+      cartData: {}
+    });
+
+    return res.json({
+      success: true,
+      message: "Payment verified successfully"
+    });
+
   } catch (error) {
-    console.log(error);
-    res.json({ success: false, message: error.message });
+    console.log("Verify Razorpay Error:", error);
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
   }
 };
 // All orders data for admin panel
 const allOrders= async (req,res)=>{
   try {
-    const orders = await orderModel.find({})
+    const orders = await collaboratorOrderModel.find({})
     res.json({success:true,orders})
   } catch (error) {
     console.log(error)
@@ -249,7 +282,7 @@ const userOrders = async (req, res) => {
 
 const userOrders = async (req, res) => {
   try {
-    const orders = await orderModel
+    const orders = await collaboratorOrderModel
       .find({ userId: req.user._id })   // ✅ user from JWT
       .sort({ createdAt: -1 });         // ✅ works now
 
@@ -276,7 +309,7 @@ const orderDetails =async (req,res)=>{
     const {userId} = req.params;
     console.log(userId)
   
-    const response = await orderModel.find({userId})
+    const response = await collaboratorOrderModel.find({userId})
     console.log(response);
     res.json({success:true,response})
 
@@ -347,7 +380,7 @@ const updateStatus = async (req, res) => {
   try {
     const { orderId, itemId, status } = req.body;
 
-    const order = await orderModel.findById(orderId);
+    const order = await collaboratorOrderModel.findById(orderId);
     if (!order) {
       return res.json({ success: false, message: "Order not found" });
     }
@@ -366,7 +399,7 @@ const updateStatus = async (req, res) => {
     }
 
     // ✅ Update status
-    await orderModel.updateOne(
+    await collaboratorOrderModel.updateOne(
       { _id: orderId },
       { $set: { "items.$[elem].status": status } },
       { arrayFilters: [{ "elem._id": itemId }] }
@@ -550,7 +583,7 @@ const cancelOrder = async (req, res) => {
   try {
     const { orderId, itemId, size } = req.body;
 
-    const order = await orderModel.findById(orderId);
+    const order = await collaboratorOrderModel.findById(orderId);
     if (!order) {
       return res.json({ success: false, message: "Order not found" });
     }
@@ -572,7 +605,7 @@ const cancelOrder = async (req, res) => {
 
     // ✅ Restock only if shipped
     if (["Shipped", "OutForDelivery"].includes(item.status)) {
-      await productModel.findByIdAndUpdate(item.productId, {
+      await collaboratorOrderModel.findByIdAndUpdate(item.productId, {
         $inc: { availableQuantity: item.quantity }
       });
     }

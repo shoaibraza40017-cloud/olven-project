@@ -4,7 +4,7 @@ import productModel from '../models/collaboratorProductModel.js'
 // function for add product
 const addProduct=async(req,res)=>{
     try {
-      const {name,secondaryName,description,price,oldPrice,discount,category,subCategory,organicNonorganic,topwearCategory,bottomwearCategory,availableQuantity,accessories,accessoriesCategory,accessoriessubCategory,sizes,bestseller,color,status} =req.body
+      const {name,secondaryName,description,price,oldPrice,discount,category,subCategory,organicNonorganic,topwearCategory,bottomwearCategory,availableQuantity,accessories,accessoriesCategory,accessoriessubCategory,sizes,bestseller,color, parentId, status} =req.body
       const image1 = req.files.image1 && req.files.image1[0]
       const image2 = req.files.image2 && req.files.image2[0]
       const image3 = req.files.image3 && req.files.image3[0]
@@ -39,6 +39,8 @@ const addProduct=async(req,res)=>{
         name,
         secondaryName,
         description,
+        parentId,
+        productCode: parentId,
         price:Number(price),
         oldPrice:Number(oldPrice),
         discount:Number(discount),
@@ -76,6 +78,13 @@ const addProduct=async(req,res)=>{
     }
 }
 
+export const getVariants = async (req, res) => {
+  const products = await productModel.find({
+    parentId: req.params.parentId,
+  });
+
+  res.json({ success: true, products });
+};
 
 // function for All List Products
 const listProduct=async(req,res)=>{
@@ -102,17 +111,22 @@ const removeProduct=async(req,res)=>{
 
 
 // function for single Product
-const singleProduct=async(req,res)=>{
-    try {
-       const {productId} =req.body
-       const product = await productModel.findById(productId)
-       res.json({success:true,product})
+const singleProduct = async (req, res) => {
+  try {
+    const productId = req.params.id;
 
-    } catch (error) {
-      console.log(error)
-      res.json({success:false,message:error.message})
+    const product = await productModel.findById(productId);
+
+    if (!product) {
+      return res.json({ success: false, message: "Product not found" });
     }
-}
+
+    res.json({ success: true, product });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
 
 
 // function for edit product
@@ -123,7 +137,7 @@ const editProduct = async (req,res)=>{
     const {productId}=req.params
     console.log(productId);
 
-     const {name,secondaryName,description,price,oldPrice,discount,category,subCategory,organicNonorganic,topwearCategory,bottomwearCategory,availableQuantity,accessories,accessoriesCategory,accessoriessubCategory,sizes,bestseller,color,status} =req.body
+     const {name,secondaryName,description,price,oldPrice,discount,category,subCategory,organicNonorganic,topwearCategory,bottomwearCategory,availableQuantity,accessories,accessoriesCategory,accessoriessubCategory,sizes,bestseller,color, parentId, status} =req.body
 
       const image1 = req.files.image1 && req.files.image1[0]
       const image2 = req.files.image2 && req.files.image2[0]
@@ -157,6 +171,7 @@ const editProduct = async (req,res)=>{
         name,
         secondaryName,
         description,
+        parentId,
         price:Number(price),
         oldPrice:Number(oldPrice),
         discount:Number(discount),

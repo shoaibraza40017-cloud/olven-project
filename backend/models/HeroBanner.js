@@ -7,6 +7,14 @@ const heroBannerSchema = new mongoose.Schema({
   },
   title: String,
   subtitle: String,
+
+  sequence: {
+    type: Number,
+    enum: [1, 2, 3, 4],
+    required: true,
+    unique: true // ✅ IMPORTANT
+  },
+
   isActive: {
     type: Boolean,
     default: true

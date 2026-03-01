@@ -42,6 +42,7 @@ const Add = ({token}) => {
   const [showConfirmationPopup, setShowConfirmationPopup] = useState(false)
   const [showSuccessPopup, setShowSuccessPopup] = useState(false)
   const [successMessage, setSuccessMessage] = useState("")
+  const [parentId, setParentId] = useState("");
 
   // Handle form submission with confirmation
   const handleSubmitWithConfirmation = (e) => {
@@ -58,6 +59,7 @@ const Add = ({token}) => {
 
       formData.append("name", name);
       formData.append("secondaryName", secondaryName);
+      formData.append("parentId", parentId)
       formData.append("description", description);
       formData.append("price", price);
       formData.append("oldPrice", oldPrice);
@@ -287,6 +289,22 @@ const Add = ({token}) => {
                   />
                   <p className="mt-1 text-[10px] sm:text-xs text-gray-500">Use same name for products with different colors</p>
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                  Parent Product ID (same for color variants)
+                </label>
+                <input
+                  type="text"
+                  value={parentId}
+                  onChange={(e) => setParentId(e.target.value)}
+                  placeholder="e.g. tshirt-oversized-101"
+                  className="w-full px-3 py-2 text-sm border rounded-lg"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Use SAME Parent ID for same product with different colors
+                </p>
               </div>
 
               <div>

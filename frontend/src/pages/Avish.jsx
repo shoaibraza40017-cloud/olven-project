@@ -9,7 +9,6 @@ export default function Avish() {
 
   const [heroBanners, setHeroBanners] = useState([]);
   const [products, setProducts] = useState([]);
-
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -18,7 +17,7 @@ export default function Avish() {
           backendUrl + "/api/avish-products/avish-list"
         );
 
-        setHeroBanners(bannerRes.data.hero ? [bannerRes.data.hero] : []);
+        setHeroBanners(bannerRes.data.heroes || []);
 
         setProducts(productRes.data.products || []);
       } catch (err) {

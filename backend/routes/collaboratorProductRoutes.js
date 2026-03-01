@@ -1,5 +1,5 @@
 import express from 'express'
-import { listProduct,addProduct,removeProduct,singleProduct, editProduct } from '../controllers/collaboratorProductController.js'
+import { listProduct,addProduct,removeProduct,singleProduct, editProduct, getVariants } from '../controllers/collaboratorProductController.js'
 import upload from '../middleware/multer.js';
 import adminAuth from '../middleware/adminAuth.js';
 
@@ -22,6 +22,8 @@ productRouter.post('/avish-add',adminAuth, upload.fields
 productRouter.post('/avish-remove' ,adminAuth,removeProduct)
 productRouter.post('/avish-single',adminAuth,singleProduct)
 productRouter.get('/avish-list',listProduct)
+productRouter.get("/variants/:parentId", getVariants);
+productRouter.get('/avish-single/:id', singleProduct);
 productRouter.put('/avish-edit/:productId',upload.fields
   ([
     {name:'image1',maxCount:1},

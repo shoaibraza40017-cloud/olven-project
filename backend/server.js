@@ -73,10 +73,13 @@ connectClodinary();
 
 // Middlewares
 app.use(express.json());
-app.use(cors());
+app.use(cors("*"));
 
 // ⚠️ uploads folder (Vercel: read-only, still OK for serving)
 app.use("/uploads", express.static("uploads"));
+// app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+
 
 // Routes
 app.use("/api/admin", adminHeroRoutes);
