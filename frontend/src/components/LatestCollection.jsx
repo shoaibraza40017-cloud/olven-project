@@ -171,7 +171,7 @@ const LatestCollection = () => {
 
       {/* 🛍️ PRODUCT LIST */}
       <div className="px-4 text-xl md:text-2xl xl:text-3xl text-gray-800 font-bold font-serif text-center sm:text-start" data-aos="zoom-in">
-        <Title text1="Latest" text2="Collections" />
+        <Title text1="Avish" text2="Collections" />
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1 z-0">

@@ -113,34 +113,35 @@ const updateQuantity = async (itemId, size, quantity) => {
 
   // ---------------- CART COUNT ----------------
   const getCartCount = () => {
-    let total = 0;
-    for (const itemId in cartItems) {
-      for (const size in cartItems[itemId]) {
-        total += cartItems[itemId][size];
-      }
+  let count = 0;
+
+  for (const productKey in cartItems) {
+    for (const size in cartItems[productKey]) {
+      count += cartItems[productKey][size];
     }
-    return total;
-  };
+  }
+
+  return count;
+};
 
   // ---------------- CART AMOUNT ----------------
-  const getCartAmount = () => {
+const getCartAmount = () => {
   if (!cartReady || products.length === 0) return 0;
-
-  
 
   let total = 0;
 
-  for (const itemId in cartItems) {
-    const product = products.find(p => String(p._id) === String(itemId));
+  for (const productKey in cartItems) {
+    const product = products.find(
+      (p) => (p.parentId || p._id) === productKey
+    );
 
     if (!product) {
-      console.warn("❌ Product not found for cart item:", itemId);
+      console.warn("❌ Product not found for cart key:", productKey);
       continue;
     }
 
-    for (const size in cartItems[itemId]) {
-      total += product.price * cartItems[itemId][size];
-      console.log("total", total)
+    for (const size in cartItems[productKey]) {
+      total += product.price * cartItems[productKey][size];
     }
   }
 

@@ -21,7 +21,6 @@ orderRouter.post('/verifyRazorpay-avish',authUser,verifyRazorpay)
 
 // user feature in frontend
 orderRouter.post('/userorders-avish',authUser,userOrders)
-orderRouter.get('/orderDetails-avish/:userId',authUser,orderDetails)
-
+orderRouter.get('/orderDetails-avish/:orderId', authUser, orderDetails);
 
 export default orderRouter

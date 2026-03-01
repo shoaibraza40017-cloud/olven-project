@@ -1,4 +1,4 @@
-import { useState, useContext } from "react";
+import { useState, useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { AvishShopContext } from "../context/AvishShopContext";
@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 const Checkout = () => {
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
+  const [loading, setLoading] = useState(false);
 
   const {
     getCartAmount,
@@ -34,39 +35,41 @@ const Checkout = () => {
 
   // 📦 PLACE ORDER
   const handlePlaceOrder = async () => {
-    if (!address.name || !address.phone || !address.address || !address.pincode) {
-      toast.error("Please fill all delivery details");
-      return;
+  if (loading) return;
+
+  if (!address.name || !address.phone || !address.address || !address.pincode) {
+    toast.error("Please fill all delivery details");
+    return;
+  }
+
+  try {
+    setLoading(true);
+
+    if (paymentMethod === "COD") {
+      const { data } = await axios.post(
+        `${backendUrl}/api/avish-orders/place-avish`,
+        { address, amount },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      navigate(`/orders/${data.orderId}`);
     }
 
-    try {
-      if (paymentMethod === "COD") {
-        await axios.post(
-          `${backendUrl}/api/avish-orders/place-avish`,
-          {
-            address,
-            amount,
-            orderFrom: "COLLABORATOR",
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+  } catch (err) {
+    toast.error(err.response?.data?.message || "Checkout failed");
+    setLoading(false);
+  }
+};
 
-        navigate("/order-success");
-      }
-
-      if (paymentMethod === "ONLINE") {
-        startRazorpay();
-      }
-
-    } catch (err) {
-      console.error(err);
-      toast.error("Checkout failed. Please try again.");
-    }
-  };
+useEffect(() => {
+  axios.get(
+    `${backendUrl}/api/avish-cart/get`,
+    { headers: { Authorization: `Bearer ${token}` } }
+  ).catch(() => {
+    toast.error("Cart is empty");
+    navigate("/avish-cart");
+  });
+}, []);
 
   // 💳 RAZORPAY FLOW
   const startRazorpay = async () => {
@@ -193,12 +196,14 @@ const Checkout = () => {
             <span>₹{amount}</span>
           </div>
 
-          <button
-            onClick={handlePlaceOrder}
-            className="mt-6 w-full bg-black text-white py-3 rounded-lg hover:bg-gray-800 transition"
-          >
-            Place Order
-          </button>
+            <button
+                disabled={loading}
+                onClick={handlePlaceOrder}
+                className={`mt-6 w-full py-3 rounded-lg transition
+                    ${loading ? "bg-gray-400 cursor-not-allowed" : "bg-black hover:bg-gray-800 text-white"}`}
+                >
+                {loading ? "Placing Order..." : "Place Order"}
+            </button>
         </div>
 
       </div>

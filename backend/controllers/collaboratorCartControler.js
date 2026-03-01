@@ -5,24 +5,29 @@ import productModel from "../models/collaboratorProductModel.js"
 const addToCart = async (req, res) => {
   try {
     const userId = req.user._id;
-    const { itemId, size } = req.body;
+    const { itemId, size } = req.body; 
+    // itemId = parentId OR _id (frontend sends)
 
-    const product = await productModel.findById(itemId);
+    const product = await productModel.findOne({
+      $or: [{ parentId: itemId }, { _id: itemId }]
+    });
+
     if (!product) {
       return res.json({ success: false, message: "Product not found" });
     }
 
-    const parentProductId = product.parentId || product._id;
+    // 🔑 USE parentId IF EXISTS, ELSE _id
+    const cartKey = product.parentId || product._id.toString();
 
     let cart = await CollaboratorCart.findOne({ userId });
     if (!cart) cart = new CollaboratorCart({ userId, cartData: {} });
 
-    if (!cart.cartData[parentProductId]) {
-      cart.cartData[parentProductId] = {};
+    if (!cart.cartData[cartKey]) {
+      cart.cartData[cartKey] = {};
     }
 
-    cart.cartData[parentProductId][size] =
-      (cart.cartData[parentProductId][size] || 0) + 1;
+    cart.cartData[cartKey][size] =
+      (cart.cartData[cartKey][size] || 0) + 1;
 
     cart.markModified("cartData");
     await cart.save();
@@ -30,14 +35,15 @@ const addToCart = async (req, res) => {
     res.json({ success: true, cartData: cart.cartData });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ success: false, message: "Add to cart failed" });
+    res.status(500).json({ success: false });
   }
 };
 
 const updateCart = async (req, res) => {
   try {
     const userId = req.user._id;
-    const { itemId, size, quantity } = req.body; // itemId MUST be parentId
+    const { itemId, size, quantity } = req.body; 
+    // ✅ itemId = productId ONLY
 
     const cart = await CollaboratorCart.findOne({ userId });
 
