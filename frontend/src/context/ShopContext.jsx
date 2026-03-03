@@ -154,7 +154,7 @@ const ShopContextProvider = (props)=>{
   // wishlist
   const getUserWishlist = async (token) => {
     try {
-      const response = await axios.post(backendUrl + '/api/wishlist/get', {}, { headers: { token } })
+      const response = await axios.post(backendUrl + '/api/wishlist/get', {}, { headers: { Authorization: `Bearer ${token}` } })
       if (response.data.success) {
         setWishlistItems(response.data.wishlist)
       }
@@ -171,7 +171,7 @@ const ShopContextProvider = (props)=>{
     }
  
     try {
-      const response = await axios.post(backendUrl + '/api/wishlist/add', { productId }, { headers: { token } })
+      const response = await axios.post(backendUrl + '/api/wishlist/add', { productId }, { headers: { Authorization: `Bearer ${token}` } })
       if (response.data.success) {
         toast.success("Added to Wishlist")
         getUserWishlist(token)  // refresh

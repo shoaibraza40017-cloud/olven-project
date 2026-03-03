@@ -1,14 +1,10 @@
-import { useContext } from "react";
-import { ShopContext } from "../context/ShopContext";
+import React from "react";
 
 export default function HeroSlide({ image, title, subtitle }) {
-  const { backendUrl } = useContext(ShopContext);
-
   return (
     <div className="w-full flex-shrink-0 snap-start relative">
-      {/* HERO IMAGE */}
       <img
-        src={`${backendUrl}/uploads/hero/${image}`}
+        src={image}   // ✅ direct Cloudinary URL
         alt={title || "Hero Banner"}
         className="w-full h-[70vh] object-cover"
         loading="lazy"
@@ -17,7 +13,6 @@ export default function HeroSlide({ image, title, subtitle }) {
         }}
       />
 
-      {/* OVERLAY */}
       <div className="absolute inset-0 flex items-center justify-center bg-black/40">
         <div className="text-center text-white px-4">
           {title && (

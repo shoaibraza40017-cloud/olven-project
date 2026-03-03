@@ -4,11 +4,6 @@ import Title from "../components/Title";
 import ProductItem from "../components/ProductItem";
 import HeroSlider from "../components/HeroSlider";
 import axios from "axios";
-import { assets } from "../assets/assets";
-
-/* ✅ STATIC 2ND SECTION BANNERS (FIXED) */
-const banner1 = assets.banner_image1;
-const banner2 = assets.banner_image2;
 
 const Accessories = () => {
   const { products, search, showSearch, backendUrl } =
@@ -16,8 +11,9 @@ const Accessories = () => {
 
   const [filterProducts, setFilterProducts] = useState([]);
   const [heroBanners, setHeroBanners] = useState([]);
+  const [heroLoading, setHeroLoading] = useState(true);
 
-  /* ---------------- FILTER LOGIC (UNCHANGED) ---------------- */
+  /* ---------------- FILTER LOGIC ---------------- */
   const applyFilter = () => {
     let productsCopy = products.filter(
       (item) => item.accessories === "Accessories"
@@ -39,18 +35,24 @@ const Accessories = () => {
     applyFilter();
   }, [products, search, showSearch]);
 
-  /* ---------------- FETCH HERO BANNER ---------------- */
+  /* ---------------- FETCH HERO ---------------- */
   useEffect(() => {
     const fetchHero = async () => {
       try {
         const res = await axios.get(
           `${backendUrl}/api/admin/hero`
         );
-        setHeroBanners(res.data.heroes || []);
+
+        if (res.data.success) {
+          setHeroBanners(res.data.heroes || []);
+        }
       } catch (err) {
-        console.log(err);
+        console.log("Hero fetch error:", err);
+      } finally {
+        setHeroLoading(false);
       }
     };
+
     fetchHero();
   }, [backendUrl]);
 
@@ -58,28 +60,26 @@ const Accessories = () => {
     window.scrollTo(0, 0);
   }, []);
 
-  /* ---------------- STATIC COLLECTION BANNER ---------------- */
-  // const collectionBanners = [
-  //   { _id: 1, image: banner1 },
-  //   { _id: 2, image: banner2 },
-  // ];
-
   return (
     <div className="w-full mt-16 border-t">
 
-      {/* ================= HERO (FULL WIDTH, NO GAP) ================= */}
+      {/* ================= HERO SECTION ================= */}
       <section className="w-full">
-        <HeroSlider banners={heroBanners} />
+
+        {heroLoading ? (
+          /* 🔥 Skeleton Loader */
+          <div className="w-full h-[70vh] bg-gray-200 animate-pulse" />
+        ) : heroBanners.length > 0 ? (
+          <HeroSlider banners={heroBanners} />
+        ) : (
+          <div className="w-full h-[70vh] flex items-center justify-center bg-gray-100">
+            <p className="text-gray-500 text-lg">
+              No hero banners available
+            </p>
+          </div>
+        )}
+
       </section>
-
-      {/* ================= SECOND BANNER SECTION ================= */}
-      {/* <section className="mt-12 px-4 sm:px-4 md:px-16">
-        <h2 className="text-center text-2xl md:text-3xl font-semibold mb-6">
-          NEW IN : COLLECTIONS
-        </h2>
-
-        <HeroSlider banners={collectionBanners} />
-      </section> */}
 
       {/* ================= PRODUCT SECTION ================= */}
       <section className="mt-16 px-4 sm:px-8 md:px-16">
@@ -88,28 +88,34 @@ const Accessories = () => {
           <Title text1={"Avish Products"} />
         </div>
 
-        <div
-          className="
-          grid 
-          grid-cols-2 
-          sm:grid-cols-3 
-          md:grid-cols-4 
-          lg:grid-cols-5 
-          gap-6
-        "
-        >
-          {filterProducts.map((item) => (
-            <ProductItem
-              key={item._id}
-              id={item._id}
-              image={item.image}
-              name={item.name}
-              price={item.price}
-              discount={item.discount}
-              oldPrice={item.oldPrice}
-            />
-          ))}
-        </div>
+        {filterProducts.length === 0 ? (
+          <div className="text-center py-10 text-gray-500">
+            No products found
+          </div>
+        ) : (
+          <div
+            className="
+              grid 
+              grid-cols-2 
+              sm:grid-cols-3 
+              md:grid-cols-4 
+              lg:grid-cols-5 
+              gap-6
+            "
+          >
+            {filterProducts.map((item) => (
+              <ProductItem
+                key={item._id}
+                id={item._id}
+                image={item.image}
+                name={item.name}
+                price={item.price}
+                discount={item.discount}
+                oldPrice={item.oldPrice}
+              />
+            ))}
+          </div>
+        )}
 
       </section>
     </div>

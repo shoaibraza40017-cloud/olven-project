@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { backendUrl } from "../App";
+import CustomAlert from "./CustomAlert";
 
 const HeroUploadCard = ({ sequence, existingHero, onUpdated }) => {
   const [image, setImage] = useState(null);
@@ -8,37 +9,49 @@ const HeroUploadCard = ({ sequence, existingHero, onUpdated }) => {
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showPreview, setShowPreview] = useState(false);
 
-  // 🔥 LOAD EXISTING DATA
+  const [alertData, setAlertData] = useState({
+    show: false,
+    title: "",
+    message: "",
+    type: "success",
+    onConfirm: null,
+    onCancel: null,
+  });
+
   useEffect(() => {
     if (existingHero) {
       setTitle(existingHero.title || "");
       setSubtitle(existingHero.subtitle || "");
-      setPreview(`${backendUrl}/uploads/hero/${existingHero.image}`);
+      setPreview(existingHero.image || "");
     }
   }, [existingHero]);
+
+  const showAlert = (data) => {
+    setAlertData({ ...data, show: true });
+  };
+
+  const closeAlert = () => {
+    setAlertData((prev) => ({ ...prev, show: false }));
+  };
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
+
     setImage(file);
     setPreview(URL.createObjectURL(file));
   };
 
   const handleSubmit = async () => {
-    if (!image && !title && !subtitle) {
-      return alert("Nothing to update");
-    }
-
-    const formData = new FormData();
-    if (image) formData.append("image", image);
-    formData.append("title", title);
-    formData.append("subtitle", subtitle);
-    formData.append("sequence", sequence);
-
     try {
       setLoading(true);
+
+      const formData = new FormData();
+      if (image) formData.append("image", image);
+      formData.append("title", title || "");
+      formData.append("subtitle", subtitle || "");
+      formData.append("sequence", Number(sequence));
 
       const res = await axios.post(
         `${backendUrl}/api/admin/hero`,
@@ -46,19 +59,103 @@ const HeroUploadCard = ({ sequence, existingHero, onUpdated }) => {
         {
           headers: {
             token: localStorage.getItem("adminToken"),
-            "Content-Type": "multipart/form-data"
-          }
+          },
         }
       );
 
-      alert(res.data.message);
-      setImage(null);
-      onUpdated(); // 🔁 reload latest hero
+      if (res.data.success) {
+        showAlert({
+          title: "Success 🎉",
+          message: "Hero updated successfully",
+          type: "success",
+          onConfirm: closeAlert,
+        });
+        setImage(null);
+        onUpdated();
+      }
     } catch (err) {
-      alert("Update failed");
+      showAlert({
+        title: "Error ❌",
+        message: err.response?.data?.message || "Update failed",
+        type: "error",
+        onConfirm: closeAlert,
+      });
     } finally {
       setLoading(false);
-      setShowPreview(false);
+    }
+  };
+
+  const handleToggle = async () => {
+    try {
+      const res = await axios.patch(
+        `${backendUrl}/api/admin/hero/toggle/${sequence}`,
+        {},
+        {
+          headers: {
+            token: localStorage.getItem("adminToken"),
+          },
+        }
+      );
+
+      showAlert({
+        title: "Updated ✅",
+        message: res.data.message,
+        type: "success",
+        onConfirm: closeAlert,
+      });
+
+      onUpdated();
+    } catch (err) {
+      showAlert({
+        title: "Error ❌",
+        message: "Toggle failed",
+        type: "error",
+        onConfirm: closeAlert,
+      });
+    }
+  };
+
+  const handleDelete = () => {
+    showAlert({
+      title: "Delete Hero?",
+      message: "Are you sure you want to delete this hero?",
+      type: "error",
+      confirmText: "Delete",
+      cancelText: "Cancel",
+      onConfirm: confirmDelete,
+      onCancel: closeAlert,
+    });
+  };
+
+  const confirmDelete = async () => {
+    try {
+      const res = await axios.delete(
+        `${backendUrl}/api/admin/hero/${sequence}`,
+        {
+          headers: {
+            token: localStorage.getItem("adminToken"),
+          },
+        }
+      );
+
+      closeAlert();
+
+      showAlert({
+        title: "Deleted 🗑️",
+        message: res.data.message,
+        type: "success",
+        onConfirm: closeAlert,
+      });
+
+      onUpdated();
+    } catch (err) {
+      closeAlert();
+      showAlert({
+        title: "Error ❌",
+        message: "Delete failed",
+        type: "error",
+        onConfirm: closeAlert,
+      });
     }
   };
 
@@ -68,36 +165,34 @@ const HeroUploadCard = ({ sequence, existingHero, onUpdated }) => {
         Hero Banner {sequence}
       </h3>
 
-      {/* EXISTING IMAGE */}
       {preview && (
-        <div className="relative">
-          <img
-            src={preview}
-            className="w-full h-40 object-cover rounded"
-            alt=""
-          />
-          <button
-            onClick={() => setShowPreview(true)}
-            className="absolute top-2 right-2 bg-black text-white text-xs px-3 py-1 rounded"
-          >
-            Preview
-          </button>
-        </div>
+        <img
+          src={preview}
+          alt="Hero Preview"
+          className="w-full h-48 object-cover rounded-lg"
+        />
       )}
 
-      <input type="file" onChange={handleImageChange} />
+      <input
+        type="file"
+        accept="image/*"
+        onChange={handleImageChange}
+        className="w-full"
+      />
 
       <input
+        type="text"
+        placeholder="Hero Title"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="Hero Title"
         className="w-full border p-2 rounded"
       />
 
       <input
+        type="text"
+        placeholder="Hero Subtitle"
         value={subtitle}
         onChange={(e) => setSubtitle(e.target.value)}
-        placeholder="Hero Subtitle"
         className="w-full border p-2 rounded"
       />
 
@@ -109,27 +204,30 @@ const HeroUploadCard = ({ sequence, existingHero, onUpdated }) => {
         {loading ? "Updating..." : "Update Hero"}
       </button>
 
-      {/* MODAL */}
-      {showPreview && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center">
-          <div
-            className="bg-white w-full max-w-4xl h-[400px] flex flex-col justify-center items-center text-white"
-            style={{
-              backgroundImage: `url(${preview})`,
-              backgroundSize: "cover"
-            }}
-          >
-            <h1 className="text-4xl font-bold">{title}</h1>
-            <p className="text-lg">{subtitle}</p>
-            <button
-              onClick={() => setShowPreview(false)}
-              className="absolute top-4 right-4 bg-black px-3 py-1 rounded"
-            >
-              ✕
-            </button>
-          </div>
-        </div>
+      {existingHero && (
+        <button
+          onClick={handleToggle}
+          className={`w-full py-2 rounded ${
+            existingHero.isActive
+              ? "bg-yellow-500"
+              : "bg-green-600"
+          } text-white`}
+        >
+          {existingHero.isActive ? "Disable" : "Enable"}
+        </button>
       )}
+
+      {existingHero && (
+        <button
+          onClick={handleDelete}
+          className="w-full bg-red-600 text-white py-2 rounded"
+        >
+          Delete Hero
+        </button>
+      )}
+
+      {/* Custom Alert */}
+      <CustomAlert {...alertData} />
     </div>
   );
 };

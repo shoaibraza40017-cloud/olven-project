@@ -58,10 +58,10 @@ import orderRouter from "./routes/orderRoute.js";
 import wishlistRouter from "./routes/WishlistRoute.js";
 import reviewRouter from "./routes/reviewRoutes.js";
 import couponRouter from "./routes/couponRoutes.js";
-import collaboratorProductRoutes from "./routes/collaboratorProductRoutes.js";
-import collaboratorCartRoute from "./routes/collaboratorCartRoute.js";
+// import collaboratorProductRoutes from "./routes/collaboratorProductRoutes.js";
+// import collaboratorCartRoute from "./routes/collaboratorCartRoute.js";
 import adminHeroRoutes from "./routes/adminHeroRoutes.js";
-import collaboratorOrderRoute from "./routes/collaboratorOrderRoute.js";
+// import collaboratorOrderRoute from "./routes/collaboratorOrderRoute.js";
 import heroRoutes from "./routes/adminHeroRoutes.js";
 // import contactRoutes from "./routes/contactRoutes";
 
@@ -78,7 +78,7 @@ app.use(express.json());
 app.use(cors("*"));
 
 // ⚠️ uploads folder (Vercel: read-only, still OK for serving)
-app.use("/uploads", express.static("uploads"));
+// app.use("/uploads", express.static("uploads"));
 // app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 
@@ -92,9 +92,9 @@ app.use("/api/order", orderRouter);
 app.use("/api/wishlist", wishlistRouter);
 app.use("/api/reviews", reviewRouter);
 app.use("/api/coupons", couponRouter);
-app.use("/api/avish-products", collaboratorProductRoutes);
-app.use("/api/avish-cart", collaboratorCartRoute);
-app.use("/api/avish-orders", collaboratorOrderRoute);
+// app.use("/api/avish-products", collaboratorProductRoutes);
+// app.use("/api/avish-cart", collaboratorCartRoute);
+// app.use("/api/avish-orders", collaboratorOrderRoute);
 app.use("/api/admin", heroRoutes);
 // Routes
 // app.use("/api/contact", contactRoutes);

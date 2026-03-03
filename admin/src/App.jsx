@@ -10,11 +10,11 @@ import { ToastContainer } from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
 import Edit from "./pages/Edit"
 import Coupon from "./pages/Coupon"
-import CollabratorAdd from "./pages/CollabratorAdd"
-import CollabratorList from "./pages/CollabratorList"
-import CollabratorEdit from "./pages/CollabratorEdit"
-import CollabratorOrder from "./pages/CollabratorOrder"
-import CollabratorCoupon from "./pages/CollabratorCoupon"
+// import CollabratorAdd from "./pages/CollabratorAdd"
+// import CollabratorList from "./pages/CollabratorList"
+// import CollabratorEdit from "./pages/CollabratorEdit"
+// import CollabratorOrder from "./pages/CollabratorOrder"
+// import CollabratorCoupon from "./pages/CollabratorCoupon"
 import Dashboard from "./pages/Dashboard"
 import Users from "./pages/Users"
 import HeroUpload from "./pages/HeroUpload"
@@ -62,11 +62,11 @@ const App = () => {
             <Route path="/orders" element={<Orders token={token} />} />
             <Route path="/coupons" element={<Coupon token={token} />} />
 
-            <Route path="/avish-add" element={<CollabratorAdd token={token} />} />
+            {/* <Route path="/avish-add" element={<CollabratorAdd token={token} />} />
             <Route path="/avish-list" element={<CollabratorList token={token} />} />
             <Route path="/avish-edit/:id" element={<CollabratorEdit token={token} />} />
             <Route path="/avish-orders" element={<CollabratorOrder token={token} />} />
-            <Route path="/avish-coupons" element={<CollabratorCoupon token={token} />} />
+            <Route path="/avish-coupons" element={<CollabratorCoupon token={token} />} /> */}
             <Route path="/users" element={<Users />} />
             <Route path="/admin/hero" element={<HeroUpload />} />
           </Routes>

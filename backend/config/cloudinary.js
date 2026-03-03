@@ -8,6 +8,8 @@ const connectClodinary= async ()=>{
     api_secret:process.env.CLOUDINART_SECRET_KEY
   })
 
+  console.log("✅ Cloudinary Connected")
+
 }
 
 export default connectClodinary;
