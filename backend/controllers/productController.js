@@ -1,7 +1,6 @@
 import {v2 as cloudinary} from 'cloudinary'
 import productModel from '../models/productModel.js'
 
-// function for add product
 const addProduct=async(req,res)=>{
     try {
       const {name,secondaryName,description,price,oldPrice,discount,category,subCategory,organicNonorganic,topwearCategory,bottomwearCategory,availableQuantity,accessories,accessoriesCategory,accessoriessubCategory,sizes,bestseller,color, parentId, status} =req.body
@@ -75,16 +74,22 @@ const addProduct=async(req,res)=>{
     }
 }
 
-// controller
 export const getVariants = async (req, res) => {
-  const products = await productModel.find({
-    parentId: req.params.parentId,
-  });
+  try {
+    const { parentId } = req.params;
 
-  res.json({ success: true, products });
+    const products = await productModel.find({
+      parentId: String(parentId),  // 🔥 FORCE STRING
+    });
+
+    res.json({ success: true, products });
+
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
 };
 
-// function for All List Products
 const listProduct=async(req,res)=>{
     try {
       const products = await productModel.find({});
@@ -95,8 +100,6 @@ const listProduct=async(req,res)=>{
     }
 }
 
-
-// function for Remove Products
 const removeProduct=async(req,res)=>{
     try {
        await productModel.findByIdAndDelete(req.body.id)
@@ -107,22 +110,20 @@ const removeProduct=async(req,res)=>{
     }
 }
 
+const singleProduct = async (req, res) => {
+  try {
+    const { productId } = req.params;
 
-// function for single Product
-const singleProduct=async(req,res)=>{
-    try {
-       const {productId} =req.body
-       const product = await productModel.findById(productId)
-       res.json({success:true,product})
+    const product = await productModel.findById(productId);
 
-    } catch (error) {
-      console.log(error)
-      res.json({success:false,message:error.message})
-    }
-}
+    res.json({ success: true, product });
 
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
 
-// function for edit product
 const editProduct = async (req,res)=>{
   try {
     console.log("edit Product")

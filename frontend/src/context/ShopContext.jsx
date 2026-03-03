@@ -10,7 +10,7 @@ export const ShopContext= createContext();
 const ShopContextProvider = (props)=>{
  
   const currency='₹';
-  const delivery_fee=0;
+  const delivery_fee= 41;
   const [search,setSearch]=useState('');
   const [showSearch,setShowSearch]=useState(false)
   const [cartItems,setCartItems]=useState({})
@@ -57,7 +57,7 @@ const ShopContextProvider = (props)=>{
       cartData[itemId][size]=1;
     }
     setCartItems(cartData)
-    toast.success("Product added to cart")
+    // toast.success("Product added to cart")
  
     if(token){
       try {
