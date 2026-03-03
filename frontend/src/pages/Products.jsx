@@ -42,33 +42,6 @@ const Products = () => {
     navigator.clipboard.writeText(shareUrl);
   };
 
-
-
-
-// const [currentIndex, setCurrentIndex] = useState(0);
-//   const [touchStart, setTouchStart] = useState(null);
-//   const [touchEnd, setTouchEnd] = useState(null);
-
-//   const handleSwipe = () => {
-//     if (!touchStart || !touchEnd) return;
-
-//     const distance = touchStart - touchEnd;
-//     const threshold = 50; // Minimum distance for a swipe
-
-//     if (distance > threshold && currentIndex < productData.image.length - 1) {
-//       // Swiped left
-//       setCurrentIndex(currentIndex + 1);
-//     } else if (distance < -threshold && currentIndex > 0) {
-//       // Swiped right
-//       setCurrentIndex(currentIndex - 1);
-//     }
-//   };
-
-
-
-
-
-
 const navigateBack = useNavigate();
   useEffect(()=>{
     fetchProductData()
@@ -100,42 +73,6 @@ const navigateBack = useNavigate();
                </button>
 
             </div>
-
-
-    {/* <div className='flex-1 flex flex-col-reverse gap-3 sm:flex-row relative'>
-     
-      <div className='flex sm:flex-col overflow-x-auto sm:overflow-y-scroll justify-between sm:justify-normal sm:w-[16%] w-full'>
-        {productData.image.map((item, index) => (
-          <img
-            key={index}
-            src={item}
-            onClick={() => setCurrentIndex(index)}
-            className={`w-[24%] sm:w-full sm:mb-3 flex-shrink-0 cursor-pointer ${currentIndex === index ? ' border border-gray-500' : ''}`}
-          />
-        ))}
-      </div>
-
-     
-      <div className='w-full sm:w-[70%]'>
-        <img
-          src={productData.image[currentIndex]}
-          alt=''
-          className='w-full h-auto'
-          onTouchStart={(e) => setTouchStart(e.targetTouches[0].clientX)}
-          onTouchMove={(e) => setTouchEnd(e.targetTouches[0].clientX)}
-          onTouchEnd={handleSwipe}
-        />
-      </div>
-
-     
-      <button
-        onClick={() => navigateBack(-1)}
-        className='absolute top-0 left-0 sm:hidden inline p-2'
-      >
-        <MdKeyboardArrowLeft className='text-2xl' />
-      </button>
-    </div> */}
-
 
             {/* Product Information */}
             <div className=' flex-1 px-4 '>
@@ -232,13 +169,6 @@ const navigateBack = useNavigate();
                   </button>
                  </div>
                  
-                  {/* <hr className=' mt-6 md:mt-3 xl:mt-6 sm:w-4/5'/> */}
-                  {/* <div className=' text-sm md:text-xs xl:text-sm text-gray-500 mt-3 flex flex-col gap-1'>
-                       <p>100% Original Product</p>
-                       <p>Cash on Delivery is available on this product</p>
-                       <p>Easy Return Policy within 7 days</p>
-                  </div> */}
-
              
 
               <div className=' my-3'>
@@ -320,74 +250,7 @@ const navigateBack = useNavigate();
         </div>
 
 
-      {/* Description and Review Section */}
-      {/* <div className='mt-20'>
-    
-      <div className='flex'>
-        <button 
-          className={`border text-sm px-5 py-3 ${activeTabDespReview === 'description' ? 'bg-gray-200 font-bold' : ''}`}
-          onClick={() => setActiveTabDespReview('description')}
-        >
-          Description
-        </button>
-        <button 
-          className={`border text-sm px-5 py-3 ${activeTabDespReview === 'reviews' ? 'bg-gray-200 font-bold' : ''}`}
-          onClick={() => setActiveTabDespReview('reviews')}
-        >
-          Reviews (120)
-        </button>
-      </div>
-
-    
-      {activeTabDespReview === 'description' && (
-        <div className='flex flex-col gap-4 border px-6 text-gray-500 py-6 text-sm'>
-          <p>{productData.description}</p>
-        
-        </div>
-      )}
-
       
-      {activeTabDespReview === 'reviews' && (
-        <div className='border px-6 text-gray-500 py-6 text-sm'>
-          <p>Customer reviews will be displayed here.</p>
-        </div>
-      )}
-    </div> */}
-{/* 
-   <div className="px-4 py-8 bg-gray-100">
-  <h2 className="text-2xl font-bold mb-6 text-center">Customer Reviews</h2>
-  <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-    {[
-      {
-        name: "Riya Sharma",
-        rating: 5,
-        comment: "Great quality and fast delivery. Highly recommend!",
-      },
-      {
-        name: "Amit Verma",
-        rating: 4,
-        comment: "Good product, but packaging could be improved.",
-      },
-      {
-        name: "Sneha Patel",
-        rating: 5,
-        comment: "Loved the design! Looks exactly like the pictures.",
-      },
-    ].map((review, index) => (
-      <div key={index} className="bg-white shadow-md rounded-lg p-5">
-        <div className="flex items-center mb-2">
-          <div className="font-semibold mr-2">{review.name}</div>
-          <div className="flex text-yellow-500 text-sm">
-            {"★".repeat(review.rating)}
-            {"☆".repeat(5 - review.rating)}
-          </div>
-        </div>
-        <p className="text-gray-700">{review.comment}</p>
-      </div>
-    ))}
-  </div>
-</div> */}
-
 
 <div>
   <ReviewSection  productId={productData._id}/>

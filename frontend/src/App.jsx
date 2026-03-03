@@ -19,16 +19,16 @@ import Womens from './pages/Womens'
 import Mens from './pages/Mens'
 import Accessories from './pages/Accessories'
 import Wishlist from './pages/Wishlist'
-import ForgotPassword from './components/ForgotPassword'
-import ResetPassword from './components/ResetPassword'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
 import Register from './pages/Register'
-import AvishProductsDetails from './pages/AvishProductsDetails'
-import AvishCart from './pages/AvishCart'
-import AvishAddress from './pages/AvishAddress'
-import AvishPlaceOrder from './pages/AvishPlaceOrder'
-import Checkout from './pages/Checkout'
-import AvishOrders  from './pages/AvishOrders'
-import AvishOrderDetails from './pages/AvishOrderDetails'
+// import AvishProductsDetails from './pages/AvishProductsDetails'
+// import AvishCart from './pages/AvishCart'
+// import AvishAddress from './pages/AvishAddress'
+// import AvishPlaceOrder from './pages/AvishPlaceOrder'
+// import Checkout from './pages/Checkout'
+// import AvishOrders  from './pages/AvishOrders'
+// import AvishOrderDetails from './pages/AvishOrderDetails'
 
 import React, { useEffect } from 'react';
 import AOS from 'aos';
@@ -57,7 +57,7 @@ const App = () => {
           <Route path='/avish' element={<Avish/>} />
           <Route path='/womens' element={<Womens/>} />
           <Route path='/mens' element={<Mens/>} />
-          <Route path='/accessories' element={<Accessories/>} />
+          <Route path='/avish-product' element={<Accessories/>} />
           <Route path='/about' element={<About/>} />
           <Route path='/contact' element={<Contact/>} />
           <Route path='/product/:productId' element={<Products/>} />
@@ -70,12 +70,12 @@ const App = () => {
           <Route path='/place-order' element={<PlaceOrder/>} />
           <Route path='/orders' element={<Orders/>} />
           {/* <Route path="/product/:id" element={<AvishProductsDetails />} /> */}
-          <Route path="/avish-cart" element={<AvishCart />} />
+          {/* <Route path="/avish-cart" element={<AvishCart />} />
           <Route path="/avish-address" element={<AvishAddress />} />
           <Route path="/avish-place-order" element={<AvishPlaceOrder />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/orders" element={<AvishOrders />} />
-          <Route path="/orders/:id" element={<AvishOrderDetails />} />
+          <Route path="/orders/:id" element={<AvishOrderDetails />} /> */}
       </Routes>
       <Footer/>
     </div>

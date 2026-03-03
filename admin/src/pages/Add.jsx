@@ -311,8 +311,8 @@ const Add = ({token}) => {
                   className="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
                 >
                   <option value="NotSelected">Please Select</option>
-                  <option value="Accessories">Accessories</option>
-                  <option value="Clothing">Clothing</option>
+                  <option value="Clothing">Arif Products</option>
+                   <option value="Accessories">Avish Products</option>
                 </select>
               </div>
 

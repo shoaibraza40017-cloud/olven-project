@@ -1,77 +1,100 @@
-
-
 import React from "react";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import { FaDiceD20 } from "react-icons/fa";
-import { assets } from "../assets/assets"; // adjust path
-import useScreenSize from "../hooks/useScreenSize"
+import { assets } from "../assets/assets";
+import useScreenSize from "../hooks/useScreenSize";
+
+/* =======================
+   CUSTOM ARROWS
+======================= */
+const Arrow = ({ onClick, direction }) => (
+  <div
+    onClick={onClick}
+    className={`absolute top-1/2 z-30 -translate-y-1/2 
+      ${direction === "left" ? "left-5" : "right-5"} 
+      bg-black/50 hover:bg-black/80 text-white 
+      w-10 h-10 flex items-center justify-center 
+      rounded-full cursor-pointer transition`}
+  >
+    {direction === "left" ? "‹" : "›"}
+  </div>
+);
 
 const Banner = () => {
   const screenSize = useScreenSize();
 
+  /* =======================
+     SLIDER SETTINGS
+  ======================= */
   const settings = {
     infinite: true,
     autoplay: true,
-    autoplaySpeed: 2000,
-    speed: 800,
+    autoplaySpeed: 3500,
+    speed: 900,
     slidesToShow: 1,
     slidesToScroll: 1,
+    arrows: true,
+    dots: true,
+    pauseOnHover: false,
+    prevArrow: <Arrow direction="left" />,
+    nextArrow: <Arrow direction="right" />,
+    appendDots: dots => (
+  <div className="absolute bottom-12 md:bottom-6 w-full z-40 pointer-events-auto">
+    <ul className="flex justify-center gap-3">{dots}</ul>
+  </div>
+),
+    customPaging: () => (
+      <div className="w-3 h-3 rounded-full bg-white/70 hover:bg-white transition-all"></div>
+    ),
   };
 
-  // Conditional image arrays
-  const smImages = [
-    assets.banner_image1,
-    assets.banner_image5,
-    assets.new_banner1,
-    assets.small_image2,
-    assets.small_image3,
-    assets.small_image4,
-  ];
-
-  const mdImages = [
-    assets.banner_image3,
-    assets.banner_image4,
-  ];
-
-  const lgImages = [
-    assets.banner_image2,
-    assets.banner_image6,
-    assets.new_banner1,
-  ];
-
-  let bannerImages = smImages;
-  if (screenSize === "md") bannerImages = mdImages;
-  else if (screenSize === "lg" || screenSize === "xl") bannerImages = lgImages;
+  /* =======================
+     RESPONSIVE IMAGES
+  ======================= */
+  const images =
+    screenSize === "lg" || screenSize === "xl"
+      ? [
+          assets.banner_image2,
+          assets.banner_image6,
+          assets.new_banner1,
+        ]
+      : [
+          assets.banner_image1,
+          assets.banner_image5,
+        ];
 
   return (
-    <div className="w-full overflow-hidden">
-      {/* <h1 className="flex items-center justify-center py-3 xl:py-4 gap-2 text-3xl md:text-3xl xl:text-4xl font-serif">
-        <span><FaDiceD20 /></span> DudeDice.
-      </h1> */}
-      {/* { <h1 className="flex items-center justify-center py-1  gap-2 text-3xl md:text-3xl xl:text-4xl font-serif">
-          <img
-                  className='h-10 md:h-12 w-auto object-contain '
-                  // src={assets.logo_image}
-                  src={assets.navbar_logo}
-                  alt='Logo'
-                />
-      </h1> } */}
-    
+    <section className="relative w-full overflow-hidden">
       <Slider {...settings}>
-        {bannerImages.map((img, index) => (
-          <div key={index}>
+        {images.map((img, index) => (
+          <div key={index} className="relative">
+            {/* IMAGE */}
             <img
               src={img}
-              alt={`Banner ${index + 1}`}
-              className="w-full xl:h-[470px] md:h-[380px] h-[440px] object-cover"
-              style={{ opacity: 1 }}
+              alt="DudeDice Banner"
+              className="w-full h-[420px] md:h-[480px] xl:h-[520px] object-cover"
             />
+
+            {/* OVERLAY */}
+            <div className="absolute inset-0 bg-black/35 z-10"></div>
+
+            {/* CONTENT */}
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center text-white px-4">
+              <h1 className="text-3xl md:text-5xl font-bold tracking-wide">
+                Summer Knit Essentials
+              </h1>
+              <p className="mt-3 text-sm md:text-lg opacity-90">
+                Premium streetwear made to last
+              </p>
+              <button className="mt-6 bg-white text-black px-6 py-2 rounded-full font-medium hover:bg-black hover:text-white transition">
+                Shop Collection
+              </button>
+            </div>
           </div>
         ))}
       </Slider>
-    </div>
+    </section>
   );
 };
 

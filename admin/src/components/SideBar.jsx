@@ -54,25 +54,25 @@ const SideBar = () => {
           {isOpen && "Coupons"}
         </NavLink>
 
-        <NavLink to="/avish-add" className={linkClass}>
+        {/* <NavLink to="/avish-add" className={linkClass}>
           <img src={assets.order_icon} className="w-5 h-5" />
           {isOpen && "Avish Add"}
-        </NavLink>
+        </NavLink> */}
 
-        <NavLink to="/avish-list" className={linkClass}>
+        {/* <NavLink to="/avish-list" className={linkClass}>
           <img src={assets.order_icon} className="w-5 h-5" />
           {isOpen && "Avish List"}
-        </NavLink>
+        </NavLink> */}
 
-        <NavLink to="/avish-orders" className={linkClass}>
+        {/* <NavLink to="/avish-orders" className={linkClass}>
           <img src={assets.order_icon} className="w-5 h-5" />
           {isOpen && "Avish Orders"}
-        </NavLink>
+        </NavLink> */}
 
-        <NavLink to="/avish-coupons" className={linkClass}>
+        {/* <NavLink to="/avish-coupons" className={linkClass}>
           <img src={assets.order_icon} className="w-5 h-5" />
           {isOpen && "Avish Coupons"}
-        </NavLink>
+        </NavLink> */}
 
         <NavLink to="/users" className={linkClass}>
           <img src={assets.order_icon} className="w-5 h-5" />

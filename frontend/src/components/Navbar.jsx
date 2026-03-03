@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext,useEffect, useState } from "react";
 import { assets } from "../assets/assets";
 import { Link, NavLink } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
@@ -12,6 +12,7 @@ import {
 
 const Navbar = () => {
   const [visible, setVisible] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   // const location = useLocation();
 
   const {
@@ -24,6 +25,14 @@ const Navbar = () => {
     wishlistItems,
   } = useContext(ShopContext);
 
+  useEffect(() => {
+  const handleScroll = () => {
+    setScrolled(window.scrollY > 10);
+  };
+  window.addEventListener("scroll", handleScroll);
+  return () => window.removeEventListener("scroll", handleScroll);
+}, []);
+
   const logout = () => {
     localStorage.removeItem("token");
     setToken("");
@@ -34,10 +43,11 @@ const Navbar = () => {
   const navLinks = [ 
     { name: 'Home', to: '/' },
     { name: 'Collection', to: '/collection' },
-    { name: 'Accessories', to: '/accessories' },
+    // { name: 'Accessories', to: '/accessories' },
     { name: 'About Us', to: '/about' },
     { name: 'Contact', to: '/contact' },
-    { name: 'A Vish', to: '/avish' },
+    { name: 'Avish Product', to: '/avish-product' },
+    // { name: 'A Vish', to: '/avish' },
   ]
 
   return (
@@ -46,7 +56,11 @@ const Navbar = () => {
       {/* TOP NAVBAR */}
       {/* ========================= */}
 
-      <header className="fixed top-0 left-0 w-full bg-white border-b shadow-sm z-50">
+      <header
+        className={`fixed top-0 left-0 w-full bg-white z-50 transition-all duration-300 ${
+          scrolled ? "shadow-md" : "shadow-none"
+        }`}
+      >
         <div className="max-w-[1400px] mx-auto flex items-center justify-between px-6 lg:px-14 py-3">
 
           {/* ================= LEFT ================= */}

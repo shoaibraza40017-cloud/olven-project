@@ -88,7 +88,7 @@ const List = ({ token }) => {
               : "bg-pink-200"
           }`}
         >
-          Cloths
+          Arif Products
         </button>
         <button
           onClick={() => setAccessoriesOrCloths("Accessories")}
@@ -98,7 +98,7 @@ const List = ({ token }) => {
               : "bg-pink-200"
           }`}
         >
-          Accessories
+          Avish Products
         </button>
       </div>
 

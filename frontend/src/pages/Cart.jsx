@@ -1,4 +1,4 @@
- import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import { ShopContext } from '../context/ShopContext'
 import Title from '../components/Title'
 import { assets } from '../assets/assets'
@@ -6,143 +6,150 @@ import CartTotal from '../components/CartTotal'
 import CouponInput from '../components/CouponInput'
 import { Link } from 'react-router-dom'
 import { toast } from 'react-toastify'
- 
+
 const Cart = () => {
- 
-  const {products,currency,cartItems,updateQuantity,navigate,getCartAmount}=useContext(ShopContext)
-  const [cartData,setCartData]=useState([])
- 
-  useEffect(()=>{
- 
-    if(products.length>0){
- 
-      const tempData=[];
-      for(const items in cartItems){
-        for(const item in cartItems[items]){
-            if(cartItems[items][item]>0){
-              tempData.push({
-                _id:items,
-                size:item,
-                quantity:cartItems[items][item]
-              })
-            }
+  const { products, currency, cartItems, updateQuantity, navigate, getCartAmount } =
+    useContext(ShopContext)
+
+  const [cartData, setCartData] = useState([])
+
+  useEffect(() => {
+    if (products.length > 0) {
+      const tempData = []
+      for (const items in cartItems) {
+        for (const item in cartItems[items]) {
+          if (cartItems[items][item] > 0) {
+            tempData.push({
+              _id: items,
+              size: item,
+              quantity: cartItems[items][item],
+            })
+          }
         }
       }
-      setCartData(tempData);
+      setCartData(tempData)
     }
-   
- window.scrollTo({ top: 0, behavior: 'smooth' });
-},[cartItems,products])
- 
-const handleCheckout = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [cartItems, products])
 
-  const token = localStorage.getItem("token");
+  const handleCheckout = () => {
+    const token = localStorage.getItem('token')
 
-  if (!token) {
-    toast.error("Please login to continue checkout");
-    localStorage.setItem("redirectAfterLogin", "/place-order");
-    navigate("/login");
-    return;
+    if (!token) {
+      toast.error('Please login to continue checkout')
+      localStorage.setItem('redirectAfterLogin', '/place-order')
+      navigate('/login')
+      return
+    }
+
+    if (getCartAmount() === 0) {
+      toast.error('Your cart is empty')
+      return
+    }
+
+    navigate('/place-order')
   }
 
-  if (getCartAmount() === 0) {
-    toast.error("Your cart is empty. Please add items before placing an order.");
-    return;
-  }
-
-  navigate("/place-order");
-};
- 
   return (
-    <div className=' px-4 sm:px-[5vw] md:px-[7vw] lg:px-[8vw] border-t pt-20'>
- 
-      <div className='text-2xl mb-3'>
-        <Title text1={"YOUR"} text2={"CART"}/>
+    <div className="pt-20 px-4 sm:px-[5vw] md:px-[7vw] lg:px-[8vw] border-t">
+      <div className="text-2xl mb-6">
+        <Title text1={'YOUR'} text2={'CART'} />
       </div>
- 
-    <div className=' flex flex-col sm:flex-row w-full'>
- 
-   
-      <div className='w-full sm:w-1/2'>
-      {
-          cartData.length>0 ?
-          cartData.map((item, index) => {
-                const productData = products.find((product) => product._id === item._id);
-             
-                return (
-                 <div>
-                 <div
-                    key={index}
-                    className="py-4 border-t border-b text-gray-700 grid grid-cols-[4fr_0.5fr_0.5fr] sm:grid-cols-[4fr_2fr_0.5fr] items-center gap-4"
-                  >
-                    <div className="flex items-start gap-6">
-                      <Link to={`/product/${productData._id}`}>                      
-                        <img src={productData.image[0]} className="w-16 sm:w-20" />
-                      </Link>
-                      <div>
-                        <p className="text-sm sm:text-lg font-medium">{productData.name}</p>
-                        <div className="flex items-center gap-5 mt-2">
-                          <p>{currency}{productData.price}</p>
-                          <p className="px-2 sm:px-3 sm:py-1 border bg-gray-200">{item.size}</p>
-                        </div>
-                      </div>
+
+      <div className="flex flex-col lg:flex-row gap-10">
+
+        {/* LEFT: CART ITEMS */}
+        <div className="w-full lg:w-[60%] space-y-4">
+          {cartData.length > 0 ? (
+            cartData.map((item, index) => {
+              const productData = products.find(
+                (product) => product._id === item._id
+              )
+
+              return (
+                <div
+                  key={index}
+                  className="flex gap-4 bg-white border rounded-xl p-4 shadow-sm"
+                >
+                  <Link to={`/product/${productData._id}`}>
+                    <img
+                      src={productData.image[0]}
+                      className="w-20 h-24 object-contain rounded"
+                    />
+                  </Link>
+
+                  <div className="flex-1">
+                    <p className="font-medium text-sm sm:text-base">
+                      {productData.name}
+                    </p>
+
+                    <div className="flex items-center gap-3 mt-2 text-sm">
+                      <span className="font-semibold">
+                        {currency}{productData.price}
+                      </span>
+                      <span className="px-2 py-0.5 bg-gray-100 border rounded text-xs">
+                        {item.size}
+                      </span>
                     </div>
-             
-                    {/* Quantity Counter with - and + Buttons */}
-                    <div className="flex items-center justify-center gap-1 py-1 rounded">
+
+                    {/* Quantity */}
+                    <div className="flex items-center gap-2 mt-3">
                       <button
-                        onClick={() => item.quantity > 1 && updateQuantity(item._id, item.size, item.quantity - 1)}
-                        className="px-2 sm:px-2  bg-gray-300 hover:bg-gray-400 rounded"
+                        onClick={() =>
+                          item.quantity > 1 &&
+                          updateQuantity(item._id, item.size, item.quantity - 1)
+                        }
+                        className="w-7 h-7 rounded bg-gray-200 hover:bg-gray-300"
                       >
                         -
                       </button>
-                      <span className="px-2 sm:px-3">{item.quantity}</span>
+                      <span className="text-sm">{item.quantity}</span>
                       <button
-                        onClick={() => updateQuantity(item._id, item.size, item.quantity + 1)}
-                        className="px-2 sm:px-2  bg-gray-300 hover:bg-gray-400 rounded"
+                        onClick={() =>
+                          updateQuantity(item._id, item.size, item.quantity + 1)
+                        }
+                        className="w-7 h-7 rounded bg-gray-200 hover:bg-gray-300"
                       >
                         +
                       </button>
                     </div>
-             
-                    <img
-                      src={assets.bin_icon}
-                      className="w-4 mr-4 sm:w-5 cursor-pointer"
-                      onClick={() => updateQuantity(item._id, item.size, 0)}
-                    />
                   </div>
-                 
-                 </div>
-                 
-                )
-          })
-         
- 
-           :
-          <h1>Cart is empty
-          <Link to='/collection'><button className=' bg-black text-white ml-4 py-2 px-7 text-sm'>Add products</button></Link>
-          </h1>
-        }
-      </div>
- 
- 
-      {/* cartTotal */}
-      <div className='w-full sm:w-1/2 px-0 md:px-10 lg:px-20 mt-10 sm:mt-0'>
-        <div className=''>
-            <CouponInput/>
-            <CartTotal/>
-            <div className=' w-full text-end'>
-               <button onClick={handleCheckout} className=' bg-black text-white py-3 text-sm my-8 px-8'>PROCEED TO CHECKOUT</button>
-            </div>      
+
+                  {/* Remove */}
+                  <img
+                    src={assets.bin_icon}
+                    className="w-5 h-5 cursor-pointer mt-1"
+                    onClick={() => updateQuantity(item._id, item.size, 0)}
+                  />
+                </div>
+              )
+            })
+          ) : (
+            <div className="text-center py-20">
+              <p className="mb-4">Your cart is empty</p>
+              <Link to="/collection">
+                <button className="bg-black text-white px-6 py-2 text-sm">
+                  Add Products
+                </button>
+              </Link>
+            </div>
+          )}
         </div>
-      </div>
- 
+
+        {/* RIGHT: SUMMARY */}
+        <div className="w-full lg:w-[40%] bg-gray-50 rounded-xl p-5">
+          <CouponInput />
+          <CartTotal />
+          <button
+            onClick={handleCheckout}
+            className="w-full mt-6 bg-black text-white py-3 text-sm rounded"
+          >
+            PROCEED TO CHECKOUT
+          </button>
+        </div>
       </div>
     </div>
   )
 }
- 
+
 export default Cart
- 
- 
- 

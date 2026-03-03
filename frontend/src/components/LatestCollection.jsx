@@ -1,91 +1,79 @@
-import React, { useContext, useEffect, useState, useRef } from 'react';
-import { ShopContext } from '../context/ShopContext';
-import Title from './Title';
-import ProductItem from './ProductItem';
-import { assets } from '../assets/assets';
+import React, { useContext, useEffect, useState, useRef } from "react";
+import { ShopContext } from "../context/ShopContext";
+import ProductItem from "./ProductItem";
+import { assets } from "../assets/assets";
 
 const LatestCollection = () => {
-  const { products, navigate } = useContext(ShopContext);
+  const { products } = useContext(ShopContext);
 
-  const [topwearCategory, setTopwearCategory] = useState([]);
-  const [bottomwearCategory, setBottomwearCategory] = useState([]);
-  const [imageCategory, setImageCategory] = useState('');
+  const [topwearCategory, setTopwearCategory] = useState("");
+  const [bottomwearCategory, setBottomwearCategory] = useState("");
+  const [imageCategory, setImageCategory] = useState("");
   const [filterProducts, setFilterProducts] = useState([]);
 
   const categoryRef = useRef(null);
-  const [showScrollBtn, setShowScrollBtn] = useState(false);
+
+  /* =========================
+     CATEGORY HANDLERS
+  ========================= */
 
   const handleTopwearClick = (value) => {
-    setImageCategory('');
-    if (topwearCategory.includes(value)) {
-      setTopwearCategory([]);
-    } else {
-      setTopwearCategory([value]);
-      setBottomwearCategory([]);
-    }
+    setBottomwearCategory("");
+    setImageCategory("");
+    setTopwearCategory(topwearCategory === value ? "" : value);
   };
 
   const handleBottomwearClick = (value) => {
-    setImageCategory('');
-    if (bottomwearCategory.includes(value)) {
-      setBottomwearCategory([]);
-    } else {
-      setBottomwearCategory([value]);
-      setTopwearCategory([]);
-    }
+    setTopwearCategory("");
+    setImageCategory("");
+    setBottomwearCategory(bottomwearCategory === value ? "" : value);
   };
 
   const handleImageCategoryClick = (value) => {
-    setTopwearCategory([]);
-    setBottomwearCategory([]);
+    setTopwearCategory("");
+    setBottomwearCategory("");
     setImageCategory(value);
-    // Small scroll after a tiny delay to allow re-render
-  setTimeout(() => {
-    window.scrollBy({ top: 200, behavior: 'smooth' });
-  }, 100); // delay ensures DOM updates before scrolling
+
+    setTimeout(() => {
+      categoryRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, 150);
   };
 
-  const applyFilter = () => {
-    let productsCopy = products.filter(item => item.accessories === "Clothing");
+  /* =========================
+     APPLY FILTERS
+  ========================= */
 
-    if (topwearCategory.length > 0) {
-      productsCopy = productsCopy.filter(item => topwearCategory.includes(item.topwearCategory));
-    } else if (bottomwearCategory.length > 0) {
-      productsCopy = productsCopy.filter(item => bottomwearCategory.includes(item.bottomwearCategory));
-    } else if (imageCategory) {
-      productsCopy = productsCopy.filter(item =>
-        (item.topwearCategory && item.topwearCategory.toLowerCase() === imageCategory.toLowerCase()) ||
-        (item.bottomwearCategory && item.bottomwearCategory.toLowerCase() === imageCategory.toLowerCase())
+  useEffect(() => {
+    let data = products.filter(
+      (item) => item.accessories === "Clothing"
+    );
+
+    if (topwearCategory) {
+      data = data.filter(
+        (item) => item.topwearCategory === topwearCategory
       );
     }
 
-    setFilterProducts(productsCopy);
-  };
+    if (bottomwearCategory) {
+      data = data.filter(
+        (item) => item.bottomwearCategory === bottomwearCategory
+      );
+    }
 
-  useEffect(() => {
-    applyFilter();
+    if (imageCategory) {
+      data = data.filter(
+        (item) =>
+          item.topwearCategory === imageCategory ||
+          item.bottomwearCategory === imageCategory
+      );
+    }
+
+    setFilterProducts(data);
   }, [products, topwearCategory, bottomwearCategory, imageCategory]);
 
-  useEffect(() => {
-    const onScroll = () => {
-      if (!categoryRef.current) return;
-      const categoryBottom = categoryRef.current.getBoundingClientRect().bottom;
-      setShowScrollBtn(categoryBottom < 0);
-    };
-
-    window.addEventListener('scroll', onScroll);
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const scrollToCategory = () => {
-    if (categoryRef.current) {
-      categoryRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  /* =========================
+     IMAGE CATEGORIES
+  ========================= */
 
   const categories = [
     { name: "T-Shirt", image: assets.p_img27 },
@@ -96,106 +84,103 @@ const LatestCollection = () => {
   ];
 
   return (
-    <div>
- {/* 📸 IMAGE-BASED CATEGORY FILTER */}
-      <section className="w-full px-4 md:px-[8vw] mt-5">
-        <div className="px-4 text-xl md:text-2xl xl:text-3xl text-gray-800 font-bold font-serif text-center sm:text-start" >
-          <Title text1={"Our"} text2={"Categories"} />
-        </div>
-        <div className="grid grid-cols-5 gap-[3px] xl:gap-2 w-full relative">
-          {categories.map((category, index) => (
+    <section className="w-full bg-white">
+
+      {/* ================= SHOP BY CATEGORY ================= */}
+      <div className="px-4 md:px-10 py-10">
+        <h2 className="text-2xl font-bold mb-6 text-center md:text-left">
+          SHOP BY CATEGORY
+        </h2>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+          {categories.map((cat, i) => (
             <div
-              // data-aos="zoom-in"
-              // data-aos-delay={index * 200}
-              key={index}
-              onClick={() => handleImageCategoryClick(category.name)}
-              className={`relative cursor-pointer rounded-md overflow-hidden ${
-                index === 1 || index === 3
-                  ? 'h-[230px] xl:h-[350px] mt-[30px]'
-                  : index === 2
-                  ? 'h-[250px] xl:h-[370px] mt-[10px]'
-                  : 'h-[260px] xl:h-[380px]'
-              } group`}
+              key={i}
+              onClick={() => handleImageCategoryClick(cat.name)}
+              className="relative h-[180px] sm:h-[220px] md:h-[260px]
+              overflow-hidden cursor-pointer group"
             >
               <img
-                src={category.image}
-                alt={category.name}
-                className="w-full h-full object-cover"
+                src={cat.image}
+                alt={cat.name}
+                className="w-full h-full object-cover
+                transition-transform duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-black bg-opacity-50 group-hover:bg-opacity-0 transition duration-300"></div>
-              <div className="absolute left-14 md:left-[110px] lg:left-[150px] xl:left-[200px] bottom-8 transform -translate-x-1/2 text-white text-sm xl:text-lg font-semibold rotate-90 whitespace-nowrap">
-                {category.name}
-              </div>
+
+              <div className="absolute inset-0 bg-black/40"></div>
+
+              <span className="absolute bottom-3 left-3 text-white font-semibold text-sm">
+                {cat.name}
+              </span>
             </div>
           ))}
         </div>
-      </section>
-    <div className="md:px-[8vw] pt-4 md:pt-10 ">
-      
+      </div>
 
-     
-
-      {/* 🧢 FILTER BUTTONS (TOPWEAR / BOTTOMWEAR) */}
+      {/* ================= FILTER BAR ================= */}
       <div
         ref={categoryRef}
-        className="flex flex-nowrap mb-2 sticky top-0 z-10 overflow-x-auto py-4 pl-2 bg-white"
-        data-aos="zoom-in" data-aos-duration="1000"
+        className="sticky top-[72px] z-20 bg-white border-y px-4 md:px-10 py-4 flex gap-3 overflow-x-auto"
       >
-        {["T-Shirt", "Shirt", "Polo", "Hoodie"].map(category => (
+        {["T-Shirt", "Shirt", "Polo", "Hoodie"].map((cat) => (
           <button
-            key={category}
-            onClick={() => handleTopwearClick(category)}
-            className={`px-4 py-1 border-[1.55px] font-semibold border-black text-[10px] md:text-xs xl:text-sm  transition-colors duration-200 whitespace-nowrap mr-2 ${
-              topwearCategory.includes(category)
-                ? 'bg-black text-white'
-                : 'text-gray-800 bg-white hover:bg-gray-100'
+            key={cat}
+            onClick={() => handleTopwearClick(cat)}
+            className={`px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap
+            ${
+              topwearCategory === cat
+                ? "bg-black text-white"
+                : "border border-gray-300 text-gray-700"
             }`}
           >
-            {category}
+            {cat}
           </button>
         ))}
-        {["Jeans", "Trousers", "Cargo"].map(category => (
+
+        {["Jeans", "Trousers", "Cargo"].map((cat) => (
           <button
-            key={category}
-            onClick={() => handleBottomwearClick(category)}
-            className={`px-4 border-[1.55px] py-1 border-black font-semibold text-[10px] md:text-xs xl:text-sm transition-colors duration-200 whitespace-nowrap mr-2 ${
-              bottomwearCategory.includes(category)
-                ? 'bg-black text-white'
-                : 'text-gray-800 bg-white hover:bg-gray-100'
+            key={cat}
+            onClick={() => handleBottomwearClick(cat)}
+            className={`px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap
+            ${
+              bottomwearCategory === cat
+                ? "bg-black text-white"
+                : "border border-gray-300 text-gray-700"
             }`}
           >
-            {category}
+            {cat}
           </button>
         ))}
       </div>
 
-      {/* 🛍️ PRODUCT LIST */}
-      <div className="px-4 text-xl md:text-2xl xl:text-3xl text-gray-800 font-bold font-serif text-center sm:text-start" data-aos="zoom-in">
-        <Title text1="Avish" text2="Collections" />
-      </div>
+      {/* ================= PRODUCTS ================= */}
+      <div className="px-3 sm:px-6 md:px-10 py-10">
+        <h2 className="text-2xl font-bold mb-6 text-center md:text-left">
+          NEW ARRIVALS
+        </h2>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1 z-0">
-        {filterProducts.length > 0 ? (
-          filterProducts.map((item, index) => (
-            <div key={item._id} data-aos="zoom-in" data-aos-delay={(index % 5) * 10}>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
+          {filterProducts.length > 0 ? (
+            filterProducts.map((item) => (
               <ProductItem
+                key={item._id}
                 id={item._id}
                 image={item.image}
                 name={item.name}
+                category={
+                  item.topwearCategory || item.bottomwearCategory
+                }
                 price={item.price}
-                discount={item.discount}
-                oldPrice={item.oldPrice}
               />
+            ))
+          ) : (
+            <div className="col-span-full text-center text-gray-500 py-12">
+              No products found
             </div>
-          ))
-        ) : (
-          <div className="col-span-full text-center text-gray-500 py-10">
-            No products match the selected filters.
-          </div>
-        )}
+          )}
+        </div>
       </div>
-    </div>
-    </div>
+    </section>
   );
 };
 

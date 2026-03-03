@@ -1,28 +1,51 @@
-import { assets } from "../assets/assets";
-
+import {
+  FaFire,
+  FaTruck,
+  FaTags,
+  FaUndo,
+  FaMoneyBillWave,
+} from "react-icons/fa";
 
 const CategoriesSection = () => {
-
   return (
-   <div>
-   <div className="scroll-container py-1 xl:py-2" >
-  <div className="scroll-track">
-    <p>🔥 Flat 60% Off on selected styles – Limited Time Offer!</p>
-    <p>🚚 Free Shipping on all orders above ₹777.</p>
-    <p>🆕 New Arrivals just dropped – Explore the latest collection now!</p>
-    <p>🔁 Easy Returns within 7 days – No questions asked!</p>
-    <p>💳 Cash on Delivery Available – Shop worry-free!</p>
-    {/* Repeat once more for seamless loop */}
-    <p>🔥 Flat 60% Off on selected styles – Limited Time Offer!</p>
-    <p>🚚 Free Shipping on all orders above ₹999.</p>
-    <p>🆕 New Arrivals just dropped – Explore the latest collection now!</p>
-    <p>🔁 Easy Returns within 7 days – No questions asked!</p>
-    <p>💳 Cash on Delivery Available – Shop worry-free!</p>
-  </div>
-</div>
+    <section className="w-full bg-black overflow-hidden relative z-40">
+      <div className="relative flex items-center h-10 md:h-12">
+        <div className="marquee flex items-center gap-12 text-white text-xs md:text-sm font-medium whitespace-nowrap">
+          
+          <span className="flex items-center gap-2">
+            <FaFire className="text-orange-400" />
+            Flat 60% Off on selected styles – Limited Time Offer!
+          </span>
 
+          <span className="flex items-center gap-2">
+            <FaTruck className="text-green-400" />
+            Free Shipping on all orders above ₹777
+          </span>
 
-   </div>
+          <span className="flex items-center gap-2">
+            <FaTags className="text-pink-400" />
+            New Arrivals just dropped – Explore now
+          </span>
+
+          <span className="flex items-center gap-2">
+            <FaUndo className="text-blue-400" />
+            Easy Returns within 7 days
+          </span>
+
+          <span className="flex items-center gap-2">
+            <FaMoneyBillWave className="text-yellow-400" />
+            Cash on Delivery Available
+          </span>
+
+          {/* duplicate for smooth loop */}
+          <span className="flex items-center gap-2">
+            <FaFire className="text-orange-400" />
+            Flat 60% Off on selected styles – Limited Time Offer!
+          </span>
+
+        </div>
+      </div>
+    </section>
   );
 };
 

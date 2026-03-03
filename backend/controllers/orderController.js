@@ -3,6 +3,7 @@ import orderModel from "../models/orderModel.js";
 import productModel from "../models/productModel.js";
 import userModel from "../models/userModel.js";
 import razorpay from 'razorpay'
+import crypto from "crypto";
 import { sendEmail } from "../utils/mailer.js";
 
 
@@ -130,16 +131,41 @@ const placeOrderStripe = async (req,res)=>{
 // placing order using razorpay
 const placeOrderRazorpay = async (req, res) => {
   try {
-    const userId = req.user._id; // ✅ FROM JWT
-    const { items, amount, address } = req.body;
+    const userId = req.user._id;
+    const { items, amount, address, orderFrom } = req.body;
+
+    const fixedItems = [];
+
+    for (const item of items) {
+
+      const product = await productModel.findById(item._id);
+
+      if (!product) {
+        return res.status(404).json({
+          success: false,
+          message: "Product not found"
+        });
+      }
+
+      fixedItems.push({
+        productId: product._id,      // ✅ FIXED
+        name: product.name,
+        price: product.price,
+        quantity: item.quantity,
+        size: item.size,
+        image: product.image,
+        status: "OrderPlaced"
+      });
+    }
 
     const newOrder = new orderModel({
       userId,
-      items,
-      address,
+      items: fixedItems,   // ✅ USE FIXED ITEMS
       amount,
+      address,
       paymentMethod: "Razorpay",
       payment: false,
+      orderFrom,
       date: Date.now()
     });
 
@@ -151,16 +177,69 @@ const placeOrderRazorpay = async (req, res) => {
       receipt: newOrder._id.toString()
     };
 
-    razorpayInstance.orders.create(options, (err, order) => {
-      if (err) {
-        return res.json({ success: false, message: err });
-      }
-      res.json({ success: true, order });
+    const razorpayOrder = await razorpayInstance.orders.create(options);
+
+    return res.json({
+      success: true,
+      order: razorpayOrder,
+      dbOrderId: newOrder._id
     });
 
   } catch (error) {
-    console.log(error);
-    res.json({ success: false, message: error.message });
+    console.log("Razorpay error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+const verifyRazorpay = async (req, res) => {
+  try {
+    const userId = req.user._id;
+
+    const {
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+      dbOrderId
+    } = req.body;
+
+    const body = razorpay_order_id + "|" + razorpay_payment_id;
+
+    const expectedSignature = crypto
+      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+      .update(body.toString())
+      .digest("hex");
+
+    if (expectedSignature !== razorpay_signature) {
+      return res.json({
+        success: false,
+        message: "Payment verification failed"
+      });
+    }
+
+    // ✅ Mark order as paid
+    await orderModel.findByIdAndUpdate(dbOrderId, {
+      payment: true
+    });
+
+    // ✅ Clear user cart
+    await userModel.findByIdAndUpdate(userId, {
+      cartData: {}
+    });
+
+    return res.json({
+      success: true,
+      message: "Payment Successful"
+    });
+
+  } catch (error) {
+    console.log("Verify error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
   }
 };
 
@@ -189,31 +268,6 @@ const generateOrderTable = (items) => {
   `;
 };
 
-const verifyRazorpay = async (req, res) => {
-  try {
-    const userId = req.user._id; // ✅ ALWAYS from JWT
-    const { razorpay_order_id } = req.body;
-
-    const orderInfo = await razorpayInstance.orders.fetch(razorpay_order_id);
-
-    if (orderInfo.status === "paid") {
-      await orderModel.findByIdAndUpdate(orderInfo.receipt, {
-        payment: true,
-      });
-
-      await userModel.findByIdAndUpdate(userId, {
-        cartData: {},
-      });
-
-      res.json({ success: true, message: "Payment Successful" });
-    } else {
-      res.json({ success: false, message: "Payment Failed" });
-    }
-  } catch (error) {
-    console.log(error);
-    res.json({ success: false, message: error.message });
-  }
-};
 // All orders data for admin panel
 const allOrders= async (req,res)=>{
   try {
