@@ -171,7 +171,7 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-pink-50 flex items-center justify-center p-4">
+    <div className="min-h-screen mt-16 bg-gradient-to-br from-indigo-50 via-white to-pink-50 flex items-center justify-center p-4">
       {/* Background decorative elements */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
@@ -195,10 +195,10 @@ const Register = () => {
               transition={{ duration: 0.3 }}
             >
               <div className="text-center mb-6">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-indigo-600 to-pink-600 rounded-2xl mb-4 shadow-lg transform transition-transform duration-300 hover:scale-110">
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-black rounded-2xl mb-4 shadow-lg transform transition-transform duration-300 hover:scale-110">
                   <User className="w-8 h-8 text-white" />
                 </div>
-                <h2 className="text-3xl font-bold bg-gradient-to-r from-indigo-600 to-pink-600 bg-clip-text text-transparent">
+                <h2 className="text-3xl font-bold bg-black bg-clip-text text-transparent">
                   Create Account
                 </h2>
                 <p className="text-gray-500 mt-2">Join us and start shopping</p>
@@ -339,7 +339,7 @@ const Register = () => {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full bg-gradient-to-r from-indigo-600 to-pink-600 text-white py-3 rounded-xl font-semibold text-lg transform transition-all duration-300 hover:scale-[1.02] hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed mt-6"
+                  className="w-full bg-black text-white py-3 rounded-xl font-semibold text-lg transform transition-all duration-300 hover:scale-[1.02] hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed mt-6"
                 >
                   {isLoading ? (
                     <div className="flex items-center justify-center">
@@ -363,7 +363,7 @@ const Register = () => {
                   <button
                     type="button"
                     onClick={() => navigate("/login")}
-                    className="text-indigo-600 hover:text-pink-600 font-medium transition-colors hover:underline"
+                    className="text-black hover:text-pink-200 font-medium transition-colors hover:underline"
                   >
                     Sign In
                   </button>

@@ -106,7 +106,7 @@ const Accessories = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="w-full min-h-screen bg-gradient-to-b from-gray-50 to-white"
+      className="w-full min-h-screen mt-16 bg-gradient-to-b from-gray-50 to-white"
     >
       {/* ================= HERO SECTION ================= */}
       <section className="w-full relative">
@@ -127,7 +127,7 @@ const Accessories = () => {
                   transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
                   className="w-12 h-12 border-4 border-gray-400 border-t-black rounded-full mx-auto mb-4"
                 />
-                <p className="text-gray-500">Loading amazing accessories...</p>
+                <p className="text-gray-500">Loading amazing avish products...</p>
               </div>
             </div>
           </div>

@@ -30,249 +30,333 @@ ChartJS.register(
 
 const Dashboard = ({ token }) => {
   const [loading, setLoading] = useState(true)
-  const [orders, setOrders] = useState([])
-  const [products, setProducts] = useState([])
-  const [users, setUsers] = useState([])
+  const [timeframe, setTimeframe] = useState('monthly')
+  
+  // Dashboard data states matching your backend response
+  const [stats, setStats] = useState({
+    totalOrders: 0,
+    totalProducts: 0,
+    totalUsers: 0,
+    totalRevenue: 0
+  })
+  
   const [revenue, setRevenue] = useState({
-    parent: 0,
-    admin: 0,
-    total: 0
+    arifRevenue: 0,
+    avishRevenue: 0
   })
-  const [orderStats, setOrderStats] = useState({
-    total: 0,
-    delivered: 0,
-    cancelled: 0,
-    pending: 0,
-    packing: 0,
-    shipped: 0,
-    outForDelivery: 0
+  
+  const [ordersOverview, setOrdersOverview] = useState({
+    arifOrders: 0,
+    avishOrders: 0
   })
-  const [productStats, setProductStats] = useState({
-    parentProducts: 0,
-    adminProducts: 0,
-    total: 0
+  
+  const [paymentMethods, setPaymentMethods] = useState({
+    COD: 0,
+    Razorpay: 0
   })
-  const [monthlyRevenue, setMonthlyRevenue] = useState([])
+  
+  const [statusStats, setStatusStats] = useState({
+    OrderPlaced: 0,
+    Packing: 0,
+    Shipped: 0,
+    OutForDelivery: 0,
+    Delivered: 0,
+    Cancelled: 0
+  })
+  
+  const [recentOrders, setRecentOrders] = useState([])
+  
+  // Monthly revenue trend data
+  const [revenueTrend, setRevenueTrend] = useState({
+    labels: [],
+    arifData: [],
+    avishData: [],
+    combinedData: []
+  })
 
-  // Fetch all orders
-  const fetchAllOrders = async () => {
-    if (!token) return
+  // Fetch dashboard data from correct endpoint
+  const fetchDashboardData = async () => {
+    if (!token) {
+      console.log("No token available")
+      setLoading(false)
+      return
+    }
+
     try {
-      const response = await axios.post(`${backendUrl}/api/order/list`, {}, { headers: { token } })
+      setLoading(true)
+      console.log("Fetching dashboard data with token:", token)
+      
+      // CORRECT ENDPOINT: /api/order/dashboard
+      const response = await axios.get(`${backendUrl}/api/order/dashboard`, {
+        headers: { token }
+      })
+      
+      console.log("Dashboard API Response:", response.data)
+      
       if (response.data.success) {
-        setOrders(response.data.orders)
-        calculateOrderStats(response.data.orders)
-        calculateRevenue(response.data.orders)
-      }
-    } catch (error) {
-      console.log(error)
-      toast.error(error.message)
-    }
-  }
-
-  // Fetch all products (you'll need to create this endpoint)
-  const fetchAllProducts = async () => {
-    if (!token) return
-    try {
-      // Assuming you have a products list endpoint
-      const response = await axios.post(`${backendUrl}/api/product/list`, {}, { headers: { token } })
-      if (response.data.success) {
-        setProducts(response.data.products)
-        calculateProductStats(response.data.products)
-      }
-    } catch (error) {
-      console.log(error)
-      // toast.error(error.message)
-    }
-  }
-
-  // Fetch all users (you'll need to create this endpoint)
-  const fetchAllUsers = async () => {
-    if (!token) return
-    try {
-      // Assuming you have a users list endpoint
-      const response = await axios.post(`${backendUrl}/api/user/list`, {}, { headers: { token } })
-      if (response.data.success) {
-        setUsers(response.data.users)
-      }
-    } catch (error) {
-      console.log(error)
-      // toast.error(error.message)
-    }
-  }
-
-  // Calculate order statistics
-  const calculateOrderStats = (ordersData) => {
-    const stats = {
-      total: ordersData.length,
-      delivered: ordersData.filter(order => 
-        order.items.every(item => item.status === 'Delivered')
-      ).length,
-      cancelled: ordersData.filter(order =>
-        order.items.some(item => item.status === 'Cancelled')
-      ).length,
-      pending: ordersData.filter(order =>
-        order.items.some(item => item.status === 'OrderPlaced')
-      ).length,
-      packing: ordersData.filter(order =>
-        order.items.some(item => item.status === 'Packing')
-      ).length,
-      shipped: ordersData.filter(order =>
-        order.items.some(item => item.status === 'Shipped')
-      ).length,
-      outForDelivery: ordersData.filter(order =>
-        order.items.some(item => item.status === 'OutForDelivery')
-      ).length
-    }
-    setOrderStats(stats)
-  }
-
-  // Calculate revenue
-  const calculateRevenue = (ordersData) => {
-    let parentRevenue = 0
-    let adminRevenue = 0
-    
-    ordersData.forEach(order => {
-      order.items.forEach(item => {
-        // Assuming you have a way to distinguish parent vs admin products
-        // You might need to add a field in your product schema
-        if (item.productType === 'parent') {
-          parentRevenue += item.price * item.quantity
-        } else {
-          adminRevenue += item.price * item.quantity
+        const data = response.data
+        
+        // Set all the data from the API response
+        setStats(data.stats || {
+          totalOrders: 0,
+          totalProducts: 0,
+          totalUsers: 0,
+          totalRevenue: 0
+        })
+        
+        setRevenue(data.revenue || {
+          arifRevenue: 0,
+          avishRevenue: 0
+        })
+        
+        setOrdersOverview(data.ordersOverview || {
+          arifOrders: 0,
+          avishOrders: 0
+        })
+        
+        setPaymentMethods(data.paymentMethods || {
+          COD: 0,
+          Razorpay: 0
+        })
+        
+        setStatusStats(data.statusStats || {
+          OrderPlaced: 0,
+          Packing: 0,
+          Shipped: 0,
+          OutForDelivery: 0,
+          Delivered: 0,
+          Cancelled: 0
+        })
+        
+        setRecentOrders(data.recentOrders || [])
+        
+        // Calculate revenue trend from recent orders
+        if (data.recentOrders && data.recentOrders.length > 0) {
+          calculateRevenueTrend(data.recentOrders)
         }
-      })
-    })
-
-    // Calculate monthly revenue for line chart
-    const monthlyData = {}
-    ordersData.forEach(order => {
-      const date = new Date(order.date)
-      const monthYear = `${date.getMonth() + 1}/${date.getFullYear()}`
-      if (!monthlyData[monthYear]) {
-        monthlyData[monthYear] = 0
+      } else {
+        toast.error(response.data.message || "Failed to fetch dashboard data")
       }
-      order.items.forEach(item => {
-        monthlyData[monthYear] += item.price * item.quantity
-      })
-    })
-
-    const sortedMonths = Object.keys(monthlyData).sort((a, b) => {
-      const [monthA, yearA] = a.split('/')
-      const [monthB, yearB] = b.split('/')
-      return new Date(yearA, monthA - 1) - new Date(yearB, monthB - 1)
-    })
-
-    setMonthlyRevenue({
-      labels: sortedMonths,
-      data: sortedMonths.map(month => monthlyData[month])
-    })
-
-    setRevenue({
-      parent: parentRevenue,
-      admin: adminRevenue,
-      total: parentRevenue + adminRevenue
-    })
+    } catch (error) {
+      console.error("Error fetching dashboard data:", error)
+      toast.error("Failed to fetch dashboard data")
+    } finally {
+      setLoading(false)
+    }
   }
 
-  // Calculate product statistics
-  const calculateProductStats = (productsData) => {
-    const parentCount = productsData.filter(p => p.productType === 'parent').length
-    const adminCount = productsData.filter(p => p.productType === 'admin').length
+  // Calculate revenue trend based on selected timeframe
+  const calculateRevenueTrend = (orders) => {
+    const trendData = {}
     
-    setProductStats({
-      parentProducts: parentCount,
-      adminProducts: adminCount,
-      total: productsData.length
+    orders.forEach(order => {
+      const date = new Date(order.date)
+      let label
+      
+      switch(timeframe) {
+        case 'daily':
+          label = date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
+          break
+        case 'weekly':
+          const weekNumber = Math.ceil(date.getDate() / 7)
+          label = `Week ${weekNumber}, ${date.toLocaleDateString('en-IN', { month: 'short' })}`
+          break
+        case 'monthly':
+          label = date.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' })
+          break
+        case 'yearly':
+          label = date.getFullYear().toString()
+          break
+        default:
+          label = date.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' })
+      }
+      
+      if (!trendData[label]) {
+        trendData[label] = { arif: 0, avish: 0, total: 0 }
+      }
+      
+      const orderTotal = order.amount || 0
+      trendData[label].total += orderTotal
+      
+      // Determine if order is Arif or Avish based on items
+      let isAvish = false
+      for (const item of order.items) {
+        if (item.accessories === "Accessories") {
+          isAvish = true
+          break
+        }
+      }
+      
+      if (isAvish) {
+        trendData[label].avish += orderTotal
+      } else {
+        trendData[label].arif += orderTotal
+      }
+    })
+
+    // Sort by date
+    const sortedLabels = Object.keys(trendData).sort((a, b) => {
+      if (timeframe === 'yearly') {
+        return parseInt(a) - parseInt(b)
+      }
+      return new Date(a) - new Date(b)
+    })
+
+    setRevenueTrend({
+      labels: sortedLabels.length ? sortedLabels : ['No Data'],
+      arifData: sortedLabels.map(label => trendData[label]?.arif || 0),
+      avishData: sortedLabels.map(label => trendData[label]?.avish || 0),
+      combinedData: sortedLabels.map(label => trendData[label]?.total || 0)
     })
   }
 
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true)
-      await Promise.all([
-        fetchAllOrders(),
-        fetchAllProducts(),
-        fetchAllUsers()
-      ])
-      setLoading(false)
-    }
-    fetchData()
+    fetchDashboardData()
   }, [token])
 
-  /* ================= TOP SUMMARY DATA ================= */
+  // Recalculate trend when timeframe changes
+  useEffect(() => {
+    if (recentOrders.length > 0) {
+      calculateRevenueTrend(recentOrders)
+    }
+  }, [timeframe])
+
+  // Summary cards data
   const summary = [
-    { title: "Total Orders", value: orderStats.total.toLocaleString() },
-    { title: "Total Products", value: productStats.total.toLocaleString() },
-    { title: "Total Users", value: users.length.toLocaleString() },
-    { title: "Total Revenue", value: `₹${revenue.total.toLocaleString()}` }
+    { 
+      title: "Total Orders", 
+      value: stats.totalOrders.toLocaleString(),
+      bg: "from-blue-500 to-blue-600"
+    },
+    { 
+      title: "Total Products", 
+      value: stats.totalProducts.toLocaleString(),
+      bg: "from-green-500 to-green-600"
+    },
+    { 
+      title: "Total Users", 
+      value: stats.totalUsers.toLocaleString(),
+      bg: "from-purple-500 to-purple-600"
+    },
+    { 
+      title: "Total Revenue", 
+      value: `₹${stats.totalRevenue.toLocaleString()}`,
+      bg: "from-orange-500 to-orange-600"
+    }
   ]
 
-  const totalRevenue = revenue.total
-  const parentPercent = totalRevenue ? ((revenue.parent / totalRevenue) * 100).toFixed(1) : 0
-  const adminPercent = totalRevenue ? ((revenue.admin / totalRevenue) * 100).toFixed(1) : 0
+  // Revenue percentages
+  const totalRevenue = revenue.arifRevenue + revenue.avishRevenue || stats.totalRevenue
+  const arifPercent = totalRevenue ? ((revenue.arifRevenue / totalRevenue) * 100).toFixed(1) : 0
+  const avishPercent = totalRevenue ? ((revenue.avishRevenue / totalRevenue) * 100).toFixed(1) : 0
 
-  /* ================= BAR GRAPH ================= */
-  const productOrderData = {
-    labels: ["Parent Products", "Admin Products"],
+  // Bar chart data - Orders Distribution by Type
+  const ordersDistributionData = {
+    labels: ["Arif Products", "Avish Products"],
     datasets: [
       {
-        label: "Products Count",
-        data: [productStats.parentProducts, productStats.adminProducts],
-        backgroundColor: ["#3b82f6", "#ef4444"],
+        label: "Orders Count",
+        data: [ordersOverview.arifOrders, ordersOverview.avishOrders],
+        backgroundColor: ["#f97316", "#8b5cf6"],
+        borderRadius: 8,
       },
     ],
   }
 
-  /* ================= PIE GRAPH ================= */
+  // Pie chart data - Order Status Distribution
   const orderStatusData = {
-    labels: ["Delivered", "Cancelled", "Pending", "Packing", "Shipped", "Out for Delivery"],
+    labels: ["Order Placed", "Packing", "Shipped", "Out for Delivery", "Delivered", "Cancelled"],
     datasets: [
       {
         data: [
-          orderStats.delivered,
-          orderStats.cancelled,
-          orderStats.pending,
-          orderStats.packing,
-          orderStats.shipped,
-          orderStats.outForDelivery
+          statusStats.OrderPlaced,
+          statusStats.Packing,
+          statusStats.Shipped,
+          statusStats.OutForDelivery,
+          statusStats.Delivered,
+          statusStats.Cancelled
         ],
         backgroundColor: [
-          "#22c55e",
-          "#ef4444",
-          "#f59e0b",
+          "#f97316",
           "#3b82f6",
           "#8b5cf6",
-          "#ec4899"
+          "#ec4899",
+          "#22c55e",
+          "#ef4444"
         ],
+        borderWidth: 0,
       },
     ],
   }
 
-  /* ================= LINE GRAPH ================= */
-  const revenueLineData = {
-    labels: monthlyRevenue.labels || ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+  // Pie chart data - Payment Methods
+  const paymentMethodData = {
+    labels: ["COD", "Razorpay"],
     datasets: [
       {
-        label: 'Monthly Revenue',
-        data: monthlyRevenue.data || [0, 0, 0, 0, 0, 0],
-        borderColor: '#10b981',
-        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+        data: [paymentMethods.COD, paymentMethods.Razorpay],
+        backgroundColor: ["#f59e0b", "#3b82f6"],
+        borderWidth: 0,
+      },
+    ],
+  }
+
+  // Stacked bar chart - Orders by Type (simplified since we don't have detailed breakdown)
+  const ordersByTypeData = {
+    labels: ["Arif Products", "Avish Products"],
+    datasets: [
+      {
+        label: 'Total Orders',
+        data: [ordersOverview.arifOrders, ordersOverview.avishOrders],
+        backgroundColor: ['#f97316', '#8b5cf6'],
+      }
+    ],
+  }
+
+  // Line chart data - Revenue Trend
+  const revenueLineData = {
+    labels: revenueTrend.labels,
+    datasets: [
+      {
+        label: 'Arif Products',
+        data: revenueTrend.arifData,
+        borderColor: '#f97316',
+        backgroundColor: 'rgba(249, 115, 22, 0.1)',
         tension: 0.4,
-        fill: true,
-        pointBackgroundColor: '#10b981',
+        fill: false,
+        pointBackgroundColor: '#f97316',
         pointBorderColor: '#fff',
         pointBorderWidth: 2,
         pointRadius: 4,
       },
+      {
+        label: 'Avish Products',
+        data: revenueTrend.avishData,
+        borderColor: '#8b5cf6',
+        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+        tension: 0.4,
+        fill: false,
+        pointBackgroundColor: '#8b5cf6',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+      }
     ],
   }
 
   const lineOptions = {
     responsive: true,
+    interaction: {
+      mode: 'index',
+      intersect: false,
+    },
     plugins: {
       legend: {
-        display: false,
+        position: 'top',
+        labels: {
+          usePointStyle: true,
+          boxWidth: 6,
+        }
       },
       tooltip: {
         callbacks: {
@@ -298,7 +382,7 @@ const Dashboard = ({ token }) => {
       y: {
         beginAtZero: true,
         ticks: {
-          callback: function(value, index, values) {
+          callback: function(value) {
             return '₹' + value.toLocaleString('en-IN');
           }
         }
@@ -310,7 +394,7 @@ const Dashboard = ({ token }) => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-16 h-16 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600">Loading dashboard data...</p>
         </div>
       </div>
@@ -318,161 +402,364 @@ const Dashboard = ({ token }) => {
   }
 
   return (
-    <div className="space-y-8 p-4 sm:p-6 lg:p-8">
-      {/* ================= TOP CARDS ================= */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="space-y-6 p-4 sm:p-6 lg:p-8 bg-gray-50 min-h-screen">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Dashboard Overview</h1>
+          <p className="text-gray-600 mt-1">Track your Arif Products and Avish Products performance</p>
+        </div>
+        
+        {/* Timeframe Selector */}
+        <select
+          value={timeframe}
+          onChange={(e) => setTimeframe(e.target.value)}
+          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm bg-white"
+        >
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {summary.map((item, index) => (
           <div
             key={index}
-            className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow"
+            className={`bg-gradient-to-r ${item.bg} p-6 rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1`}
           >
-            <p className="text-gray-500 text-sm">{item.title}</p>
-            <h2 className="text-2xl font-bold mt-2 text-gray-800">{item.value}</h2>
+            <p className="text-white text-opacity-80 text-sm">{item.title}</p>
+            <h2 className="text-2xl font-bold mt-2 text-white">{item.value}</h2>
           </div>
         ))}
       </div>
 
-      {/* ================= REVENUE SPLIT ================= */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
-        <div className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
-          <p className="text-gray-500">Parent Products Revenue</p>
-          <h2 className="text-2xl font-bold mt-2 text-blue-600">
-            ₹{revenue.parent.toLocaleString()}
-          </h2>
-          <p className="text-sm text-gray-400 mt-1">
-            {parentPercent}% of total revenue
-          </p>
-          <div className="mt-3 w-full bg-gray-200 rounded-full h-2">
-            <div 
-              className="bg-blue-600 h-2 rounded-full" 
-              style={{ width: `${parentPercent}%` }}
-            ></div>
+      {/* Revenue Split Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Arif Products Revenue */}
+        <div className="bg-white p-6 rounded-xl shadow-lg border-l-4 border-orange-500">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-gray-500 text-sm">Arif Products Revenue</p>
+              <h2 className="text-2xl font-bold mt-2 text-orange-600">
+                ₹{(revenue.arifRevenue || 0).toLocaleString()}
+              </h2>
+            </div>
+            <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+              <span className="text-orange-600 font-bold text-lg">A</span>
+            </div>
+          </div>
+          <div className="mt-4">
+            <div className="flex justify-between text-sm mb-1">
+              <span className="text-gray-600">Share of total</span>
+              <span className="font-semibold text-orange-600">{arifPercent}%</span>
+            </div>
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div 
+                className="bg-orange-500 h-2 rounded-full" 
+                style={{ width: `${arifPercent}%` }}
+              ></div>
+            </div>
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
-          <p className="text-gray-500">Admin Products Revenue</p>
-          <h2 className="text-2xl font-bold mt-2 text-red-600">
-            ₹{revenue.admin.toLocaleString()}
-          </h2>
-          <p className="text-sm text-gray-400 mt-1">
-            {adminPercent}% of total revenue
-          </p>
-          <div className="mt-3 w-full bg-gray-200 rounded-full h-2">
-            <div 
-              className="bg-red-600 h-2 rounded-full" 
-              style={{ width: `${adminPercent}%` }}
-            ></div>
+        {/* Avish Products Revenue */}
+        <div className="bg-white p-6 rounded-xl shadow-lg border-l-4 border-purple-500">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-gray-500 text-sm">Avish Products Revenue</p>
+              <h2 className="text-2xl font-bold mt-2 text-purple-600">
+                ₹{(revenue.avishRevenue || 0).toLocaleString()}
+              </h2>
+            </div>
+            <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+              <span className="text-purple-600 font-bold text-lg">AV</span>
+            </div>
+          </div>
+          <div className="mt-4">
+            <div className="flex justify-between text-sm mb-1">
+              <span className="text-gray-600">Share of total</span>
+              <span className="font-semibold text-purple-600">{avishPercent}%</span>
+            </div>
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div 
+                className="bg-purple-500 h-2 rounded-full" 
+                style={{ width: `${avishPercent}%` }}
+              ></div>
+            </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-r from-green-500 to-green-600 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow text-white">
-          <p className="opacity-80">Total Revenue</p>
-          <h2 className="text-3xl font-bold mt-2">
-            ₹{totalRevenue.toLocaleString()}
-          </h2>
-          <p className="text-sm opacity-80 mt-1">
-            100% combined revenue
-          </p>
-          <div className="mt-3 w-full bg-white bg-opacity-30 rounded-full h-2">
-            <div className="bg-white h-2 rounded-full w-full"></div>
+        {/* Total Revenue */}
+        <div className="bg-gradient-to-r from-green-500 to-green-600 p-6 rounded-xl shadow-lg">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-white text-opacity-80 text-sm">Total Revenue</p>
+              <h2 className="text-2xl font-bold mt-2 text-white">
+                ₹{(totalRevenue || 0).toLocaleString()}
+              </h2>
+            </div>
+            <div className="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+              <span className="text-white font-bold text-lg">₹</span>
+            </div>
+          </div>
+          <div className="mt-4">
+            <div className="flex justify-between text-sm mb-1">
+              <span className="text-white text-opacity-80">Combined total</span>
+              <span className="text-white font-semibold">100%</span>
+            </div>
+            <div className="w-full bg-white bg-opacity-30 rounded-full h-2">
+              <div className="bg-white h-2 rounded-full w-full"></div>
+            </div>
           </div>
         </div>
-
       </div>
 
-      {/* ================= CHARTS ================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-        {/* BAR GRAPH - Products Distribution */}
+      {/* Order Type Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Arif Products Stats */}
         <div className="bg-white p-6 rounded-xl shadow-lg">
-          <h2 className="text-lg font-semibold mb-4 text-gray-800">
-            Products Distribution
-          </h2>
-          <Bar data={productOrderData} options={{
-            responsive: true,
-            plugins: {
-              legend: {
-                display: false
-              }
-            }
-          }} />
-          <div className="mt-4 flex justify-center gap-6">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
-              <span className="text-sm text-gray-600">Parent Products ({productStats.parentProducts})</span>
+          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-3 h-3 bg-orange-500 rounded-full"></span>
+            Arif Products Overview
+          </h3>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="text-center p-3 bg-orange-50 rounded-lg">
+              <p className="text-2xl font-bold text-orange-600">{ordersOverview.arifOrders || 0}</p>
+              <p className="text-xs text-gray-600">Total Orders</p>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-red-600 rounded-full"></div>
-              <span className="text-sm text-gray-600">Admin Products ({productStats.adminProducts})</span>
+            <div className="text-center p-3 bg-green-50 rounded-lg">
+              <p className="text-2xl font-bold text-green-600">{statusStats.Delivered || 0}</p>
+              <p className="text-xs text-gray-600">Delivered</p>
+            </div>
+            <div className="text-center p-3 bg-yellow-50 rounded-lg">
+              <p className="text-2xl font-bold text-yellow-600">{statusStats.OrderPlaced || 0}</p>
+              <p className="text-xs text-gray-600">Pending</p>
+            </div>
+            <div className="text-center p-3 bg-red-50 rounded-lg">
+              <p className="text-2xl font-bold text-red-600">{statusStats.Cancelled || 0}</p>
+              <p className="text-xs text-gray-600">Cancelled</p>
             </div>
           </div>
         </div>
 
-        {/* PIE GRAPH - Order Status */}
+        {/* Avish Products Stats */}
+        <div className="bg-white p-6 rounded-xl shadow-lg">
+          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-3 h-3 bg-purple-500 rounded-full"></span>
+            Avish Products Overview
+          </h3>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="text-center p-3 bg-purple-50 rounded-lg">
+              <p className="text-2xl font-bold text-purple-600">{ordersOverview.avishOrders || 0}</p>
+              <p className="text-xs text-gray-600">Total Orders</p>
+            </div>
+            <div className="text-center p-3 bg-green-50 rounded-lg">
+              <p className="text-2xl font-bold text-green-600">{statusStats.Delivered || 0}</p>
+              <p className="text-xs text-gray-600">Delivered</p>
+            </div>
+            <div className="text-center p-3 bg-yellow-50 rounded-lg">
+              <p className="text-2xl font-bold text-yellow-600">{statusStats.OrderPlaced || 0}</p>
+              <p className="text-xs text-gray-600">Pending</p>
+            </div>
+            <div className="text-center p-3 bg-red-50 rounded-lg">
+              <p className="text-2xl font-bold text-red-600">{statusStats.Cancelled || 0}</p>
+              <p className="text-xs text-gray-600">Cancelled</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Charts Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Bar Chart - Orders Distribution */}
+        <div className="bg-white p-6 rounded-xl shadow-lg">
+          <h2 className="text-lg font-semibold mb-4 text-gray-800">
+            Orders Distribution by Type
+          </h2>
+          <Bar 
+            data={ordersDistributionData} 
+            options={{
+              responsive: true,
+              plugins: {
+                legend: {
+                  display: false
+                }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  ticks: {
+                    stepSize: 1
+                  }
+                }
+              }
+            }} 
+          />
+          <div className="mt-4 flex justify-center gap-6">
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
+              <span className="text-sm text-gray-600">
+                Arif Products ({ordersOverview.arifOrders || 0})
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
+              <span className="text-sm text-gray-600">
+                Avish Products ({ordersOverview.avishOrders || 0})
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Pie Chart - Payment Methods */}
+        <div className="bg-white p-6 rounded-xl shadow-lg">
+          <h2 className="text-lg font-semibold mb-4 text-gray-800">
+            Payment Methods
+          </h2>
+          <div className="max-w-md mx-auto">
+            <Pie 
+              data={paymentMethodData} 
+              options={{
+                responsive: true,
+                plugins: {
+                  legend: {
+                    position: 'bottom',
+                  }
+                }
+              }} 
+            />
+          </div>
+        </div>
+
+        {/* Pie Chart - Order Status */}
         <div className="bg-white p-6 rounded-xl shadow-lg">
           <h2 className="text-lg font-semibold mb-4 text-gray-800">
             Order Status Distribution
           </h2>
           <div className="max-w-md mx-auto">
-            <Pie data={orderStatusData} options={{
-              responsive: true,
-              plugins: {
-                legend: {
-                  position: 'bottom',
-                  labels: {
-                    boxWidth: 12,
-                    padding: 15,
-                    font: {
-                      size: 11
+            <Pie 
+              data={orderStatusData} 
+              options={{
+                responsive: true,
+                plugins: {
+                  legend: {
+                    position: 'bottom',
+                    labels: {
+                      boxWidth: 12,
+                      padding: 15,
+                      font: {
+                        size: 11
+                      }
                     }
                   }
                 }
-              }
-            }} />
+              }} 
+            />
           </div>
         </div>
 
-        {/* LINE GRAPH - Monthly Revenue Trend */}
-        <div className="bg-white p-6 rounded-xl shadow-lg lg:col-span-2">
+        {/* Bar Chart - Orders by Type (Simple) */}
+        <div className="bg-white p-6 rounded-xl shadow-lg">
           <h2 className="text-lg font-semibold mb-4 text-gray-800">
-            Monthly Revenue Trend
+            Orders by Product Type
           </h2>
-          <Line data={revenueLineData} options={lineOptions} />
+          <Bar 
+            data={ordersByTypeData} 
+            options={{
+              responsive: true,
+              plugins: {
+                legend: {
+                  display: false
+                }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  ticks: {
+                    stepSize: 1
+                  }
+                }
+              }
+            }} 
+          />
         </div>
 
+        {/* Line Chart - Revenue Trend */}
+        <div className="bg-white p-6 rounded-xl shadow-lg lg:col-span-2">
+          <h2 className="text-lg font-semibold mb-4 text-gray-800">
+            Revenue Trend ({timeframe.charAt(0).toUpperCase() + timeframe.slice(1)})
+          </h2>
+          {revenueTrend.labels[0] === 'No Data' ? (
+            <div className="h-64 flex items-center justify-center text-gray-500">
+              No revenue data available for this timeframe
+            </div>
+          ) : (
+            <Line data={revenueLineData} options={lineOptions} />
+          )}
+        </div>
       </div>
 
-      {/* ================= RECENT ORDERS TABLE ================= */}
+      {/* Recent Orders Table */}
       <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-200">
+        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
           <h2 className="text-lg font-semibold text-gray-800">Recent Orders</h2>
+          <div className="flex gap-2">
+            <span className="px-3 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">Arif Products</span>
+            <span className="px-3 py-1 bg-purple-100 text-purple-800 text-xs rounded-full">Avish Products</span>
+          </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left text-gray-600">
             <thead className="text-xs text-gray-700 uppercase bg-gray-50">
               <tr>
                 <th className="px-6 py-3">Order ID</th>
+                <th className="px-6 py-3">Type</th>
                 <th className="px-6 py-3">Customer</th>
                 <th className="px-6 py-3">Items</th>
                 <th className="px-6 py-3">Total</th>
+                <th className="px-6 py-3">Payment</th>
                 <th className="px-6 py-3">Status</th>
                 <th className="px-6 py-3">Date</th>
               </tr>
             </thead>
             <tbody>
-              {orders.slice(0, 5).map((order, index) => {
-                const totalItems = order.items.reduce((sum, item) => sum + item.quantity, 0)
-                const orderTotal = order.items.reduce((sum, item) => sum + (item.price * item.quantity), 0)
-                const mainStatus = order.items[0]?.status || 'OrderPlaced'
+              {recentOrders.slice(0, 8).map((order) => {
+                const totalItems = order.items?.reduce((sum, item) => sum + item.quantity, 0) || 0
+                const orderTotal = order.amount || 0
+                const mainStatus = order.items?.[0]?.status || 'OrderPlaced'
+                
+                // Determine if order is Avish
+                let isAvish = false
+                for (const item of order.items) {
+                  if (item.accessories === "Accessories") {
+                    isAvish = true
+                    break
+                  }
+                }
                 
                 return (
-                  <tr key={index} className="border-b hover:bg-gray-50">
-                    <td className="px-6 py-4 font-medium">#{order._id?.slice(-8)}</td>
+                  <tr key={order._id} className="border-b hover:bg-gray-50">
+                    <td className="px-6 py-4 font-mono text-xs">#{order._id?.slice(-8)}</td>
+                    <td className="px-6 py-4">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        isAvish ? 'bg-purple-100 text-purple-800' : 'bg-orange-100 text-orange-800'
+                      }`}>
+                        {isAvish ? 'Avish' : 'Arif'}
+                      </span>
+                    </td>
                     <td className="px-6 py-4">{order.address?.firstName} {order.address?.lastName}</td>
                     <td className="px-6 py-4">{totalItems} items</td>
-                    <td className="px-6 py-4">₹{(orderTotal + 10).toLocaleString()}</td>
+                    <td className="px-6 py-4 font-medium">₹{(orderTotal + (orderTotal > 0 ? 41 : 0)).toLocaleString()}</td>
+                    <td className="px-6 py-4">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        order.payment ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                      }`}>
+                        {order.payment ? 'Paid' : 'COD'}
+                      </span>
+                    </td>
                     <td className="px-6 py-4">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium
                         ${mainStatus === 'Delivered' ? 'bg-green-100 text-green-800' : ''}
@@ -485,7 +772,9 @@ const Dashboard = ({ token }) => {
                         {mainStatus}
                       </span>
                     </td>
-                    <td className="px-6 py-4">{new Date(order.date).toLocaleDateString()}</td>
+                    <td className="px-6 py-4 text-xs text-gray-500">
+                      {new Date(order.date).toLocaleDateString()}
+                    </td>
                   </tr>
                 )
               })}

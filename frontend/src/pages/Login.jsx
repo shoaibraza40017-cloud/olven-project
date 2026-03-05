@@ -46,7 +46,7 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
+    <div className="min-h-screen mt-16 bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
       {/* Background decorative elements */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
@@ -59,10 +59,10 @@ const Login = () => {
       >
         {/* Logo/Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl mb-4 shadow-lg transform transition-transform duration-300 hover:scale-110">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-black rounded-2xl mb-4 shadow-lg transform transition-transform duration-300 hover:scale-110">
             <LogIn className="w-8 h-8 text-white" />
           </div>
-          <h2 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+          <h2 className="text-3xl font-bold bg-black bg-clip-text text-transparent">
             Welcome Back
           </h2>
           <p className="text-gray-500 mt-2">Sign in to continue shopping</p>
@@ -78,7 +78,7 @@ const Login = () => {
             <input
               type="email"
               placeholder="Enter your email"
-              className="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300 bg-white/50"
+              className="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-gray-700 focus:ring-2 focus:ring-blue-100 transition-all duration-300 bg-white/50"
               onChange={(e) => setEmail(e.target.value)}
               value={email}
               required
@@ -96,7 +96,7 @@ const Login = () => {
             <input
               type={showPassword ? "text" : "password"}
               placeholder="Enter your password"
-              className="w-full pl-10 pr-12 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300 bg-white/50"
+              className="w-full pl-10 pr-12 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-gray-700 focus:ring-2 focus:ring-blue-100 transition-all duration-300 bg-white/50"
               onChange={(e) => setPassword(e.target.value)}
               value={password}
               required
@@ -116,7 +116,7 @@ const Login = () => {
           <button
             type="button"
             onClick={() => navigate("/register")}
-            className="text-blue-600 hover:text-purple-600 text-sm font-medium transition-colors hover:underline"
+            className="text-gray-700 hover:text-purple-600 text-sm font-medium transition-colors hover:underline"
           >
             Create new account
           </button>
@@ -133,7 +133,7 @@ const Login = () => {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-xl font-semibold text-lg transform transition-all duration-300 hover:scale-[1.02] hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+          className="w-full bg-black text-white py-3 rounded-xl font-semibold text-lg transform transition-all duration-300 hover:scale-[1.02] hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
         >
           {isLoading ? (
             <div className="flex items-center justify-center">
@@ -147,14 +147,6 @@ const Login = () => {
             "Sign In"
           )}
         </button>
-
-        {/* Footer */}
-        <p className="text-center text-gray-500 text-sm mt-6">
-          By signing in, you agree to our{" "}
-          <a href="#" className="text-blue-600 hover:underline">Terms</a>{" "}
-          and{" "}
-          <a href="#" className="text-blue-600 hover:underline">Privacy Policy</a>
-        </p>
       </form>
     </div>
   );

@@ -8,218 +8,270 @@ import { toast } from 'react-toastify'
 import { motion, AnimatePresence } from 'framer-motion'
 
 const PlaceOrder = () => {
-  const [method, setMethod] = useState('COD')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [activeStep, setActiveStep] = useState(1)
+const [method, setMethod] = useState('COD')
+const [isSubmitting, setIsSubmitting] = useState(false)
+const [activeStep, setActiveStep] = useState(1)
 
-  const {
-    navigate,
-    token,
-    backendUrl,
-    cartItems,
-    setCartItems,
-    getCartAmount,
-    delivery_fee,
-    products,
-    appliedCoupon
-  } = useContext(ShopContext)
+const {
+  navigate,
+  token,
+  backendUrl,
+  cartItems,
+  setCartItems,
+  getCartAmount,
+  delivery_fee,
+  products,
+  appliedCoupon
+} = useContext(ShopContext)
 
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    street: '',
-    city: '',
-    state: '',
-    zipcode: '',
-    country: '',
-    phone: '',
-  })
+const [formData, setFormData] = useState({
+  firstName: '',
+  lastName: '',
+  email: '',
+  street: '',
+  city: '',
+  state: '',
+  zipcode: '',
+  country: '',
+  phone: '',
+})
 
-  // Animation variants
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2
-      }
+
+// ================= ANIMATION VARIANTS =================
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2
     }
   }
+}
 
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 12
-      }
+const itemVariants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: {
+      type: "spring",
+      stiffness: 100,
+      damping: 12
     }
   }
+}
 
-  const paymentMethodVariants = {
-    initial: { scale: 1 },
-    hover: { 
-      scale: 1.02,
-      boxShadow: "0 10px 25px -5px rgba(0,0,0,0.1)",
-      transition: { type: "spring", stiffness: 400, damping: 17 }
-    },
-    tap: { scale: 0.98 }
-  }
-
-  // ================= LOGIN CHECK =================
-  useEffect(() => {
-    if (!token) {
-      toast.error("Please login first")
-      navigate("/login")
+const paymentMethodVariants = {
+  initial: { scale: 1 },
+  hover: {
+    scale: 1.02,
+    boxShadow: "0 10px 25px rgba(0,0,0,0.15)",
+    transition: {
+      type: "spring",
+      stiffness: 400,
+      damping: 17
     }
-  }, [token])
+  },
+  tap: { scale: 0.98 }
+}
 
-  // ================= INPUT HANDLER =================
-  const onChangeHandler = (event) => {
-    const name = event.target.name
-    const value = event.target.value
-    setFormData(data => ({ ...data, [name]: value }))
-    
-    // Add animation class to input
-    event.target.classList.add('input-highlight')
-    setTimeout(() => {
-      event.target.classList.remove('input-highlight')
-    }, 300)
+
+// ================= LOGIN CHECK =================
+
+useEffect(() => {
+  if (!token) {
+    toast.error("Please login first")
+    navigate("/login")
   }
+}, [token])
 
-  // ================= RAZORPAY INIT =================
-  const initPay = (order, dbOrderId) => {
-    const options = {
-      key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-      amount: order.amount,
-      currency: order.currency,
-      name: "DudeDice",
-      description: "Order Payment",
-      order_id: order.id,
-      handler: async function (response) {
-        try {
-          const verifyData = {
-            ...response,
-            dbOrderId
-          }
 
-          const { data } = await axios.post(
-            backendUrl + "/api/order/verifyRazorpay",
-            verifyData,
-            { headers: { Authorization: `Bearer ${token}` } }
-          )
+// ================= INPUT HANDLER =================
 
-          if (data.success) {
-            toast.success("Payment Successful")
-            setCartItems({})
-            navigate("/orders")
-          } else {
-            toast.error("Payment Verification Failed")
-          }
-        } catch (error) {
-          console.log(error)
-          toast.error("Payment Error")
+const onChangeHandler = (event) => {
+  const name = event.target.name
+  const value = event.target.value
+  setFormData(data => ({ ...data, [name]: value }))
+}
+
+
+// ================= RAZORPAY INIT =================
+
+const initPay = (order, orderData) => {
+
+  const options = {
+    key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+    amount: order.amount,
+    currency: order.currency,
+    name: "DudeDice",
+    description: "Order Payment",
+    order_id: order.id,
+
+    handler: async function (response) {
+
+      try {
+
+        const verifyData = {
+          razorpay_order_id: response.razorpay_order_id,
+          razorpay_payment_id: response.razorpay_payment_id,
+          razorpay_signature: response.razorpay_signature,
+
+          items: orderData.items,
+          amount: orderData.amount,
+          address: orderData.address,
+          orderFrom: "web"
         }
-      }
-    }
 
-    const rzp = new window.Razorpay(options)
-    rzp.open()
-  }
-
-  // ================= SUBMIT HANDLER =================
-  const onSubmitHandler = async (event) => {
-    event.preventDefault()
-    setIsSubmitting(true)
-
-    if (getCartAmount() === 0) {
-      toast.error("Your cart is empty")
-      setIsSubmitting(false)
-      return
-    }
-
-    try {
-      let orderItems = []
-
-      for (const items in cartItems) {
-        for (const size in cartItems[items]) {
-          if (cartItems[items][size] > 0) {
-            const product = products.find(p => p._id === items)
-            if (product) {
-              orderItems.push({
-                _id: product._id,
-                name: product.name,
-                price: product.price,
-                size: size,
-                quantity: cartItems[items][size]
-              })
-            }
-          }
-        }
-      }
-
-      let finalAmount = getCartAmount() + delivery_fee
-
-      if (appliedCoupon) {
-        const discount = Math.round(
-          (appliedCoupon.discount / 100) * getCartAmount()
+        const { data } = await axios.post(
+          backendUrl + "/api/order/verifyRazorpay",
+          verifyData,
+          { headers: { Authorization: `Bearer ${token}` } }
         )
-        finalAmount -= discount
+
+        if (data.success) {
+          toast.success("Payment Successful")
+          setCartItems({})
+          navigate("/orders")
+        } else {
+          toast.error("Payment Verification Failed")
+        }
+
+      } catch (error) {
+        console.log(error)
+        toast.error("Payment Error")
       }
 
-      const orderData = {
-        address: formData,
-        items: orderItems,
-        amount: finalAmount
-      }
-
-      switch (method) {
-        case 'COD':
-          const { data } = await axios.post(
-            backendUrl + "/api/order/place",
-            orderData,
-            { headers: { Authorization: `Bearer ${token}` } }
-          )
-
-          if (data.success) {
-            toast.success("Order Placed Successfully")
-            setCartItems({})
-            navigate("/orders")
-          } else {
-            toast.error(data.message)
-          }
-          break
-
-        case 'razorpay':
-          const responseRazorpay = await axios.post(
-            backendUrl + "/api/order/razorpay",
-            orderData,
-            { headers: { Authorization: `Bearer ${token}` } }
-          )
-
-          if (responseRazorpay.data.success) {
-            const { order, dbOrderId } = responseRazorpay.data
-            initPay(order, dbOrderId)
-          } else {
-            toast.error("Failed to initiate Razorpay")
-          }
-          break
-
-        default:
-          break
-      }
-    } catch (error) {
-      console.log(error)
-      toast.error("Something went wrong")
-    } finally {
-      setIsSubmitting(false)
     }
   }
+
+  const rzp = new window.Razorpay(options)
+  rzp.open()
+}
+
+
+// ================= SUBMIT HANDLER =================
+
+const onSubmitHandler = async (event) => {
+
+  event.preventDefault()
+  setIsSubmitting(true)
+
+  if (getCartAmount() === 0) {
+    toast.error("Your cart is empty")
+    setIsSubmitting(false)
+    return
+  }
+
+  try {
+
+    let orderItems = []
+
+    for (const items in cartItems) {
+
+      for (const size in cartItems[items]) {
+
+        if (cartItems[items][size] > 0) {
+
+          const product = products.find(p => p._id === items)
+
+          if (product) {
+
+            orderItems.push({
+              _id: product._id,
+              name: product.name,
+              price: product.price,
+              size: size,
+              quantity: cartItems[items][size]
+            })
+
+          }
+        }
+      }
+    }
+
+    let finalAmount = getCartAmount() + delivery_fee
+
+    if (appliedCoupon) {
+
+      const discount = Math.round(
+        (appliedCoupon.discount / 100) * getCartAmount()
+      )
+
+      finalAmount -= discount
+
+    }
+
+    const orderData = {
+      address: formData,
+      items: orderItems,
+      amount: finalAmount
+    }
+
+    switch (method) {
+
+      case 'COD':
+
+        const { data } = await axios.post(
+          backendUrl + "/api/order/place",
+          orderData,
+          { headers: { Authorization: `Bearer ${token}` } }
+        )
+
+        if (data.success) {
+
+          toast.success("Order Placed Successfully")
+          setCartItems({})
+          navigate("/orders")
+
+        } else {
+
+          toast.error(data.message)
+
+        }
+
+        break
+
+
+      case 'razorpay':
+
+        const responseRazorpay = await axios.post(
+          backendUrl + "/api/order/razorpay",
+          orderData,
+          { headers: { Authorization: `Bearer ${token}` } }
+        )
+
+        if (responseRazorpay.data.success) {
+
+          const { order } = responseRazorpay.data
+
+          initPay(order, orderData)
+
+        } else {
+
+          toast.error("Failed to initiate Razorpay")
+
+        }
+
+        break
+
+      default:
+        break
+    }
+
+  } catch (error) {
+
+    console.log(error)
+    toast.error("Something went wrong")
+
+  } finally {
+
+    setIsSubmitting(false)
+
+  }
+
+}
 
   return (
     <motion.form
@@ -460,7 +512,7 @@ const PlaceOrder = () => {
                 </motion.div>
 
                 {/* COD Option - Uncomment if needed */}
-                {/* <motion.div
+                <motion.div
                   variants={paymentMethodVariants}
                   initial="initial"
                   whileHover="hover"
@@ -496,7 +548,7 @@ const PlaceOrder = () => {
                       CASH ON DELIVERY
                     </p>
                   </div>
-                </motion.div> */}
+                </motion.div>
               </div>
             </motion.div>
 

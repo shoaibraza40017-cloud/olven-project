@@ -119,25 +119,98 @@ for (const item of items) {
 */
 
 
-const placeOrder = async (req, res) => {
+const generateOrderTable = (items) => {
+
+  const rows = items.map(item => {
+
+    const total = item.price * item.quantity;
+
+    return `
+      <tr style="border-bottom:1px solid #eee;">
+        
+        <td style="padding:10px;">
+          <img src="${item.image}" width="60" style="border-radius:6px"/>
+        </td>
+
+        <td style="padding:10px;">
+          <b>${item.name}</b>
+          ${item.size ? `<br/><small>Size: ${item.size}</small>` : ""}
+        </td>
+
+        <td align="center" style="padding:10px;">
+          ${item.quantity}
+        </td>
+
+        <td align="right" style="padding:10px;">
+          ₹${item.price}
+        </td>
+
+        <td align="right" style="padding:10px;font-weight:600;">
+          ₹${total}
+        </td>
+
+      </tr>
+    `;
+
+  }).join("");
+
+  const grandTotal = items.reduce((acc, item) => {
+    return acc + item.price * item.quantity;
+  }, 0);
+
+  return `
+  <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial">
+
+    <thead style="background:#111;color:#fff">
+
+      <tr>
+        <th style="padding:12px">Image</th>
+        <th align="left" style="padding:12px">Product</th>
+        <th align="center" style="padding:12px">Qty</th>
+        <th align="right" style="padding:12px">Price</th>
+        <th align="right" style="padding:12px">Total</th>
+      </tr>
+
+    </thead>
+
+    <tbody>
+
+      ${rows}
+
+      <tr>
+
+        <td colspan="4" align="right" style="padding:14px;font-weight:bold">
+          Grand Total
+        </td>
+
+        <td align="right" style="padding:14px;font-weight:bold;font-size:16px">
+          ₹${grandTotal}
+        </td>
+
+      </tr>
+
+    </tbody>
+
+  </table>
+  `;
+};
+
+export const placeOrder = async (req, res) => {
+
   try {
+
     const userId = req.user._id;
     const { items, amount, address, orderFrom } = req.body;
 
     const fixedItems = [];
-    let hasAccessoriesProduct = false; // ✅ FLAG
+    let hasAccessoriesProduct = false;
 
     for (const item of items) {
+
       const product = await productModel.findById(item._id);
 
-      if (!product) {
-        return res.status(404).json({
-          success: false,
-          message: "Product not found",
-        });
-      }
+      if (!product) continue;
 
-      // ✅ CHECK IF ACCESSORIES PRODUCT
       if (product.accessories === "Accessories") {
         hasAccessoriesProduct = true;
       }
@@ -149,9 +222,15 @@ const placeOrder = async (req, res) => {
         quantity: item.quantity,
         size: item.size || "",
         image: product.image,
+
+        category: product.category,
+        subCategory: product.subCategory,
+        accessories: product.accessories,   // ⭐ important
+
         status: "OrderPlaced",
-        cancelledBy: null,
+        cancelledBy: null
       });
+
     }
 
     const newOrder = new orderModel({
@@ -162,133 +241,275 @@ const placeOrder = async (req, res) => {
       paymentMethod: "COD",
       payment: false,
       orderFrom,
-      date: Date.now(),
+      date: Date.now()
     });
 
     await newOrder.save();
 
+    const user = await userModel.findById(userId);
+
     const orderTable = generateOrderTable(fixedItems);
 
-    // ================= EMAIL LOGIC =================
     let internalEmails = [process.env.ADMIN_EMAIL];
 
     if (hasAccessoriesProduct) {
       internalEmails.push(process.env.PARTNER_EMAIL);
     }
 
-    // ================= ADMIN / PARTNER EMAIL =================
+    // ================= ADMIN + PARTNER EMAIL =================
+
     await sendEmail({
+
       to: internalEmails,
-      subject: "🛒 New Order Received",
+
+      subject: `🛒 New Order Received - ${newOrder._id}`,
+
       html: `
-        <h2>New Order Placed</h2>
-        <p><b>Order ID:</b> ${newOrder._id}</p>
-        <p><b>Total:</b> ₹${amount}</p>
-        <p><b>Address:</b> ${address}</p>
-        ${orderTable}
-      `,
+      <h2>New Order Received</h2>
+
+      <p><b>Order ID:</b> ${newOrder._id}</p>
+      <p><b>Payment:</b> COD</p>
+      <p><b>Total:</b> ₹${amount}</p>
+
+      <h3>Customer Details</h3>
+
+      <p>
+      ${user.firstName} ${user.lastName}<br/>
+      ${user.email}<br/>
+      ${address.phone}
+      </p>
+
+      <h3>Shipping Address</h3>
+
+      <p>
+      ${address.street}<br/>
+      ${address.city}, ${address.state}<br/>
+      ${address.country} - ${address.zipcode}
+      </p>
+
+      <h3>Order Items</h3>
+
+      ${orderTable}
+      `
     });
 
-    // ================= USER EMAIL =================
-    const user = await userModel.findById(userId);
-
-    await sendEmail({
-      to: user.email,
-      subject: "✅ Order Confirmed – DudeDice",
-      html: `
-        <h2>Hello ${user.firstName} 👋</h2>
-        <p>Your order has been placed successfully.</p>
-        <p><b>Order ID:</b> ${newOrder._id}</p>
-        <p><b>Total:</b> ₹${amount}</p>
-        ${orderTable}
-        <p>🚚 Delivery in <b>7–10 working days</b></p>
-      `,
-    });
-
-    user.cartData = {};
-    await user.save();
+    await userModel.findByIdAndUpdate(userId,{cartData:{}});
 
     return res.json({
-      success: true,
-      message: "Order placed successfully",
+      success:true,
+      message:"Order placed successfully"
     });
+
   } catch (error) {
-    console.error("Place order error:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Order placement failed",
+
+    console.log(error);
+
+    res.json({
+      success:false,
+      message:error.message
     });
+
   }
+
 };
 
-const placeOrderStripe = async (req,res)=>{
-};
+export const placeOrderRazorpay = async (req,res)=>{
 
+  try{
 
-const placeOrderRazorpay = async (req, res) => {
-  try {
+    const { amount } = req.body;
+
+    const options={
+      amount: amount*100,
+      currency:"INR",
+      receipt:"receipt_"+Date.now()
+    }
+
+    const razorpayOrder = await razorpayInstance.orders.create(options);
+
+    res.json({
+      success:true,
+      order:razorpayOrder
+    })
+
+  }catch(error){
+
+    console.log(error)
+
+    res.json({
+      success:false,
+      message:error.message
+    })
+
+  }
+
+}
+
+export const verifyRazorpay = async (req,res)=>{
+
+  try{
+
     const userId = req.user._id;
-    const { items, amount, address, orderFrom } = req.body;
 
-    const fixedItems = [];
+    const {
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+      items,
+      amount,
+      address,
+      orderFrom
+    } = req.body;
 
-    for (const item of items) {
+    const body = razorpay_order_id+"|"+razorpay_payment_id;
+
+    const expectedSignature = crypto
+    .createHmac("sha256",process.env.RAZORPAY_KEY_SECRET)
+    .update(body)
+    .digest("hex");
+
+    if(expectedSignature !== razorpay_signature){
+
+      return res.json({
+        success:false,
+        message:"Payment verification failed"
+      })
+
+    }
+
+    const fixedItems=[]
+    let hasAccessoriesProduct=false
+
+    for(const item of items){
 
       const product = await productModel.findById(item._id);
 
-      if (!product) {
-        return res.status(404).json({
-          success: false,
-          message: "Product not found"
-        });
+      if(!product) continue;
+
+      if(product.accessories === "Accessories"){
+        hasAccessoriesProduct=true
       }
 
       fixedItems.push({
-        productId: product._id,      // ✅ FIXED
+        productId: product._id,
         name: product.name,
         price: product.price,
         quantity: item.quantity,
-        size: item.size,
+        size: item.size || "",
         image: product.image,
-        status: "OrderPlaced"
+
+        category: product.category,
+        subCategory: product.subCategory,
+        accessories: product.accessories,   // ⭐ important
+
+        status: "OrderPlaced",
+        cancelledBy: null
       });
+
     }
 
     const newOrder = new orderModel({
       userId,
-      items: fixedItems,   // ✅ USE FIXED ITEMS
+      items:fixedItems,
       amount,
       address,
-      paymentMethod: "Razorpay",
-      payment: false,
+      paymentMethod:"Razorpay",
+      payment:true,
       orderFrom,
-      date: Date.now()
-    });
+      date:Date.now()
+    })
 
-    await newOrder.save();
+    await newOrder.save()
 
-    const options = {
-      amount: amount * 100,
-      currency: "INR",
-      receipt: newOrder._id.toString()
-    };
+    const user = await userModel.findById(userId);
 
-    const razorpayOrder = await razorpayInstance.orders.create(options);
+    const orderTable = generateOrderTable(fixedItems);
 
-    return res.json({
-      success: true,
-      order: razorpayOrder,
-      dbOrderId: newOrder._id
-    });
+    let internalEmails=[process.env.ADMIN_EMAIL];
 
-  } catch (error) {
-    console.log("Razorpay error:", error);
-    return res.status(500).json({
-      success: false,
-      message: error.message
-    });
+    if(hasAccessoriesProduct){
+      internalEmails.push(process.env.PARTNER_EMAIL);
+    }
+
+    // ================= ADMIN EMAIL =================
+
+    await sendEmail({
+
+      to:internalEmails,
+
+      subject:`💳 New Paid Order - ${newOrder._id}`,
+
+      html:`
+
+      <h2>Payment Successful</h2>
+
+      <p><b>Order ID:</b> ${newOrder._id}</p>
+      <p><b>Total:</b> ₹${amount}</p>
+      <p><b>Payment:</b> Razorpay</p>
+
+      <h3>Customer Details</h3>
+
+      <p>
+      ${user.firstName} ${user.lastName}<br/>
+      ${user.email}<br/>
+      ${address.phone}
+      </p>
+
+      <h3>Shipping Address</h3>
+
+      <p>
+      ${address.street}<br/>
+      ${address.city}, ${address.state}<br/>
+      ${address.country} - ${address.zipcode}
+      </p>
+
+      <h3>Order Items</h3>
+
+      ${orderTable}
+
+      `
+    })
+
+    // ================= USER EMAIL =================
+
+    await sendEmail({
+
+      to:user.email,
+
+      subject:"✅ Payment Successful – DudeDice",
+
+      html:`
+      <h2>Hello ${user.firstName}</h2>
+
+      <p>Your payment has been received successfully.</p>
+
+      <p><b>Order ID:</b> ${newOrder._id}</p>
+
+      ${orderTable}
+
+      <p>🚚 Delivery in 7–10 working days</p>
+      `
+    })
+
+    await userModel.findByIdAndUpdate(userId,{cartData:{}})
+
+    res.json({
+      success:true,
+      message:"Payment successful & order placed"
+    })
+
+  }catch(error){
+
+    console.log(error)
+
+    res.json({
+      success:false,
+      message:error.message
+    })
+
   }
-};
+
+}
 
 /*
 const verifyRazorpay = async (req, res) => {
@@ -341,140 +562,60 @@ const verifyRazorpay = async (req, res) => {
 };
 */
 
-const verifyRazorpay = async (req, res) => {
+const allOrders = async (req, res) => {
+
   try {
-    const userId = req.user._id;
 
-    const {
-      razorpay_order_id,
-      razorpay_payment_id,
-      razorpay_signature,
-      dbOrderId
-    } = req.body;
+    const orders = await orderModel.find({}).sort({ createdAt: -1 });
 
-    const body = razorpay_order_id + "|" + razorpay_payment_id;
+    const updatedOrders = [];
 
-    const expectedSignature = crypto
-      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-      .update(body.toString())
-      .digest("hex");
+    for (const order of orders) {
 
-    if (expectedSignature !== razorpay_signature) {
-      return res.json({
-        success: false,
-        message: "Payment verification failed"
-      });
-    }
+      let orderType = "Arif Products";
 
-    // ✅ Mark order as paid
-    await orderModel.findByIdAndUpdate(dbOrderId, {
-      payment: true
-    });
+      for (const item of order.items) {
 
-    // ✅ Fetch full order with items
-    const order = await orderModel.findById(dbOrderId);
+        // new orders
+        if (item.accessories === "Accessories") {
+          orderType = "Avish Orders";
+          break;
+        }
 
-    // ✅ Check if Accessories product exists
-    let hasAccessoriesProduct = false;
+        // old orders fallback
+        const product = await productModel.findById(item.productId);
 
-    for (const item of order.items) {
-      const product = await productModel.findById(item.productId);
-      if (product?.accessories === "Accessories") {
-        hasAccessoriesProduct = true;
-        break;
+        if (product && product.accessories === "Accessories") {
+          orderType = "Avish Orders";
+          break;
+        }
+
       }
+
+      updatedOrders.push({
+        ...order._doc,
+        orderType
+      });
+
     }
 
-    // ✅ Decide internal email recipients
-    let internalEmails = [process.env.ADMIN_EMAIL];
-
-    if (hasAccessoriesProduct) {
-      internalEmails.push(process.env.PARTNER_EMAIL);
-    }
-
-    const orderTable = generateOrderTable(order.items);
-
-    // ================= ADMIN / PARTNER EMAIL =================
-    await sendEmail({
-      to: internalEmails,
-      subject: "💳 New Paid Order Received",
-      html: `
-        <h2>Payment Successful</h2>
-        <p><b>Order ID:</b> ${order._id}</p>
-        <p><b>Total:</b> ₹${order.amount}</p>
-        ${orderTable}
-      `
-    });
-
-    // ================= USER EMAIL =================
-    const user = await userModel.findById(userId);
-
-    await sendEmail({
-      to: user.email,
-      subject: "✅ Payment Successful – DudeDice",
-      html: `
-        <h2>Hello ${user.firstName} 👋</h2>
-        <p>Your payment has been received successfully.</p>
-        <p><b>Order ID:</b> ${order._id}</p>
-        <p><b>Total:</b> ₹${order.amount}</p>
-        ${orderTable}
-        <p>🚚 Delivery in <b>7–10 working days</b></p>
-      `
-    });
-
-    // ✅ Clear user cart
-    await userModel.findByIdAndUpdate(userId, {
-      cartData: {}
-    });
-
-    return res.json({
+    res.json({
       success: true,
-      message: "Payment Successful"
+      orders: updatedOrders
     });
 
   } catch (error) {
-    console.log("Verify error:", error);
-    return res.status(500).json({
+
+    console.log(error);
+
+    res.json({
       success: false,
       message: error.message
     });
-  }
-};
 
-const generateOrderTable = (items) => {
-  return `
-    <table border="1" cellpadding="8" cellspacing="0" width="100%">
-      <thead>
-        <tr>
-          <th align="left">Product</th>
-          <th align="center">Qty</th>
-          <th align="right">Price</th>
-          <th align="right">Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${items.map(item => `
-          <tr>
-            <td>${item.name}</td>
-            <td align="center">${item.quantity}</td>
-            <td align="right">₹${item.price}</td>
-            <td align="right">₹${item.price * item.quantity}</td>
-          </tr>
-        `).join("")}
-      </tbody>
-    </table>
-  `;
-};
-
-const allOrders= async (req,res)=>{
-  try {
-    const orders = await orderModel.find({})
-    res.json({success:true,orders})
-  } catch (error) {
-    console.log(error)
-    res.json({success:false,message:error.message})
   }
-}
+
+};
 
 const userOrders = async (req, res) => {
   try {
@@ -603,4 +744,110 @@ const cancelOrder = async (req, res) => {
   }
 };
 
-export {placeOrder,placeOrderStripe,placeOrderRazorpay,verifyRazorpay,allOrders,userOrders,orderDetails,updateStatus,cancelOrder}
+const placeOrderStripe = async (req,res)=>{
+};
+
+const dashboardStats = async (req, res) => {
+
+  try {
+
+    const totalOrders = await orderModel.countDocuments();
+    const totalProducts = await productModel.countDocuments();
+    const totalUsers = await userModel.countDocuments();
+
+    const orders = await orderModel.find({});
+
+    let totalRevenue = 0;
+    let arifRevenue = 0;
+    let avishRevenue = 0;
+
+    let paymentMethods = {
+      COD: 0,
+      Razorpay: 0
+    };
+
+    let statusStats = {
+      OrderPlaced: 0,
+      Packing: 0,
+      Shipped: 0,
+      OutForDelivery: 0,
+      Delivered: 0,
+      Cancelled: 0
+    };
+
+    let arifOrders = 0;
+    let avishOrders = 0;
+
+    for (const order of orders) {
+
+      totalRevenue += order.amount;
+
+      // payment methods
+      if (order.paymentMethod === "COD") paymentMethods.COD++;
+      if (order.paymentMethod === "Razorpay") paymentMethods.Razorpay++;
+
+      for (const item of order.items) {
+
+        // order type
+        if (item.accessories === "Accessories") {
+          avishRevenue += item.price * item.quantity;
+          avishOrders++;
+        } else {
+          arifRevenue += item.price * item.quantity;
+          arifOrders++;
+        }
+
+        // order status
+        if (statusStats[item.status] !== undefined) {
+          statusStats[item.status]++;
+        }
+
+      }
+
+    }
+
+    const recentOrders = await orderModel
+      .find({})
+      .sort({ createdAt: -1 })
+      .limit(5);
+
+    res.json({
+      success: true,
+
+      stats: {
+        totalOrders,
+        totalProducts,
+        totalUsers,
+        totalRevenue
+      },
+
+      revenue: {
+        arifRevenue,
+        avishRevenue
+      },
+
+      ordersOverview: {
+        arifOrders,
+        avishOrders
+      },
+
+      paymentMethods,
+      statusStats,
+      recentOrders
+
+    });
+
+  } catch (error) {
+
+    console.log(error);
+
+    res.json({
+      success: false,
+      message: error.message
+    });
+
+  }
+
+};
+
+export {placeOrderStripe,allOrders,userOrders,orderDetails,updateStatus,cancelOrder,dashboardStats}

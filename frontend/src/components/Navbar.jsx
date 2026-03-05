@@ -214,7 +214,7 @@ const Navbar = () => {
           >
             <div 
               className={`w-full bg-gray-100 rounded-full flex items-center px-4 py-2 transition-all duration-300 ${
-                searchExpanded ? "ring-2 ring-pink-600 shadow-lg" : ""
+                searchExpanded ? "ring-2 ring-green-600 shadow-lg" : ""
               }`}
             >
               <motion.div
@@ -268,7 +268,7 @@ const Navbar = () => {
                 className="flex flex-col items-center cursor-pointer"
               >
                 <div className="relative">
-                  <FaUser size={18} className="text-gray-700 group-hover:text-pink-600 transition-colors" />
+                  <FaUser size={18} className="text-gray-700 group-hover:text-green-700 transition-colors" />
                   
                   {/* Active indicator dot for logged in users */}
                   {token && (
@@ -279,7 +279,7 @@ const Navbar = () => {
                     />
                   )}
                 </div>
-                <span className="text-[10px] sm:text-xs mt-1 text-gray-600 group-hover:text-pink-600 transition-colors">
+                <span className="text-[10px] sm:text-xs mt-1 text-gray-600 group-hover:text-green-700 transition-colors">
                   Profile
                 </span>
               </button>
@@ -321,7 +321,7 @@ const Navbar = () => {
 
                       <motion.button
                         whileHover={{ x: 5, backgroundColor: "#fef2f2" }}
-                        className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 text-red-500 transition-colors"
+                        className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 text-green-600 transition-colors"
                         onClick={logout}
                       >
                         <span className="text-lg">↪</span>
@@ -342,7 +342,7 @@ const Navbar = () => {
             >
               <Link to="/wishlist" className="flex flex-col items-center relative group">
                 <div className="relative">
-                  <FaHeart size={18} className="text-gray-700 group-hover:text-pink-600 transition-colors" />
+                  <FaHeart size={18} className="text-gray-700 group-hover:text-green-600 transition-colors" />
                   
                   {/* Wishlist Badge */}
                   <AnimatePresence>
@@ -359,7 +359,7 @@ const Navbar = () => {
                     )}
                   </AnimatePresence>
                 </div>
-                <span className="text-[10px] sm:text-xs mt-1 text-gray-600 group-hover:text-pink-600 transition-colors">
+                <span className="text-[10px] sm:text-xs mt-1 text-gray-600 group-hover:text-green-600 transition-colors">
                   Wishlist
                 </span>
               </Link>
@@ -395,7 +395,7 @@ const Navbar = () => {
                     )}
                   </AnimatePresence>
                 </div>
-                <span className="text-[10px] sm:text-xs mt-1 text-gray-600 group-hover:text-pink-600 transition-colors">
+                <span className="text-[10px] sm:text-xs mt-1 text-gray-600 group-hover:text-green-600 transition-colors">
                   Bag
                 </span>
               </Link>
@@ -464,7 +464,7 @@ const Navbar = () => {
               className="fixed top-0 right-0 h-full w-[85%] max-w-sm bg-white z-50 shadow-2xl"
             >
               {/* Menu Header */}
-              <div className="bg-gradient-to-r from-pink-100 to-pink-100 p-6 text-white">
+              <div className="bg-black p-6 text-white">
                 <div className="flex justify-between items-center mb-4">
                   <motion.img
                     initial={{ x: -20, opacity: 0 }}
@@ -496,8 +496,8 @@ const Navbar = () => {
                       <FaUser size={16} />
                     </div>
                     <div>
-                      <p className="text-sm opacity-90">Welcome back!</p>
-                      <p className="font-semibold">User</p>
+                      <p className="text-sm text-white">Welcome back!</p>
+                      <p className="font-semibold text-white">User</p>
                     </div>
                   </motion.div>
                 )}
@@ -518,8 +518,8 @@ const Navbar = () => {
                       className={({ isActive }) =>
                         `flex items-center gap-4 py-4 px-3 rounded-xl transition-all ${
                           isActive
-                            ? "bg-pink-50 text-pink-600"
-                            : "hover:bg-gray-50"
+                            ? "bg-gray-300 text-gray-900"
+                            : "hover:bg-gray-700"
                         }`
                       }
                     >
@@ -586,7 +586,7 @@ const Navbar = () => {
                           logout();
                           setVisible(false);
                         }}
-                        className="w-full flex items-center gap-4 py-4 px-3 rounded-xl hover:bg-red-50 text-red-500 mt-2"
+                        className="w-full flex items-center gap-4 py-4 px-3 rounded-xl hover:bg-red-50 text-gray-900 mt-2"
                       >
                         <span className="text-lg">↪</span>
                         <span className="font-medium">Logout</span>

@@ -23,9 +23,45 @@ const Products = () => {
   const [sizechartimagesToggle, setSizechartimagesToggle] = useState('ViewSize');
   const [showAddToCartPopup, setShowAddToCartPopup] = useState(false);
   const [isImageZoomed, setIsImageZoomed] = useState(false);
+  const [touchStart, setTouchStart] = useState(null);
+  const [touchEnd, setTouchEnd] = useState(null);
 
   const navigateBack = useNavigate();
   const shareUrl = window.location.href;
+
+  // Minimum swipe distance
+  const minSwipeDistance = 50;
+
+  const onTouchStart = (e) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const onTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+    
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+    
+    if (productData && productData.image && productData.image.length > 0) {
+      const currentIndex = productData.image.indexOf(image);
+      
+      if (isLeftSwipe) {
+        // Swipe left - next image
+        const nextIndex = (currentIndex + 1) % productData.image.length;
+        setImage(productData.image[nextIndex]);
+      } else if (isRightSwipe) {
+        // Swipe right - previous image
+        const prevIndex = (currentIndex - 1 + productData.image.length) % productData.image.length;
+        setImage(productData.image[prevIndex]);
+      }
+    }
+  };
 
   // Fetch product data
   useEffect(() => {
@@ -207,11 +243,11 @@ const Products = () => {
           className='flex-1 relative'
         >
           <div className='flex flex-col-reverse lg:flex-row gap-3'>
-            {/* Thumbnail Images */}
+            {/* Thumbnail Images - Hidden on mobile, visible on desktop */}
             {productData.image && productData.image.length > 0 && (
               <motion.div 
                 variants={itemVariants}
-                className='flex lg:flex-col overflow-x-auto lg:overflow-y-auto gap-2 lg:gap-3 p-2 lg:p-0 lg:w-24'
+                className='hidden lg:flex lg:flex-col overflow-y-auto gap-2 lg:gap-3 p-2 lg:p-0 lg:w-24'
                 style={{ maxHeight: '500px' }}
               >
                 {productData.image.map((item, index) => (
@@ -232,11 +268,14 @@ const Products = () => {
               </motion.div>
             )}
 
-            {/* Main Image */}
+            {/* Main Image with Swipe Functionality */}
             <motion.div 
               variants={itemVariants}
               className='flex-1 relative overflow-hidden rounded-2xl bg-gray-50'
-              onClick={() => setIsImageZoomed(!isImageZoomed)}
+              onClick={() => !isImageZoomed && setIsImageZoomed(true)}
+              onTouchStart={onTouchStart}
+              onTouchMove={onTouchMove}
+              onTouchEnd={onTouchEnd}
             >
               <motion.img
                 key={image}
@@ -246,17 +285,45 @@ const Products = () => {
                 src={image || productData.image?.[0]}
                 alt={productData.name}
                 className={`w-full h-auto cursor-zoom-${isImageZoomed ? 'out' : 'in'} transition-all duration-300`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsImageZoomed(!isImageZoomed);
+                }}
               />
               
-              {/* Zoom Hint */}
+              {/* Image Counter for Mobile */}
+              {productData.image && productData.image.length > 1 && (
+                <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/70 text-white px-3 py-1 rounded-full text-sm lg:hidden">
+                  {productData.image.indexOf(image) + 1} / {productData.image.length}
+                </div>
+              )}
+              
+              {/* Zoom Hint - Desktop only */}
               {!isImageZoomed && (
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 0.5 }}
-                  className="absolute bottom-4 right-4 bg-black text-white p-2 rounded-full text-xs"
+                  className="hidden lg:block absolute bottom-4 right-4 bg-black text-white p-2 rounded-full text-xs"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                  </svg>
+                </motion.div>
+              )}
+
+              {/* Swipe Hint for Mobile */}
+              {productData.image && productData.image.length > 1 && !isImageZoomed && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="lg:hidden absolute top-4 right-4 bg-black/70 text-white px-3 py-1 rounded-full text-xs flex items-center gap-1"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                  </svg>
+                  <span>Swipe</span>
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                   </svg>
                 </motion.div>
               )}

@@ -1,7 +1,7 @@
 import express from 'express'
 import adminAuth from '../middleware/adminAuth.js'
 import authUser from '../middleware/auth.js'
-import {placeOrder,placeOrderStripe,placeOrderRazorpay,allOrders,userOrders,updateStatus, cancelOrder, verifyRazorpay, orderDetails} from '../controllers/orderController.js'
+import {placeOrder,placeOrderStripe,placeOrderRazorpay,allOrders,userOrders,updateStatus, cancelOrder, verifyRazorpay, orderDetails, dashboardStats} from '../controllers/orderController.js'
 
 const orderRouter = express.Router()
 
@@ -12,6 +12,8 @@ orderRouter.post('/cancel', authUser, cancelOrder);
 
 // admin cancel (same logic)
 orderRouter.post('/admin-cancel', adminAuth, cancelOrder);
+
+orderRouter.get("/dashboard", adminAuth, dashboardStats);
 
 
 // payment features
