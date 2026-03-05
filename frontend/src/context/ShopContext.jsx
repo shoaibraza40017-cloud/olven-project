@@ -9,7 +9,7 @@ export const ShopContext= createContext();
  
 const ShopContextProvider = (props)=>{
  
-  const currency='₹';
+  const currency='₹41';
   const delivery_fee= 0;
   const [search,setSearch]=useState('');
   const [showSearch,setShowSearch]=useState(false)

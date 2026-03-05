@@ -512,7 +512,7 @@ const onSubmitHandler = async (event) => {
                 </motion.div>
 
                 {/* COD Option - Uncomment if needed */}
-                <motion.div
+                {/* <motion.div
                   variants={paymentMethodVariants}
                   initial="initial"
                   whileHover="hover"
@@ -548,7 +548,7 @@ const onSubmitHandler = async (event) => {
                       CASH ON DELIVERY
                     </p>
                   </div>
-                </motion.div>
+                </motion.div> */}
               </div>
             </motion.div>
 
