@@ -15,8 +15,9 @@
   display:none;
 }
 
+
 a.active hr{
-  display: block;
+  display: bloack;
 }
 
 /* index.css */
@@ -37,6 +38,8 @@ body {
   margin: 0;
   padding: 0;
 }
+
+
 
 .slick-dots li.slick-active div {
   background-color: white;
