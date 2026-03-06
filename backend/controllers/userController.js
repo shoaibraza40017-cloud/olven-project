@@ -31,6 +31,7 @@ const adminLogin= async(req,res)=>{
 
 
 export const registerUser = async (req, res) => {
+
   try {
     const {
       firstName,
@@ -167,15 +168,17 @@ export const forgotPassword = async (req, res) => {
       `${process.env.FRONTEND_URL}/reset-password/${token}`;
 
     const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-      }
-    });
+  host: "smtp.gmail.com",
+  port: 587,
+  secure: false,
+  auth: {
+    user: process.env.EMAIL_USERS,
+    pass: process.env.EMAIL_PASSS
+  }
+});
 
     await transporter.sendMail({
-      from: process.env.EMAIL_USER,
+      from: process.env.EMAIL_USERS,
       to: email,
       subject: "Reset Password",
       html: `
@@ -223,15 +226,17 @@ export const resetPassword = async (req, res) => {
 
 const sendOtpEmail = async (email, otp) => {
   const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS
-    }
-  });
+  host: "smtp.gmail.com",
+  port: 587,
+  secure: false,
+  auth: {
+    user: process.env.EMAIL_USERS,
+    pass: process.env.SMTP_PASSS
+  }
+});
 
   await transporter.sendMail({
-    from: process.env.EMAIL_USER,
+    from: process.env.EMAIL_USERS,
     to: email,
     subject: "Verify Your Email",
     html: `
