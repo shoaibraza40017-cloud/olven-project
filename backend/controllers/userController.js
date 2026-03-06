@@ -172,13 +172,13 @@ export const forgotPassword = async (req, res) => {
   port: 587,
   secure: false,
   auth: {
-    user: process.env.EMAIL_USERS,
-    pass: process.env.EMAIL_PASSS
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS
   }
 });
 
     await transporter.sendMail({
-      from: process.env.EMAIL_USERS,
+      from: process.env.EMAIL_USER,
       to: email,
       subject: "Reset Password",
       html: `
@@ -230,13 +230,13 @@ const sendOtpEmail = async (email, otp) => {
   port: 587,
   secure: false,
   auth: {
-    user: process.env.EMAIL_USERS,
-    pass: process.env.SMTP_PASSS
+    user: process.env.EMAIL_USER,
+    pass: process.env.SMTP_PASS
   }
 });
 
   await transporter.sendMail({
-    from: process.env.EMAIL_USERS,
+    from: process.env.EMAIL_USER,
     to: email,
     subject: "Verify Your Email",
     html: `
