@@ -257,7 +257,7 @@ const Dashboard = ({ token }) => {
       {
         label: "Orders Count",
         data: [ordersOverview.arifOrders, ordersOverview.avishOrders],
-        backgroundColor: ["#f97316", "#8b5cf6"],
+        backgroundColor: ["#f97366", "#8b54f6"],
         borderRadius: 8,
       },
     ],
