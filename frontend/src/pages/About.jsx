@@ -140,7 +140,7 @@ const About = () => {
                 textShadow: ["0 0 10px rgba(255,255,255,0.5)", "0 0 20px rgba(255,255,255,0.8)", "0 0 10px rgba(255,255,255,0.5)"]
               }}
               transition={{ duration: 2, repeat: Infinity }}
-              className="block text-pink-300"
+              className="block text-black"
             >
               Worn with Confidence
             </motion.span>
@@ -235,7 +235,7 @@ const About = () => {
               className="text-base sm:text-lg leading-relaxed text-gray-700"
             >
               Born out of a passion for individuality and premium craftsmanship, 
-              <span className="font-bold text-pink-600"> Dudedice </span> 
+              <span className="font-bold text-black"> Dudedice </span> 
               started with a vision: to offer men clothing that speaks power, polish, and personality.
             </motion.p>
 
@@ -267,7 +267,7 @@ const About = () => {
                     initial={{ opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 + index * 0.1 }}
-                    className="block text-lg sm:text-xl font-bold text-pink-600"
+                    className="block text-lg sm:text-xl font-bold text-black"
                   >
                     {stat.number}
                   </motion.span>
@@ -334,7 +334,7 @@ const About = () => {
             <motion.span
               animate={{ opacity: [0.3, 0.8, 0.3] }}
               transition={{ duration: 2, repeat: Infinity }}
-              className="absolute -top-4 -left-4 text-4xl sm:text-6xl text-pink-300"
+              className="absolute -top-4 -left-4 text-4xl sm:text-6xl text-black-300"
             >
               "
             </motion.span>
@@ -348,7 +348,7 @@ const About = () => {
             <motion.span
               animate={{ opacity: [0.3, 0.8, 0.3] }}
               transition={{ duration: 2, repeat: Infinity }}
-              className="absolute -bottom-4 -right-4 text-4xl sm:text-6xl text-pink-300"
+              className="absolute -bottom-4 -right-4 text-4xl sm:text-6xl text-black-300"
             >
               "
             </motion.span>
@@ -415,7 +415,7 @@ const About = () => {
                 transition={{ duration: 0.6 }}
                 className="w-16 h-16 mx-auto bg-pink-100 rounded-full flex items-center justify-center mb-4 group-hover:bg-pink-600 transition-colors"
               >
-                <value.icon className="text-2xl text-pink-600 group-hover:text-white transition-colors" />
+                <value.icon className="text-2xl text-black group-hover:text-white transition-colors" />
               </motion.div>
               
               <h3 className="text-lg sm:text-xl font-semibold mb-2">{value.title}</h3>
