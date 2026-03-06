@@ -33,7 +33,6 @@ const adminLogin= async(req,res)=>{
 export const registerUser = async (req, res) => {
 
   try {
-
     const {
       firstName,
       lastName,
@@ -64,59 +63,47 @@ export const registerUser = async (req, res) => {
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
-    const tempToken = jwt.sign(
-      {
-        firstName,
-        lastName,
-        email,
-        phone,
-        password: hashedPassword,
-        otp
-      },
-      process.env.JWT_SECRET,
-      { expiresIn: "10m" }
-    );
+    const user = await userModel.create({
+      firstName,
+      lastName,
+      email,
+      phone,
+      password: hashedPassword,
+      otp,
+      otpExpires: Date.now() + 10 * 60 * 1000
+    });
 
     await sendOtpEmail(email, otp);
 
     res.json({
       success: true,
       message: "OTP sent to email",
-      tempToken
+      userId: user._id
     });
 
   } catch (error) {
     res.json({ success: false, message: error.message });
   }
-
 };
 
 export const verifyOtp = async (req, res) => {
-
-  const { otp, tempToken } = req.body;
+  const { userId, otp } = req.body;
 
   try {
-
-    const decoded = jwt.verify(tempToken, process.env.JWT_SECRET);
-
-    if (decoded.otp !== otp) {
-      return res.json({ success: false, message: "Invalid OTP" });
-    }
-
-    const exists = await userModel.findOne({ email: decoded.email });
-
-    if (exists) {
-      return res.json({ success: false, message: "User already exists" });
-    }
-
-    const user = await userModel.create({
-      firstName: decoded.firstName,
-      lastName: decoded.lastName,
-      email: decoded.email,
-      phone: decoded.phone,
-      password: decoded.password,
-      isVerified: true
+    const user = await userModel.findOne({
+      _id: userId,
+      otp,
+      otpExpires: { $gt: Date.now() }
     });
+
+    if (!user) {
+      return res.json({ success: false, message: "Invalid or expired OTP" });
+    }
+
+    user.isVerified = true;
+    user.otp = undefined;
+    user.otpExpires = undefined;
+    await user.save();
 
     const token = createToken(user._id);
 
@@ -129,7 +116,6 @@ export const verifyOtp = async (req, res) => {
   } catch (error) {
     res.json({ success: false, message: error.message });
   }
-
 };
 
 export const loginUser = async (req, res) => {
