@@ -18,6 +18,8 @@ import Coupon from "./pages/Coupon"
 import Dashboard from "./pages/Dashboard"
 import Users from "./pages/Users"
 import HeroUpload from "./pages/HeroUpload"
+import ArifBanner from "./pages/ArifBanner"
+
 
 export const backendUrl = import.meta.env.VITE_BACKEND_URL
 
@@ -69,6 +71,8 @@ const App = () => {
             <Route path="/avish-coupons" element={<CollabratorCoupon token={token} />} /> */}
             <Route path="/users" element={<Users />} />
             <Route path="/admin/hero" element={<HeroUpload />} />
+            <Route path="/admin/hero/arif" element={<ArifBanner />} />
+
           </Routes>
         </main>
       </div>

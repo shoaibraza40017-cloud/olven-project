@@ -79,12 +79,15 @@ const SideBar = () => {
           {isOpen && "Users"}
         </NavLink>
 
-        <NavLink to="/admin/hero" className={linkClass}>
+        <NavLink to="/admin/hero/arif" className={linkClass}>
           <img src={assets.order_icon} className="w-5 h-5" />
-          {isOpen && "Hero Banner"}
+          {isOpen && "Arif Banner"}
         </NavLink>
 
-
+        <NavLink to="/admin/hero" className={linkClass}>
+          <img src={assets.order_icon} className="w-5 h-5" />
+          {isOpen && "Avish Banner"}
+        </NavLink>
 
       </nav>
     </aside>

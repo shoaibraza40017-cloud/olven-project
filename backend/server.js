@@ -63,6 +63,7 @@ import couponRouter from "./routes/couponRoutes.js";
 import adminHeroRoutes from "./routes/adminHeroRoutes.js";
 // import collaboratorOrderRoute from "./routes/collaboratorOrderRoute.js";
 import heroRoutes from "./routes/adminHeroRoutes.js";
+import AdminHeroArifBanner from "./routes/adminHeroArifBanner.js"
 // import contactRoutes from "./routes/contactRoutes";
 
 
@@ -96,6 +97,7 @@ app.use("/api/coupons", couponRouter);
 // app.use("/api/avish-cart", collaboratorCartRoute);
 // app.use("/api/avish-orders", collaboratorOrderRoute);
 app.use("/api/admin", heroRoutes);
+app.use("/api/arif", AdminHeroArifBanner)
 // Routes
 // app.use("/api/contact", contactRoutes);
 

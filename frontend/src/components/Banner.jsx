@@ -1,101 +1,131 @@
-import React from "react";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
-import { assets } from "../assets/assets";
-import useScreenSize from "../hooks/useScreenSize";
+import React, { useContext, useEffect, useState } from "react";
+import { ShopContext } from "../context/ShopContext";
+import HeroSlider from "../components/HeroSlider";
+import axios from "axios";
+import { motion } from "framer-motion";
+import { FaStar, FaGem } from "react-icons/fa";
 
-/* =======================
-   CUSTOM ARROWS
-======================= */
-const Arrow = ({ onClick, direction }) => (
-  <div
-    onClick={onClick}
-    className={`absolute top-1/2 z-30 -translate-y-1/2 
-      ${direction === "left" ? "left-5" : "right-5"} 
-      bg-black/50 hover:bg-black/80 text-white 
-      w-10 h-10 flex items-center justify-center 
-      rounded-full cursor-pointer transition`}
-  >
-    {direction === "left" ? "‹" : "›"}
-  </div>
-);
+const Accessories = () => {
+  const { backendUrl } = useContext(ShopContext);
 
-const Banner = () => {
-  const screenSize = useScreenSize();
+  const [heroBanners, setHeroBanners] = useState([]);
+  const [heroLoading, setHeroLoading] = useState(true);
 
-  /* =======================
-     SLIDER SETTINGS
-  ======================= */
-  const settings = {
-    infinite: true,
-    autoplay: true,
-    autoplaySpeed: 3500,
-    speed: 900,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    arrows: true,
-    dots: true,
-    pauseOnHover: false,
-    prevArrow: <Arrow direction="left" />,
-    nextArrow: <Arrow direction="right" />,
-    appendDots: dots => (
-  <div className="absolute bottom-12 md:bottom-6 w-full z-40 pointer-events-auto">
-    <ul className="flex justify-center gap-3">{dots}</ul>
-  </div>
-),
-    customPaging: () => (
-      <div className="w-3 h-3 rounded-full bg-white/70 hover:bg-white transition-all"></div>
-    ),
-  };
+  /* ---------------- FETCH HERO ---------------- */
+  useEffect(() => {
+    const fetchHero = async () => {
+      try {
+        const res = await axios.get(
+          `${backendUrl}/api/arif/hero/arif`
+        );
 
-  /* =======================
-     RESPONSIVE IMAGES
-  ======================= */
-  const images =
-    screenSize === "lg" || screenSize === "xl"
-      ? [
-          assets.banner_image2,
-          assets.banner_image6,
-          assets.new_banner1,
-        ]
-      : [
-          assets.banner_image1,
-          assets.banner_image5,
-        ];
+        if (res.data.success) {
+          setHeroBanners(res.data.heroes || []);
+        }
+      } catch (err) {
+        console.log("Hero fetch error:", err);
+      } finally {
+        setHeroLoading(false);
+      }
+    };
+
+    fetchHero();
+  }, [backendUrl]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   return (
-    <section className="relative w-full overflow-hidden">
-      <Slider {...settings}>
-        {images.map((img, index) => (
-          <div key={index} className="relative">
-            {/* IMAGE */}
-            <img
-              src={img}
-              alt="DudeDice Banner"
-              className="w-full h-[420px] md:h-[480px] xl:h-[520px] object-cover"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="w-full min-h-screen"
+    >
+      {/* ================= HERO SECTION ================= */}
+      <section className="w-full relative">
+        {heroLoading ? (
+          /* 📱 Mobile-first Skeleton Loader */
+          <div className="relative w-full mt-16 h-[40vh] xs:h-[45vh] sm:h-[55vh] md:h-[65vh] lg:h-[75vh] overflow-hidden">
+            <motion.div 
+              animate={{ 
+                backgroundPosition: ['0% 0%', '100% 100%'],
+              }}
+              transition={{ duration: 1.5, repeat: Infinity }}
+              className="absolute inset-0 bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_200%]"
             />
-
-            {/* OVERLAY */}
-            <div className="absolute inset-0 bg-black/35 z-10"></div>
-
-            {/* CONTENT */}
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center text-white px-4">
-              <h1 className="text-3xl md:text-5xl font-bold tracking-wide">
-                Summer Knit Essentials
-              </h1>
-              <p className="mt-3 text-sm md:text-lg opacity-90">
-                Premium streetwear made to last
-              </p>
-              <button className="mt-6 bg-white text-black px-6 py-2 rounded-full font-medium hover:bg-black hover:text-white transition">
-                Shop Collection
-              </button>
+            <div className="absolute inset-0 flex items-center justify-center px-4">
+              <div className="text-center w-full max-w-xs sm:max-w-sm md:max-w-md">
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                  className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 border-3 sm:border-4 border-gray-400 border-t-black rounded-full mx-auto mb-3 sm:mb-4"
+                />
+                <p className="text-sm sm:text-base md:text-lg text-gray-500">
+                  Loading amazing products...
+                </p>
+              </div>
             </div>
           </div>
-        ))}
-      </Slider>
-    </section>
+        ) : heroBanners.length > 0 ? (
+          <motion.div
+            initial={{ scale: 1.1, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.8 }}
+            className="w-full"
+          >
+            <HeroSlider banners={heroBanners} />
+          </motion.div>
+        ) : (
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="w-full h-[35vh] xs:h-[40vh] sm:h-[45vh] md:h-[50vh] lg:h-[60vh] flex items-center justify-center bg-gradient-to-r from-gray-100 to-gray-200 px-4"
+          >
+            <div className="text-center w-full max-w-xs sm:max-w-sm md:max-w-md">
+              <motion.div
+                animate={{ 
+                  scale: [1, 1.1, 1],
+                  rotate: [0, 5, -5, 0]
+                }}
+                transition={{ duration: 3, repeat: Infinity }}
+                className="text-4xl sm:text-5xl md:text-6xl mb-3 sm:mb-4"
+              >
+                ✨
+              </motion.div>
+              <p className="text-gray-500 text-sm sm:text-base md:text-lg">
+                New arrivals coming soon!
+              </p>
+            </div>
+          </motion.div>
+        )}
+
+        {/* 📱 Floating decorative elements - Hidden on mobile, visible on larger screens */}
+        <motion.div
+          animate={{ 
+            y: [0, 20, 0],
+            rotate: [0, 10, -10, 0]
+          }}
+          transition={{ duration: 6, repeat: Infinity }}
+          className="hidden lg:block absolute top-20 right-10 text-white/20 text-4xl"
+        >
+          <FaStar />
+        </motion.div>
+
+        <motion.div
+          animate={{ 
+            y: [0, -20, 0],
+            rotate: [0, -10, 10, 0]
+          }}
+          transition={{ duration: 7, repeat: Infinity }}
+          className="hidden lg:block absolute bottom-20 left-10 text-white/20 text-4xl"
+        >
+          <FaGem />
+        </motion.div>
+      </section>
+    </motion.div>
   );
 };
 
-export default Banner;
+export default Accessories;

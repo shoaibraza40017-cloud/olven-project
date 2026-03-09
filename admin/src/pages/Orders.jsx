@@ -255,8 +255,8 @@ const Orders = ({ token }) => {
                           <p className="text-xs text-gray-600">Method: {order.paymentMethod}</p>
                           <p className="text-xs text-gray-600">Items: {order.items.length}</p>
                           <div className="mt-1 sm:mt-2">
-                            <p className="text-sm sm:text-base font-bold text-gray-800">Total: ₹{order.amount + 10}</p>
-                            <p className="text-xs text-gray-400">(Including ₹10 shipping)</p>
+                            <p className="text-sm sm:text-base font-bold text-gray-800">Total: ₹{order.amount}</p>
+                            <p className="text-xs text-gray-400">(Including ₹41 shipping)</p>
                           </div>
                         </div>
                       </div>
