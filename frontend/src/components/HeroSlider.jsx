@@ -11,12 +11,14 @@ export default function HeroSlider({ banners }) {
 
     const interval = setInterval(() => {
       const next = (index + 1) % total;
+
       ref.current.scrollTo({
         left: next * ref.current.clientWidth,
         behavior: "smooth",
       });
+
       setIndex(next);
-    }, 4000);
+    }, 3000); // ✅ 3 seconds
 
     return () => clearInterval(interval);
   }, [index, total]);
@@ -24,69 +26,29 @@ export default function HeroSlider({ banners }) {
   if (!total) return null;
 
   return (
-    <section className="relative w-full mt-16 overflow-hidden">
-      
+    <section className="relative mt-16 w-full h-[80vh] overflow-hidden">
+
       {/* SLIDER */}
       <div
         ref={ref}
-        className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide
-        h-[65vh] sm:h-[75vh] md:h-[85vh]"
+        className="flex w-full h-full overflow-x-auto snap-x snap-mandatory scrollbar-hide scroll-smooth"
       >
         {banners.map((b) => (
           <HeroSlide key={b._id} {...b} />
         ))}
       </div>
 
-      {/* LEFT ARROW */}
-      <button
-        onClick={() => {
-          const prev = (index - 1 + total) % total;
-          ref.current.scrollTo({
-            left: prev * ref.current.clientWidth,
-            behavior: "smooth",
-          });
-          setIndex(prev);
-        }}
-        className="absolute left-6 top-1/2 -translate-y-1/2 
-        bg-black/40 hover:bg-black/60 
-        text-white text-3xl w-12 h-12 
-        flex items-center justify-center 
-        rounded-full backdrop-blur-sm transition"
-      >
-        ‹
-      </button>
-
-      {/* RIGHT ARROW */}
-      <button
-        onClick={() => {
-          const next = (index + 1) % total;
-          ref.current.scrollTo({
-            left: next * ref.current.clientWidth,
-            behavior: "smooth",
-          });
-          setIndex(next);
-        }}
-        className="absolute right-6 top-1/2 -translate-y-1/2 
-        bg-black/40 hover:bg-black/60 
-        text-white text-3xl w-12 h-12 
-        flex items-center justify-center 
-        rounded-full backdrop-blur-sm transition"
-      >
-        ›
-      </button>
-
       {/* DOTS */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2">
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-10">
         {banners.map((_, i) => (
           <div
             key={i}
-            className={`h-2 w-2 rounded-full transition-all ${
-              index === i ? "bg-white w-6" : "bg-white/50"
+            className={`h-2 rounded-full transition-all duration-300 ${
+              index === i ? "bg-white w-6" : "bg-white/50 w-2"
             }`}
           />
         ))}
       </div>
-
     </section>
   );
 }

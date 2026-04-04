@@ -2,29 +2,35 @@ import React from "react";
 
 export default function HeroSlide({ image, title, subtitle }) {
   return (
-    <div className="w-full flex-shrink-0 snap-start relative">
+    <div className="min-w-full h-full flex-shrink-0 snap-start relative">
+
+      {/* ✅ IMAGE PERFECT FIT (ANY IMAGE WORKS) */}
       <img
-        src={image}   // ✅ direct Cloudinary URL
+        src={image}
         alt={title || "Hero Banner"}
-        className="w-full h-[70vh] object-cover"
+        className="w-full h-full object-cover object-center"
         loading="lazy"
         onError={(e) => {
           e.currentTarget.src = "/placeholder.jpg";
         }}
       />
 
-      <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-        <div className="text-center text-white px-4">
+      {/* OVERLAY */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="text-center text-white px-4 max-w-2xl">
+
           {title && (
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 drop-shadow-lg">
+            <h1 className="text-xl sm:text-2xl md:text-4xl lg:text-5xl font-bold mb-3">
               {title}
             </h1>
           )}
+
           {subtitle && (
-            <p className="text-lg md:text-xl drop-shadow">
+            <p className="text-sm sm:text-base md:text-lg lg:text-xl">
               {subtitle}
             </p>
           )}
+
         </div>
       </div>
     </div>

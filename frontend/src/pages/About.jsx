@@ -76,7 +76,7 @@ const About = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="bg-gradient-to-b from-gray-50 to-white text-gray-900 pt-16 sm:pt-20 overflow-hidden"
+      className="bg-gradient-to-b from-gray-50 to-white text-gray-900 pt- sm:pt-20 overflow-hidden"
     >
       {/* Hero Section */}
       <motion.section
@@ -186,7 +186,7 @@ const About = () => {
               initial={{ width: 0 }}
               whileInView={{ width: "100%" }}
               transition={{ duration: 0.8, delay: 0.3 }}
-              className="absolute -bottom-2 left-0 h-1 bg-pink-600"
+              className="absolute -bottom-2 left-0 h-1 bg-[#84B179]"
             />
           </span>
         </motion.h2>
@@ -214,15 +214,7 @@ const About = () => {
               />
             </div>
 
-            {/* Floating badge */}
-            <motion.div
-              initial={{ x: -50, opacity: 0 }}
-              whileInView={{ x: 0, opacity: 1 }}
-              transition={{ delay: 0.5 }}
-              className="absolute -top-4 -left-4 bg-pink-600 text-white p-2 sm:p-3 rounded-full shadow-lg"
-            >
-              <FaGem className="text-sm sm:text-base" />
-            </motion.div>
+      
           </motion.div>
 
           {/* Text content */}
@@ -247,34 +239,6 @@ const About = () => {
               Every collection we launch is an evolution—of bold style, meticulous tailoring, and a commitment 
               to delivering luxury that's authentic and wearable.
             </motion.p>
-
-            {/* Stats with animations */}
-            <motion.div 
-              variants={itemVariants}
-              className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-6"
-            >
-              {[
-                { number: "1000+", label: "Happy Customers" },
-                { number: "50+", label: "Unique Designs" },
-                { number: "100%", label: "Quality Assured" },
-              ].map((stat, index) => (
-                <motion.div
-                  key={index}
-                  whileHover={{ scale: 1.05 }}
-                  className="text-center p-3 bg-gray-50 rounded-lg"
-                >
-                  <motion.span
-                    initial={{ opacity: 0, y: 10 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 + index * 0.1 }}
-                    className="block text-lg sm:text-xl font-bold text-black"
-                  >
-                    {stat.number}
-                  </motion.span>
-                  <span className="text-xs sm:text-sm text-gray-600">{stat.label}</span>
-                </motion.div>
-              ))}
-            </motion.div>
           </motion.div>
         </div>
       </motion.section>
@@ -305,7 +269,7 @@ const About = () => {
               <motion.div
                 animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0, 0.5] }}
                 transition={{ duration: 2, repeat: Infinity }}
-                className="absolute inset-0 rounded-full border-2 border-pink-600"
+                className="absolute inset-0 rounded-full border-2 border-[#81B179]"
               />
             </div>
 
@@ -313,7 +277,7 @@ const About = () => {
             <motion.div
               animate={{ rotate: [0, 10, -10, 0] }}
               transition={{ duration: 4, repeat: Infinity }}
-              className="absolute -top-2 -right-2 bg-pink-600 text-white p-2 rounded-full shadow-lg"
+              className="absolute -top-2 -right-2 bg-[#81B179] text-white p-2 rounded-full shadow-lg"
             >
               <FaQuoteRight className="text-xs sm:text-sm" />
             </motion.div>
@@ -366,7 +330,7 @@ const About = () => {
             initial={{ width: 0 }}
             whileInView={{ width: "100px" }}
             transition={{ duration: 1, delay: 0.5 }}
-            className="h-0.5 bg-pink-600 mx-auto mt-4"
+            className="h-0.5 bg-[#84B179] mx-auto mt-4"
           />
         </div>
       </motion.section>
@@ -413,9 +377,9 @@ const About = () => {
               <motion.div
                 whileHover={{ scale: 1.2, rotate: 360 }}
                 transition={{ duration: 0.6 }}
-                className="w-16 h-16 mx-auto bg-pink-100 rounded-full flex items-center justify-center mb-4 group-hover:bg-pink-600 transition-colors"
+                className="w-16 h-16 mx-auto bg-[#84B179] rounded-full flex items-center justify-center mb-4 group-hover:bg-[#84B179] transition-colors"
               >
-                <value.icon className="text-2xl text-black group-hover:text-white transition-colors" />
+                <value.icon className="text-2xl text-white group-hover:text-white transition-colors" />
               </motion.div>
               
               <h3 className="text-lg sm:text-xl font-semibold mb-2">{value.title}</h3>
@@ -431,7 +395,7 @@ const About = () => {
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
         viewport={{ once: true }}
-        className="bg-black text-white py-12 sm:py-16"
+        className="bg-white text-black py-12 sm:py-16"
       >
         <div className="max-w-4xl mx-auto text-center px-4 sm:px-6">
           <motion.h2 
@@ -442,7 +406,7 @@ const About = () => {
             Ready to Elevate Your Style?
           </motion.h2>
           
-          <p className="text-sm sm:text-base md:text-lg text-gray-300 mb-6 sm:mb-8">
+          <p className="text-sm sm:text-base md:text-lg text-gray-700 mb-6 sm:mb-8">
             Explore our collection and find your perfect fit.
           </p>
 
@@ -452,7 +416,7 @@ const About = () => {
           >
             <Link
               to="/collection"
-              className="inline-flex items-center gap-2 bg-pink-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full text-sm sm:text-base font-semibold hover:bg-pink-700 transition-colors"
+              className="inline-flex items-center gap-2 bg-[#84B179] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full text-sm sm:text-base font-semibold hover:bg-[#84B179] transition-colors"
             >
               Shop Now
               <FaArrowRightLong className="text-sm sm:text-base" />

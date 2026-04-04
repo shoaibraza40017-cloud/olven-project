@@ -41,7 +41,7 @@ const Accessories = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="w-full min-h-screen"
+      className="w-full min-h-[80vh]"
     >
       {/* ================= HERO SECTION ================= */}
       <section className="w-full relative">

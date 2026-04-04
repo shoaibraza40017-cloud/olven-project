@@ -82,10 +82,10 @@ const ProductItem = ({ id, image, name, price, discount, oldPrice }) => {
     >
       <Link
         to={`/product/${id}`}
-        className="block bg-white border border-gray-400 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300"
+        className="block bg-white border-2 rounded-lg overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300"
       >
         {/* IMAGE AREA */}
-        <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden">
+        <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden h-[220px] sm:h-[260px] flex items-center justify-center">
           {/* Main Image - Changes on hover */}
           {!imageError ? (
             <motion.img
@@ -127,7 +127,7 @@ const ProductItem = ({ id, image, name, price, discount, oldPrice }) => {
               className="absolute top-2 left-2 z-10"
             >
               <div className="relative">
-                <div className="bg-gradient-to-r from-green-500 to-green-600 text-white text-[10px] sm:text-xs font-bold px-2 py-1 rounded-lg shadow-lg">
+                <div className="bg-[#84B179] text-white text-[10px] sm:text-xs font-bold px-2 py-1 rounded-lg shadow-lg">
                   {discount}% OFF
                 </div>
               </div>
@@ -154,7 +154,7 @@ const ProductItem = ({ id, image, name, price, discount, oldPrice }) => {
         {/* INFO AREA */}
         <div className="px-2 sm:px-3 py-2 sm:py-3 bg-white">
           {/* Product Name */}
-          <h3 className="text-xs sm:text-sm font-medium text-gray-800 leading-tight line-clamp-2 min-h-[32px] sm:min-h-[40px]">
+          <h3 className="text-xs sm:text-sm font-medium text-gray-800 leading-tight line-clamp-2">
             {truncateByWord(name, 40)}
           </h3>
 

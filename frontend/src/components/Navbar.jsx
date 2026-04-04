@@ -152,7 +152,7 @@ const Navbar = () => {
         variants={navbarVariants}
         initial="initial"
         animate="animate"
-        className={`fixed top-0 left-0 w-full bg-white/95 backdrop-blur-md z-50 transition-all duration-300 ${
+        className={`fixed top-0 left-0 w-full bg-[#84B179] backdrop-blur-md z-50 transition-all duration-300 ${
           scrolled ? "shadow-lg" : "shadow-none"
         }`}
       >
@@ -182,8 +182,8 @@ const Navbar = () => {
                   className={({ isActive }) =>
                     `relative group px-1 py-2 text-sm font-semibold tracking-wide transition-colors ${
                       isActive
-                        ? "text-pink-600"
-                        : "text-gray-700 hover:text-pink-600"
+                        ? "text-white"
+                        : "text-black hover:text-white"
                     }`
                   }
                 >
@@ -197,7 +197,7 @@ const Navbar = () => {
                         animate={{ width: isActive ? "100%" : 0 }}
                         whileHover={{ width: "100%" }}
                         transition={{ duration: 0.3 }}
-                        className="absolute bottom-0 left-0 h-0.5 bg-pink-600"
+                        className="absolute bottom-0 left-0 h-0.5 bg-white"
                       />
                     </>
                   )}
@@ -268,18 +268,18 @@ const Navbar = () => {
                 className="flex flex-col items-center cursor-pointer"
               >
                 <div className="relative">
-                  <FaUser size={18} className="text-gray-700 group-hover:text-green-700 transition-colors" />
+                  <FaUser size={18} className="text-gray-900 group-hover:text-black transition-colors" />
                   
                   {/* Active indicator dot for logged in users */}
                   {token && (
                     <motion.span
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
-                      className="absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full"
+                      className="absolute -top-1 -right-1 w-2 h-2 bg-black rounded-full"
                     />
                   )}
                 </div>
-                <span className="text-[10px] sm:text-xs mt-1 text-gray-600 group-hover:text-green-700 transition-colors">
+                <span className="text-[10px] sm:text-xs mt-1 text-gray-900 group-hover:text-black transition-colors">
                   Profile
                 </span>
               </button>
@@ -295,7 +295,7 @@ const Navbar = () => {
                     className="absolute top-12 right-0 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden min-w-[180px] z-50"
                   >
                     {/* Header */}
-                    <div className="bg-gradient-to-r from-pink-50 to-pink-50 p-3 text-gray-700">
+                    <div className="bg-[#84B179] p-3 text-gray-50">
                       <p className="text-sm font-semibold">My Account</p>
                     </div>
 
@@ -306,7 +306,7 @@ const Navbar = () => {
                         className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 transition-colors"
                         onClick={() => navigate("/orders")}
                       >
-                        <FaThLarge className="text-gray-500" size={14} />
+                        <FaThLarge className="text-gray-800" size={14} />
                         My Orders
                       </motion.button>
 
@@ -315,13 +315,13 @@ const Navbar = () => {
                         className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 transition-colors"
                         onClick={() => navigate("/wishlist")}
                       >
-                        <FaHeart className="text-gray-500" size={14} />
+                        <FaHeart className="text-gray-800" size={14} />
                         Wishlist
                       </motion.button>
 
                       <motion.button
                         whileHover={{ x: 5, backgroundColor: "#fef2f2" }}
-                        className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 text-green-600 transition-colors"
+                        className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 text-[#84B179] transition-colors"
                         onClick={logout}
                       >
                         <span className="text-lg">↪</span>
@@ -342,7 +342,7 @@ const Navbar = () => {
             >
               <Link to="/wishlist" className="flex flex-col items-center relative group">
                 <div className="relative">
-                  <FaHeart size={18} className="text-gray-700 group-hover:text-green-600 transition-colors" />
+                  <FaHeart size={18} className="text-black group-hover:text-black transition-colors" />
                   
                   {/* Wishlist Badge */}
                   <AnimatePresence>
@@ -359,7 +359,7 @@ const Navbar = () => {
                     )}
                   </AnimatePresence>
                 </div>
-                <span className="text-[10px] sm:text-xs mt-1 text-gray-600 group-hover:text-green-600 transition-colors">
+                <span className="text-[10px] sm:text-xs mt-1 text-black group-hover:text-black transition-colors">
                   Wishlist
                 </span>
               </Link>
@@ -373,10 +373,10 @@ const Navbar = () => {
               whileTap="tap"
             >
               <Link to="/cart" className="flex flex-col items-center relative group">
-                <div className="relative">
+                <div className="relative group-hover:text-black">
                   <img 
                     src={assets.cart_icon} 
-                    className="w-4 sm:w-5 filter group-hover:brightness-50 transition-all" 
+                    className="w-4 sm:w-5 filter group-hover:text-black transition-all" 
                     alt="cart" 
                   />
                   
@@ -395,7 +395,7 @@ const Navbar = () => {
                     )}
                   </AnimatePresence>
                 </div>
-                <span className="text-[10px] sm:text-xs mt-1 text-gray-600 group-hover:text-green-600 transition-colors">
+                <span className="text-[10px] sm:text-xs mt-1 text-black group-hover:text-black transition-colors">
                   Bag
                 </span>
               </Link>
@@ -408,9 +408,9 @@ const Navbar = () => {
               whileHover="hover"
               whileTap="tap"
               onClick={() => setVisible(true)}
-              className="lg:hidden ml-1 sm:ml-2 p-2 hover:bg-gray-100 rounded-full transition-colors"
+              className="lg:hidden ml-1 sm:ml-2 p-2 hover:bg-[#84B179] rounded-full transition-colors"
             >
-              <FaBars size={18} className="text-gray-700" />
+              <FaBars size={18} className="text-black" />
             </motion.button>
           </div>
         </div>
@@ -461,7 +461,7 @@ const Navbar = () => {
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="fixed top-0 right-0 h-full w-[85%] max-w-sm bg-white z-50 shadow-2xl"
+              className="fixed top-0 right-0 h-full w-[85%] max-w-sm bg-[#84B179] z-50 shadow-2xl"
             >
               {/* Menu Header */}
               <div className="bg-black p-6 text-white">
@@ -518,13 +518,13 @@ const Navbar = () => {
                       className={({ isActive }) =>
                         `flex items-center gap-4 py-4 px-3 rounded-xl transition-all ${
                           isActive
-                            ? "bg-gray-300 text-gray-900"
-                            : "hover:bg-gray-700"
+                            ? "bg-gray-100 text-gray-900"
+                            : "hover:bg-white"
                         }`
                       }
                     >
                       <link.icon className={({ isActive }) => 
-                        `text-lg ${isActive ? "text-white" : "text-gray-500"}`
+                        `text-lg ${isActive ? "text-white" : "text-black"}`
                       } />
                       <span className="font-medium">{link.name}</span>
                     </NavLink>
@@ -548,7 +548,7 @@ const Navbar = () => {
                       }}
                       className="w-full flex items-center gap-4 py-4 px-3 rounded-xl hover:bg-gray-50"
                     >
-                      <FaUser className="text-gray-500" />
+                      <FaUser className="text-gray-900" />
                       <span className="font-medium">Login / Sign Up</span>
                     </motion.button>
                   ) : (
@@ -562,7 +562,7 @@ const Navbar = () => {
                         }}
                         className="w-full flex items-center gap-4 py-4 px-3 rounded-xl hover:bg-gray-50"
                       >
-                        <FaThLarge className="text-gray-500" />
+                        <FaThLarge className="text-gray-900" />
                         <span className="font-medium">My Orders</span>
                       </motion.button>
 
@@ -575,7 +575,7 @@ const Navbar = () => {
                         }}
                         className="w-full flex items-center gap-4 py-4 px-3 rounded-xl hover:bg-gray-50"
                       >
-                        <FaHeart className="text-gray-500" />
+                        <FaHeart className="text-gray-900" />
                         <span className="font-medium">Wishlist</span>
                       </motion.button>
 
@@ -603,11 +603,11 @@ const Navbar = () => {
                 transition={{ delay: 0.6 }}
                 className="absolute bottom-0 left-0 right-0 p-4 text-center text-xs text-gray-500 border-t"
               >
-                <p>© 2024 DudeDice. All rights reserved.</p>
+                <p>© 2026 DudeDice. All rights reserved.</p>
               </motion.div>
             </motion.div>
           </>
-        )}
+        )} 
       </AnimatePresence>
 
       <style jsx>{`

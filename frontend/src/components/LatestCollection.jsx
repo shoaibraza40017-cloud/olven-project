@@ -72,7 +72,7 @@ const LatestCollection = () => {
   }, [products, topwearCategory, bottomwearCategory, imageCategory]);
 
   /* =========================
-     IMAGE CATEGORIES
+     IMAGE CATEGORIES (CIRCLE DESIGN)
   ========================= */
 
   const categories = [
@@ -81,35 +81,39 @@ const LatestCollection = () => {
     { name: "Hoodie", image: assets.p_img36 },
     { name: "Cargo", image: assets.joggers_image },
     { name: "Boxer", image: assets.p_img48 },
+    { name: "Perfume", image: assets.p_img27 || "https://via.placeholder.com/150" }, // Add your perfume image
+    { name: "Jeans", image: assets.p_img36 || "https://via.placeholder.com/150" }, // Add your jeans image
   ];
 
   return (
     <section className="w-full bg-white">
 
-      {/* ================= SHOP BY CATEGORY ================= */}
+      {/* ================= SHOP BY CATEGORY (CIRCLE DESIGN) ================= */}
       <div className="px-4 md:px-10 py-10">
         <h2 className="text-2xl font-bold mb-6 text-center md:text-left">
           SHOP BY CATEGORY
         </h2>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-6 md:gap-8">
           {categories.map((cat, i) => (
             <div
               key={i}
               onClick={() => handleImageCategoryClick(cat.name)}
-              className="relative h-[180px] sm:h-[220px] md:h-[260px]
-              overflow-hidden cursor-pointer group"
+              className="flex flex-col items-center group cursor-pointer"
             >
-              <img
-                src={cat.image}
-                alt={cat.name}
-                className="w-full h-full object-cover
-                transition-transform duration-500 group-hover:scale-105"
-              />
-
-              <div className="absolute inset-0 bg-black/40"></div>
-
-              <span className="absolute bottom-3 left-3 text-white font-semibold text-sm">
+              {/* Circle Image Container */}
+              <div className="relative w-24 h-24 md:w-28 md:h-28 lg:w-32 lg:h-32 rounded-full overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 shadow-md group-hover:shadow-xl transition-all duration-300 group-hover:scale-105">
+                <img
+                  src={cat.image}
+                  alt={cat.name}
+                  className="w-full h-full object-cover"
+                />
+                {/* Optional overlay on hover */}
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-300"></div>
+              </div>
+              
+              {/* Category Name */}
+              <span className="mt-3 text-sm font-semibold text-gray-700 group-hover:text-black transition-colors duration-300">
                 {cat.name}
               </span>
             </div>
@@ -118,7 +122,7 @@ const LatestCollection = () => {
       </div>
 
       {/* ================= FILTER BAR ================= */}
-      <div
+      {/* <div
         ref={categoryRef}
         className="sticky top-[72px] z-20 bg-white border-y px-4 md:px-10 py-4 flex gap-3 overflow-x-auto"
       >
@@ -151,7 +155,7 @@ const LatestCollection = () => {
             {cat}
           </button>
         ))}
-      </div>
+      </div> */}
 
       {/* ================= PRODUCTS ================= */}
       <div className="px-3 sm:px-6 md:px-10 py-10">
