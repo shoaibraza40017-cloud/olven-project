@@ -22,6 +22,7 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [searchExpanded, setSearchExpanded] = useState(false);
   const [hoveredProfile, setHoveredProfile] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   const {
     setShowSearch,
@@ -70,7 +71,7 @@ const Navbar = () => {
   };
 
   const mobileMenuVariants = {
-    hidden: { x: "100%" },
+    hidden: { x: "-100%" },
     visible: { 
       x: 0,
       transition: {
@@ -80,7 +81,7 @@ const Navbar = () => {
       }
     },
     exit: { 
-      x: "100%",
+      x: "-100%",
       transition: {
         type: "spring",
         stiffness: 300,
@@ -146,20 +147,260 @@ const Navbar = () => {
     }
   };
 
+  const handleMobileSearchClick = () => {
+    setMobileSearchOpen(true);
+    setShowSearch(true);
+  };
+
   return (
     <>
       <motion.header
         variants={navbarVariants}
         initial="initial"
         animate="animate"
-        className={`fixed top-0 left-0 w-full bg-[#84B179] backdrop-blur-md z-50 transition-all duration-300 ${
+        className={`fixed top-0 left-0 w-full bg-gray-200 backdrop-blur-md z-50 transition-all duration-300 ${
           scrolled ? "shadow-lg" : "shadow-none"
         }`}
       >
-        <div className="max-w-[1400px] mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 py-2 sm:py-3">
-          {/* ================= LEFT SECTION ================= */}
-          <div className="flex items-center gap-4 sm:gap-6 lg:gap-10">
-            {/* Logo with animation */}
+        {/* Desktop Layout */}
+        <div className="hidden lg:block">
+          <div className="max-w-[1400px] mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 py-2 sm:py-3">
+            {/* LEFT - Logo */}
+            <div className="flex items-center justify-center">
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Link to="/" className="block">
+                  <img
+                    src={assets.navbar_logo}
+                    alt="DudeDice"
+                    className="h-8 sm:h-10 object-contain"
+                  />
+                </Link>
+              </motion.div>
+            </div>
+
+            {/* CENTER - Search */}
+            <motion.div 
+              className="flex-1 max-w-md mx-4 lg:mx-8"
+              animate={{ scale: searchExpanded ? 1.02 : 1 }}
+              transition={{ type: "spring", stiffness: 400 }}
+            >
+              <div 
+                className={`w-full bg-gray-100 rounded-full flex items-center px-4 py-2 transition-all duration-300 ${
+                  searchExpanded ? "ring-2 ring-green-600 shadow-lg" : ""
+                }`}
+              >
+                <motion.div
+                  animate={{ rotate: searchExpanded ? 90 : 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <FaSearch className="w-4 h-4 text-gray-500 mr-2" />
+                </motion.div>
+
+                <input
+                  type="text"
+                  placeholder="Search for products, brands and more"
+                  className="bg-transparent outline-none w-full text-sm placeholder-gray-400"
+                  onFocus={() => {
+                    setShowSearch(true);
+                    setSearchExpanded(true);
+                  }}
+                  onBlur={() => setSearchExpanded(false)}
+                />
+
+                <AnimatePresence>
+                  {searchExpanded && (
+                    <motion.kbd
+                      initial={{ opacity: 0, x: 10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 10 }}
+                      className="hidden sm:inline-block text-xs bg-gray-200 px-2 py-1 rounded"
+                    >
+                      ↵
+                    </motion.kbd>
+                  )}
+                </AnimatePresence>
+              </div>
+            </motion.div>
+
+            {/* RIGHT - Icons */}
+            <div className="flex items-center gap-3 sm:gap-5 lg:gap-6">
+              {/* Profile */}
+              <motion.div
+                variants={iconVariants}
+                initial="initial"
+                whileHover="hover"
+                whileTap="tap"
+                className="relative group"
+                onHoverStart={() => setHoveredProfile(true)}
+                onHoverEnd={() => setHoveredProfile(false)}
+              >
+                <button
+                  onClick={() => token || navigate("/login")}
+                  className="flex items-center justify-center cursor-pointer"
+                >
+                  <div className="relative">
+                    <FaUser size={18} className="text-gray-900 group-hover:text-black transition-colors" />
+                    {token && (
+                      <motion.span
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        className="absolute -top-1 -right-1 w-2 h-2 bg-black rounded-full"
+                      />
+                    )}
+                  </div>
+                </button>
+
+                <AnimatePresence>
+                  {token && hoveredProfile && (
+                    <motion.div
+                      variants={profileMenuVariants}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                      className="absolute top-12 right-0 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden min-w-[180px] z-50"
+                    >
+                      <div className="bg-[#84B179] p-3 text-gray-50">
+                        <p className="text-sm font-semibold">My Account</p>
+                      </div>
+                      <div className="py-2">
+                        <motion.button
+                          whileHover={{ x: 5, backgroundColor: "#f3f4f6" }}
+                          className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 transition-colors"
+                          onClick={() => navigate("/orders")}
+                        >
+                          <FaThLarge className="text-gray-800" size={14} />
+                          My Orders
+                        </motion.button>
+                        <motion.button
+                          whileHover={{ x: 5, backgroundColor: "#f3f4f6" }}
+                          className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 transition-colors"
+                          onClick={() => navigate("/wishlist")}
+                        >
+                          <FaHeart className="text-gray-800" size={14} />
+                          Wishlist
+                        </motion.button>
+                        <motion.button
+                          whileHover={{ x: 5, backgroundColor: "#fef2f2" }}
+                          className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 text-[#84B179] transition-colors"
+                          onClick={logout}
+                        >
+                          <span className="text-lg">↪</span>
+                          Logout
+                        </motion.button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+
+              {/* Wishlist */}
+              <motion.div
+                variants={iconVariants}
+                initial="initial"
+                whileHover="hover"
+                whileTap="tap"
+              >
+                <Link to="/wishlist" className="flex items-center relative group">
+                  <div className="relative">
+                    <FaHeart size={18} className="text-black group-hover:text-black transition-colors" />
+                    <AnimatePresence>
+                      {wishlistItems?.length > 0 && (
+                        <motion.span
+                          variants={badgeVariants}
+                          initial="initial"
+                          animate="animate"
+                          exit="initial"
+                          className="absolute -top-2 -right-2 bg-pink-50 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center shadow-lg"
+                        >
+                          {wishlistItems.length}
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </Link>
+              </motion.div>
+
+              {/* Cart */}
+              <motion.div
+                variants={iconVariants}
+                initial="initial"
+                whileHover="hover"
+                whileTap="tap"
+              >
+                <Link to="/cart" className="flex justify-center items-center relative group">
+                  <div className="relative group-hover:text-black">
+                    <img 
+                      src={assets.cart_icon} 
+                      className="w-4 sm:w-5 filter group-hover:text-black transition-all" 
+                      alt="cart" 
+                    />
+                    <AnimatePresence>
+                      {getCartCount() > 0 && (
+                        <motion.span
+                          variants={badgeVariants}
+                          initial="initial"
+                          animate="animate"
+                          exit="initial"
+                          className="absolute -top-2 -right-2 bg-pink-50 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center shadow-lg"
+                        >
+                          {getCartCount()}
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </Link>
+              </motion.div>
+            </div>
+          </div>
+
+          {/* Desktop Navigation Links */}
+          <nav className="flex items-center justify-center gap-5 xl:gap-7 pb-2">
+            {navLinks.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={({ isActive }) =>
+                  `relative group px-1 py-2 text-sm font-semibold tracking-wide transition-colors ${
+                    isActive ? "text-black" : "text-black hover:text-black"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span className="relative z-10">{link.name}</span>
+                    <motion.span
+                      initial={{ width: 0 }}
+                      animate={{ width: isActive ? "100%" : 0 }}
+                      whileHover={{ width: "100%" }}
+                      transition={{ duration: 0.3 }}
+                      className="absolute bottom-0 left-0 h-0.5 bg-black"
+                    />
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+
+        {/* Mobile Layout */}
+        <div className="lg:hidden">
+          <div className="flex items-center justify-between px-4 py-2">
+            {/* LEFT - Menu Button */}
+            <motion.button
+              variants={iconVariants}
+              initial="initial"
+              whileHover="hover"
+              whileTap="tap"
+              onClick={() => setVisible(true)}
+              className="p-2 hover:bg-white rounded-full transition-colors"
+            >
+              <FaBars size={20} className="text-black" />
+            </motion.button>
+
+            {/* CENTER - Logo */}
             <motion.div
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -168,219 +409,38 @@ const Navbar = () => {
                 <img
                   src={assets.navbar_logo}
                   alt="DudeDice"
-                  className="h-8 sm:h-10 object-contain"
+                  className="h-8 object-contain"
                 />
               </Link>
             </motion.div>
 
-            {/* Desktop Navigation Links */}
-            <nav className="hidden lg:flex items-center gap-5 xl:gap-7">
-              {navLinks.map((link) => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  className={({ isActive }) =>
-                    `relative group px-1 py-2 text-sm font-semibold tracking-wide transition-colors ${
-                      isActive
-                        ? "text-white"
-                        : "text-black hover:text-white"
-                    }`
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <span className="relative z-10">{link.name}</span>
-                      
-                      {/* Animated underline */}
-                      <motion.span
-                        initial={{ width: 0 }}
-                        animate={{ width: isActive ? "100%" : 0 }}
-                        whileHover={{ width: "100%" }}
-                        transition={{ duration: 0.3 }}
-                        className="absolute bottom-0 left-0 h-0.5 bg-white"
-                      />
-                    </>
-                  )}
-                </NavLink>
-              ))}
-            </nav>
-          </div>
+            {/* RIGHT - Search & Cart Icons */}
+            <div className="flex items-center gap-4">
+              {/* Search Icon */}
+              <motion.button
+                variants={iconVariants}
+                initial="initial"
+                whileHover="hover"
+                whileTap="tap"
+                onClick={handleMobileSearchClick}
+                className="p-2 hover:bg-white rounded-full transition-colors"
+              >
+                <FaSearch size={18} className="text-gray-900" />
+              </motion.button>
 
-          {/* ================= CENTER SEARCH ================= */}
-          <motion.div 
-            className="hidden md:block flex-1 max-w-md mx-4 lg:mx-8"
-            animate={{ scale: searchExpanded ? 1.02 : 1 }}
-            transition={{ type: "spring", stiffness: 400 }}
-          >
-            <div 
-              className={`w-full bg-gray-100 rounded-full flex items-center px-4 py-2 transition-all duration-300 ${
-                searchExpanded ? "ring-2 ring-green-600 shadow-lg" : ""
-              }`}
-            >
+              {/* Cart Icon */}
               <motion.div
-                animate={{ rotate: searchExpanded ? 90 : 0 }}
-                transition={{ duration: 0.3 }}
+                variants={iconVariants}
+                initial="initial"
+                whileHover="hover"
+                whileTap="tap"
               >
-                <FaSearch className="w-4 h-4 text-gray-500 mr-2" />
-              </motion.div>
-
-              <input
-                type="text"
-                placeholder="Search for products, brands and more"
-                className="bg-transparent outline-none w-full text-sm placeholder-gray-400"
-                onFocus={() => {
-                  setShowSearch(true);
-                  setSearchExpanded(true);
-                }}
-                onBlur={() => setSearchExpanded(false)}
-              />
-
-              {/* Search hint tooltip */}
-              <AnimatePresence>
-                {searchExpanded && (
-                  <motion.kbd
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 10 }}
-                    className="hidden sm:inline-block text-xs bg-gray-200 px-2 py-1 rounded"
-                  >
-                    ↵
-                  </motion.kbd>
-                )}
-              </AnimatePresence>
-            </div>
-          </motion.div>
-
-          {/* ================= RIGHT ICONS ================= */}
-          <div className="flex items-center gap-3 sm:gap-5 lg:gap-6">
-            {/* PROFILE */}
-            <motion.div
-              variants={iconVariants}
-              initial="initial"
-              whileHover="hover"
-              whileTap="tap"
-              className="relative group"
-              onHoverStart={() => setHoveredProfile(true)}
-              onHoverEnd={() => setHoveredProfile(false)}
-            >
-              <button
-                onClick={() => token || navigate("/login")}
-                className="flex flex-col items-center cursor-pointer"
-              >
-                <div className="relative">
-                  <FaUser size={18} className="text-gray-900 group-hover:text-black transition-colors" />
-                  
-                  {/* Active indicator dot for logged in users */}
-                  {token && (
-                    <motion.span
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      className="absolute -top-1 -right-1 w-2 h-2 bg-black rounded-full"
-                    />
-                  )}
-                </div>
-                <span className="text-[10px] sm:text-xs mt-1 text-gray-900 group-hover:text-black transition-colors">
-                  Profile
-                </span>
-              </button>
-
-              {/* Profile Dropdown for Desktop */}
-              <AnimatePresence>
-                {token && hoveredProfile && (
-                  <motion.div
-                    variants={profileMenuVariants}
-                    initial="hidden"
-                    animate="visible"
-                    exit="exit"
-                    className="absolute top-12 right-0 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden min-w-[180px] z-50"
-                  >
-                    {/* Header */}
-                    <div className="bg-[#84B179] p-3 text-gray-50">
-                      <p className="text-sm font-semibold">My Account</p>
-                    </div>
-
-                    {/* Menu Items */}
-                    <div className="py-2">
-                      <motion.button
-                        whileHover={{ x: 5, backgroundColor: "#f3f4f6" }}
-                        className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 transition-colors"
-                        onClick={() => navigate("/orders")}
-                      >
-                        <FaThLarge className="text-gray-800" size={14} />
-                        My Orders
-                      </motion.button>
-
-                      <motion.button
-                        whileHover={{ x: 5, backgroundColor: "#f3f4f6" }}
-                        className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 transition-colors"
-                        onClick={() => navigate("/wishlist")}
-                      >
-                        <FaHeart className="text-gray-800" size={14} />
-                        Wishlist
-                      </motion.button>
-
-                      <motion.button
-                        whileHover={{ x: 5, backgroundColor: "#fef2f2" }}
-                        className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 text-[#84B179] transition-colors"
-                        onClick={logout}
-                      >
-                        <span className="text-lg">↪</span>
-                        Logout
-                      </motion.button>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
-
-            {/* WISHLIST */}
-            <motion.div
-              variants={iconVariants}
-              initial="initial"
-              whileHover="hover"
-              whileTap="tap"
-            >
-              <Link to="/wishlist" className="flex flex-col items-center relative group">
-                <div className="relative">
-                  <FaHeart size={18} className="text-black group-hover:text-black transition-colors" />
-                  
-                  {/* Wishlist Badge */}
-                  <AnimatePresence>
-                    {wishlistItems?.length > 0 && (
-                      <motion.span
-                        variants={badgeVariants}
-                        initial="initial"
-                        animate="animate"
-                        exit="initial"
-                        className="absolute -top-2 -right-2 bg-pink-50 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center shadow-lg"
-                      >
-                        {wishlistItems.length}
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </div>
-                <span className="text-[10px] sm:text-xs mt-1 text-black group-hover:text-black transition-colors">
-                  Wishlist
-                </span>
-              </Link>
-            </motion.div>
-
-            {/* BAG */}
-            <motion.div
-              variants={iconVariants}
-              initial="initial"
-              whileHover="hover"
-              whileTap="tap"
-            >
-              <Link to="/cart" className="flex flex-col items-center relative group">
-                <div className="relative group-hover:text-black">
+                <Link to="/cart" className="relative block p-2 hover:bg-white rounded-full transition-colors">
                   <img 
                     src={assets.cart_icon} 
-                    className="w-4 sm:w-5 filter group-hover:text-black transition-all" 
+                    className="w-4" 
                     alt="cart" 
                   />
-                  
-                  {/* Cart Badge */}
                   <AnimatePresence>
                     {getCartCount() > 0 && (
                       <motion.span
@@ -388,64 +448,69 @@ const Navbar = () => {
                         initial="initial"
                         animate="animate"
                         exit="initial"
-                        className="absolute -top-2 -right-2 bg-pink-50 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center shadow-lg"
+                        className="absolute -top-1 -right-1 bg-pink-50 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center shadow-lg"
                       >
                         {getCartCount()}
                       </motion.span>
                     )}
                   </AnimatePresence>
-                </div>
-                <span className="text-[10px] sm:text-xs mt-1 text-black group-hover:text-black transition-colors">
-                  Bag
-                </span>
-              </Link>
-            </motion.div>
-
-            {/* MOBILE MENU BUTTON */}
-            <motion.button
-              variants={iconVariants}
-              initial="initial"
-              whileHover="hover"
-              whileTap="tap"
-              onClick={() => setVisible(true)}
-              className="lg:hidden ml-1 sm:ml-2 p-2 hover:bg-[#84B179] rounded-full transition-colors"
-            >
-              <FaBars size={18} className="text-black" />
-            </motion.button>
+                </Link>
+              </motion.div>
+            </div>
           </div>
         </div>
-
-        {/* Mobile Search Bar (visible only on mobile) */}
-        <AnimatePresence>
-          {!searchExpanded && (
-            <motion.div 
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="md:hidden px-4 pb-3"
-            >
-              <div className="bg-gray-100 rounded-full flex items-center px-4 py-2">
-                <FaSearch className="w-4 h-4 text-gray-500 mr-2" />
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  className="bg-transparent outline-none w-full text-sm"
-                  onFocus={() => setShowSearch(true)}
-                />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </motion.header>
 
-      {/* ========================= */}
-      {/* MOBILE DRAWER */}
-      {/* ========================= */}
+      {/* Mobile Search Modal */}
+      <AnimatePresence>
+        {mobileSearchOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => {
+                setMobileSearchOpen(false);
+                setShowSearch(false);
+              }}
+              className="fixed inset-0 bg-black/50 z-50"
+            />
+            <motion.div
+              initial={{ y: -100, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -100, opacity: 0 }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              className="fixed top-0 left-0 right-0 bg-white z-50 p-4 shadow-lg rounded-b-2xl"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex-1 bg-gray-100 rounded-full flex items-center px-4 py-3">
+                  <FaSearch className="w-4 h-4 text-gray-500 mr-2" />
+                  <input
+                    type="text"
+                    placeholder="Search for products, brands and more"
+                    className="bg-transparent outline-none w-full text-sm placeholder-gray-400"
+                    autoFocus
+                  />
+                </div>
+                <button
+                  onClick={() => {
+                    setMobileSearchOpen(false);
+                    setShowSearch(false);
+                  }}
+                  className="px-3 py-2 text-sm font-medium text-gray-600"
+                >
+                  Cancel
+                </button>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
+      {/* Mobile Menu Drawer - Left Side with Profile inside */}
       <AnimatePresence>
         {visible && (
           <>
-            {/* Backdrop */}
             <motion.div
               variants={backdropVariants}
               initial="hidden"
@@ -455,15 +520,13 @@ const Navbar = () => {
               className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm"
             />
 
-            {/* Mobile Menu */}
             <motion.div
               variants={mobileMenuVariants}
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="fixed top-0 right-0 h-full w-[85%] max-w-sm bg-[#84B179] z-50 shadow-2xl"
+              className="fixed top-0 left-0 h-full w-[85%] max-w-sm bg-white z-50 shadow-2xl"
             >
-              {/* Menu Header */}
               <div className="bg-black p-6 text-white">
                 <div className="flex justify-between items-center mb-4">
                   <motion.img
@@ -484,7 +547,6 @@ const Navbar = () => {
                   </motion.button>
                 </div>
                 
-                {/* User Info if logged in */}
                 {token && (
                   <motion.div
                     initial={{ y: 10, opacity: 0 }}
@@ -503,12 +565,12 @@ const Navbar = () => {
                 )}
               </div>
 
-              {/* Navigation Links */}
               <nav className="flex flex-col p-4">
+                {/* Navigation Links */}
                 {navLinks.map((link, index) => (
                   <motion.div
                     key={link.to}
-                    initial={{ x: 20, opacity: 0 }}
+                    initial={{ x: -20, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
                     transition={{ delay: 0.1 * (index + 1) }}
                   >
@@ -517,27 +579,25 @@ const Navbar = () => {
                       onClick={() => setVisible(false)}
                       className={({ isActive }) =>
                         `flex items-center gap-4 py-4 px-3 rounded-xl transition-all ${
-                          isActive
-                            ? "bg-gray-100 text-gray-900"
-                            : "hover:bg-white"
+                          isActive ? "bg-gray-100 text-gray-900" : "hover:bg-gray-50"
                         }`
                       }
                     >
-                      <link.icon className={({ isActive }) => 
-                        `text-lg ${isActive ? "text-white" : "text-black"}`
-                      } />
+                      <link.icon className="text-lg text-black" />
                       <span className="font-medium">{link.name}</span>
                     </NavLink>
                   </motion.div>
                 ))}
 
-                {/* Auth Links */}
+                {/* Profile Section in Mobile Menu */}
                 <motion.div
-                  initial={{ x: 20, opacity: 0 }}
+                  initial={{ x: -20, opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
                   transition={{ delay: 0.5 }}
                   className="mt-4 pt-4 border-t border-gray-200"
                 >
+                  <div className="text-xs text-gray-400 px-3 py-2">ACCOUNT</div>
+                  
                   {!token ? (
                     <motion.button
                       whileHover={{ scale: 1.02, x: 5 }}
@@ -548,7 +608,7 @@ const Navbar = () => {
                       }}
                       className="w-full flex items-center gap-4 py-4 px-3 rounded-xl hover:bg-gray-50"
                     >
-                      <FaUser className="text-gray-900" />
+                      <FaUser className="text-black text-lg" />
                       <span className="font-medium">Login / Sign Up</span>
                     </motion.button>
                   ) : (
@@ -562,10 +622,10 @@ const Navbar = () => {
                         }}
                         className="w-full flex items-center gap-4 py-4 px-3 rounded-xl hover:bg-gray-50"
                       >
-                        <FaThLarge className="text-gray-900" />
+                        <FaThLarge className="text-black text-lg" />
                         <span className="font-medium">My Orders</span>
                       </motion.button>
-
+                      
                       <motion.button
                         whileHover={{ scale: 1.02, x: 5 }}
                         whileTap={{ scale: 0.98 }}
@@ -575,18 +635,18 @@ const Navbar = () => {
                         }}
                         className="w-full flex items-center gap-4 py-4 px-3 rounded-xl hover:bg-gray-50"
                       >
-                        <FaHeart className="text-gray-900" />
+                        <FaHeart className="text-black text-lg" />
                         <span className="font-medium">Wishlist</span>
                       </motion.button>
-
+                      
                       <motion.button
-                        whileHover={{ scale: 1.02, x: 5, color: "#ef4444" }}
+                        whileHover={{ scale: 1.02, x: 5 }}
                         whileTap={{ scale: 0.98 }}
                         onClick={() => {
                           logout();
                           setVisible(false);
                         }}
-                        className="w-full flex items-center gap-4 py-4 px-3 rounded-xl hover:bg-red-50 text-gray-900 mt-2"
+                        className="w-full flex items-center gap-4 py-4 px-3 rounded-xl hover:bg-red-50 text-black mt-1"
                       >
                         <span className="text-lg">↪</span>
                         <span className="font-medium">Logout</span>
@@ -596,7 +656,6 @@ const Navbar = () => {
                 </motion.div>
               </nav>
 
-              {/* Footer */}
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -607,16 +666,13 @@ const Navbar = () => {
               </motion.div>
             </motion.div>
           </>
-        )} 
+        )}
       </AnimatePresence>
 
       <style jsx>{`
-        /* Hide scrollbar for mobile menu */
         .overflow-hidden {
           overflow: hidden;
         }
-        
-        /* Custom backdrop blur */
         .backdrop-blur-sm {
           backdrop-filter: blur(4px);
         }

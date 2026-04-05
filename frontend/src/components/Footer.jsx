@@ -1,36 +1,36 @@
 import React from "react";
-import { FaFacebookF, FaTwitter, FaLinkedinIn, FaGoogle} from "react-icons/fa";
+import { FaFacebookF, FaTwitter, FaLinkedinIn, FaInstagram} from "react-icons/fa";
 import { assets } from "../assets/assets";
 import { Link } from "react-router-dom";
 import { FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaWhatsapp } from "react-icons/fa";
 
 const Footer = () => {
   return (
-    <footer className="bg-[#84B179] text-black pt-10 px-4 sm:px-[5vw] md:px-[7vw] lg:px-[8vw]">
+    <footer className="bg-black text-white pt-10 px-4 sm:px-[5vw] md:px-[7vw] lg:px-[8vw]">
       <div className=" grid lg:grid-cols-4 sm:grid-cols-2 grid-cols-1 gap-8">
         {/* Left - Brand Section */}
         <div>
           <h2 className="text-4xl font-bold flex items-center gap-2">
-          <Link to='/'><img className='h-10 md:h-12 w-[120px] md:w-full' src={assets.navbar_logo}/></Link>
+          <Link to='/'><img className='h-10 md:h-12 w-[120px] md:w-full' src={assets.footer_side}/></Link>
           </h2>
-          <p className=" text-lg sm:text-sm xl:text-lg text-black mt-2">
+          <p className=" text-lg sm:text-sm xl:text-lg text-white mt-2">
             Dudedice is a premium menswear brand rooted in craftsmanship and originality.
             We design and manufacture every piece in-house, ensuring top-tier quality and attention to detail. 
             <br /> <b>By Arif Qalbi</b>
           </p>
           <h3 className="text-lg font-semibold mt-4">Follow Us</h3>
           <div className="flex gap-3 mt-2">
-            <a href="#" className="p-2 bg-white rounded-full"><FaFacebookF /></a>
-            <a href="#" className="p-2 bg-white rounded-full"><FaTwitter /></a>
-            <a href="#" className="p-2 bg-white rounded-full"><FaLinkedinIn /></a>
-            <a href="#" className="p-2 bg-white rounded-full"><FaGoogle /></a>
+            <a href="#" className="p-2 text-black bg-white rounded-full"><FaFacebookF /></a>
+            <a href="#" className="p-2 text-black bg-white rounded-full"><FaTwitter /></a>
+            <a href="#" className="p-2 text-black bg-white rounded-full"><FaLinkedinIn /></a>
+            <a href="#" className="p-2 text-black bg-white rounded-full"><FaInstagram /></a>
           </div>
         </div>
 
         {/* Middle - Information Links */}
         <div className=" flex flex-col lg:items-center ">
           <h3 className="text-lg font-semibold">INFORMATION</h3>
-          <ul className="mt-3 text-black text-lg space-y-1">
+          <ul className="mt-3 text-white text-lg space-y-1">
             <li><a href="/" >Home</a></li>
             <li><a href="/about">About Us</a></li>
             <li><a href="/collection">Collections</a></li>
@@ -41,27 +41,27 @@ const Footer = () => {
 
         {/* Contact Info */}
         <div className="flex flex-col lg:items-center">
-  <h3 className="text-lg font-semibold text-black">CONTACT INFO</h3>
+  <h3 className="text-lg font-semibold text-white">CONTACT INFO</h3>
 
   <ul className="mt-4 space-y-3 text-lg text-gray-black">
     
-    <li className="flex items-center gap-3 text-lg hover:text-black transition">
-      <FaPhoneAlt className="text-black" />
+    <li className="flex items-center gap-3 text-lg hover:text-white transition">
+      <FaPhoneAlt className="text-white" />
       +91 90763 51320
     </li>
 
     <li className="flex items-center gap-3 text-lg hover:text-blck transition">
-      <FaEnvelope className="text-black" />
-      DudeDice25@gmail.com
+      <FaEnvelope className="text-white" />
+      dudedice25@gmail.com
     </li>
 
-    <li className="flex items-center gap-3 text-lg hover:text-black transition">
-      <FaMapMarkerAlt className="text-black" />
+    <li className="flex items-center gap-3 text-lg hover:text-white transition">
+      <FaMapMarkerAlt className="text-white" />
       Sion, Mumbai, Maharashtra, India
     </li>
 
-    <li className="flex items-center gap-3 text-lg hover:text-black transition">
-      <FaWhatsapp className="text-black" />
+    <li className="flex items-center gap-3 text-lg hover:text-white transition">
+      <FaWhatsapp className="text-white" />
       +91 90763 51320
     </li>
 

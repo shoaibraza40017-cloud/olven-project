@@ -8,28 +8,28 @@ import { BsGlobe } from "react-icons/bs";
 
 const contactInfo = [
   {
-    icon: <MapPin className="text-[#79aa68]" />,
+    icon: <MapPin className="text-white" />,
     title: "Visit Us",
-    detail: "Sanghvi Evana, Lower Parel, Mumbai - 400013",
+    detail: "Sion, Mumbai, Maharashtra, India",
     subDetail: "Monday - Friday: 9AM - 8PM",
     style: "bg-gradient-to-br from-gray-900 to-black text-white",
   },
   {
-    icon: <Phone className="text-[#79aa68]" />,
+    icon: <Phone className="text-white" />,
     title: "Call Us",
-    detail: "+91 82912 36645",
-    subDetail: "Toll Free: 1800-123-4567",
+    detail: "+91 90763 51320",
+    subDetail: "Toll Free: +91 90763 51320",
     style: "bg-white text-gray-800 border-2 border-gray-100",
   },
   {
-    icon: <Mail className="text-[#79aa68]" />,
+    icon: <Mail className="text-black" />,
     title: "Email Us",
-    detail: "support@dudedice.com",
-    subDetail: "careers@dudedice.com",
+    detail: "dudedice25@gmail.com",
+    subDetail: "dudedice25@gmail.com",
     style: "bg-gradient-to-br from-gray-900 to-black text-white",
   },
   {
-    icon: <BsGlobe className="text-[#79aa68]" />,
+    icon: <BsGlobe className="text-black" />,
     title: "Website",
     detail: "www.dudedice.com",
     subDetail: "Online Support 24/7",
@@ -125,11 +125,11 @@ const Contact = () => {
 
         {/* Hero Content */}
         <div className="absolute inset-0 flex flex-col items-center justify-center text-white px-4">
-          <span className="text-[#79aa68] font-semibold text-sm sm:text-base uppercase tracking-wider mb-2">
+          <span className="text-[#fff] font-semibold text-sm sm:text-base uppercase tracking-wider mb-2">
             Get in Touch
           </span>
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-center mb-4">
-            Contact <span className="text-[#79aa68]">Us</span>
+            Contact <span className="text-gray-400">Us</span>
           </h1>
           <p className="text-sm sm:text-base md:text-lg text-gray-200 max-w-2xl text-center">
             We'd love to hear from you. Send us a message and we'll respond as soon as possible.
@@ -151,7 +151,7 @@ const Contact = () => {
                 <div className="flex items-start gap-4">
                   <div className="p-3 bg-white/10 rounded-xl group-hover:scale-110 transition-transform duration-300">
                     {React.cloneElement(info.icon, { 
-                      className: "w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-[#79aa68]" 
+                      className: "w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-gray-500" 
                     })}
                   </div>
                   <div className="flex-1">
@@ -192,14 +192,14 @@ const Contact = () => {
               <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 bg-white/95 backdrop-blur-sm rounded-xl p-4 sm:p-5 shadow-xl z-20">
                 <div className="flex items-start gap-3">
                   <div className="p-2 bg-[#79aa68]/10 rounded-lg">
-                    <MapPin className="w-5 h-5 text-[#79aa68]" />
+                    <MapPin className="w-5 h-5 text-white" />
                   </div>
                   <div>
                     <h4 className="font-semibold text-gray-900 text-sm sm:text-base">Visit Our Store</h4>
                     <p className="text-xs sm:text-sm text-gray-600 mt-1">
                       Sanghvi Evana, Lower Parel, Mumbai - 400013
                     </p>
-                    <p className="text-xs text-[#79aa68] mt-2 font-medium flex items-center gap-1">
+                    <p className="text-xs text-[#fff] mt-2 font-medium flex items-center gap-1">
                       <Clock className="w-3 h-3" /> Open today: 9AM - 8PM
                     </p>
                   </div>
@@ -210,11 +210,11 @@ const Contact = () => {
             {/* Stats Section */}
             <div className="grid grid-cols-2 gap-4 sm:gap-6">
               <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-lg text-center hover:shadow-xl transition-shadow">
-                <p className="text-2xl sm:text-3xl font-bold text-[#79aa68]">24/7</p>
+                <p className="text-2xl sm:text-3xl font-bold text-[#000]">24/7</p>
                 <p className="text-xs sm:text-sm text-gray-600 mt-1">Support Available</p>
               </div>
               <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-lg text-center hover:shadow-xl transition-shadow">
-                <p className="text-2xl sm:text-3xl font-bold text-[#79aa68]">15min</p>
+                <p className="text-2xl sm:text-3xl font-bold text-[#000]">15min</p>
                 <p className="text-xs sm:text-sm text-gray-600 mt-1">Average Response</p>
               </div>
             </div>
@@ -261,9 +261,9 @@ const Contact = () => {
                     onChange={handleChange}
                     required
                     className="w-full px-4 py-3 sm:py-3.5 border border-gray-200 rounded-xl 
-                      focus:ring-2 focus:ring-[#79aa68] focus:border-transparent
+                      focus:ring-2 focus:ring-[#000] focus:border-transparent
                       transition-all duration-200 text-sm sm:text-base
-                      hover:border-[#79aa68]/50"
+                      hover:border-[#000]/50"
                     placeholder="John Doe"
                   />
                 </div>
@@ -278,9 +278,9 @@ const Contact = () => {
                     onChange={handleChange}
                     required
                     className="w-full px-4 py-3 sm:py-3.5 border border-gray-200 rounded-xl 
-                      focus:ring-2 focus:ring-[#79aa68] focus:border-transparent
+                      focus:ring-2 focus:ring-[#000] focus:border-transparent
                       transition-all duration-200 text-sm sm:text-base
-                      hover:border-[#79aa68]/50"
+                      hover:border-[#000]/50"
                     placeholder="john@example.com"
                   />
                 </div>
@@ -297,9 +297,9 @@ const Contact = () => {
                   onChange={handleChange}
                   required
                   className="w-full px-4 py-3 sm:py-3.5 border border-gray-200 rounded-xl 
-                    focus:ring-2 focus:ring-[#79aa68] focus:border-transparent
+                    focus:ring-2 focus:ring-[#000] focus:border-transparent
                     transition-all duration-200 text-sm sm:text-base
-                    hover:border-[#79aa68]/50"
+                    hover:border-[#000]/50"
                   placeholder="+91 98765 43210"
                 />
               </div>
@@ -315,9 +315,9 @@ const Contact = () => {
                   required
                   rows="4"
                   className="w-full px-4 py-3 border border-gray-200 rounded-xl 
-                    focus:ring-2 focus:ring-[#79aa68] focus:border-transparent
+                    focus:ring-2 focus:ring-[#000] focus:border-transparent
                     transition-all duration-200 text-sm sm:text-base
-                    hover:border-[#79aa68]/50 resize-none"
+                    hover:border-[#000]/50 resize-none"
                   placeholder="Tell us how we can help you..."
                 />
               </div>
@@ -325,9 +325,9 @@ const Contact = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-gradient-to-r from-[#79aa68] to-[#8bbf7a] text-white 
+                className="w-full bg-black text-white 
                   py-3.5 sm:py-4 px-6 rounded-xl font-semibold text-sm sm:text-base
-                  hover:from-[#6b9659] hover:to-[#79aa68] transition-all duration-300
+                  hover:from-black hover:to-black transition-all duration-300
                   disabled:opacity-70 disabled:cursor-not-allowed
                   flex items-center justify-center gap-2 group
                   shadow-lg hover:shadow-xl"
