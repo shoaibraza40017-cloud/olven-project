@@ -98,10 +98,8 @@ app.use("/api/coupons", couponRouter);
 // app.use("/api/avish-orders", collaboratorOrderRoute);
 app.use("/api/admin", heroRoutes);
 app.use("/api/arif", AdminHeroArifBanner)
-// Routes
-// app.use("/api/contact", contactRoutes);
 
-// Test route
+
 app.get("/", (req, res) => {
   res.status(200).send("API Working properly 🚀");
 });
@@ -109,6 +107,4 @@ app.get("/", (req, res) => {
 
 app.listen(port, () => console.log("Server Started on PORT: " + port));
 
-
-// ✅ REQUIRED FOR VERCEL
 export default app;

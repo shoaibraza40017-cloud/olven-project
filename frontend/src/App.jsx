@@ -42,7 +42,7 @@ const App = () => {
 }, []);
 
   return (
-    // <div className=' px-4 sm:px-[5vw] md:px-[7vw] lg:px-[8vw]'>
+   
     <div className=' bg-gray-50'>
     <ToastContainer  
        position="top-right"

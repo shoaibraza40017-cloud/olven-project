@@ -45,7 +45,7 @@ const App = () => {
     <div className="h-screen overflow-hidden bg-gray-50">
       <ToastContainer />
 
-      {/* Navbar */}
+      
       <Navbar setToken={setToken} />
 
       {/* Body */}
