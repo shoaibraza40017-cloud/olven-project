@@ -4,8 +4,12 @@ import { FaLeaf, FaGem, FaLightbulb, FaQuoteRight, FaHeart, FaStar } from "react
 import { Link } from "react-router-dom";
 import { FaArrowRightLong } from "react-icons/fa6";
 import { motion } from "framer-motion";
+import heroVideo from "../assets/video/about.mp4"; // change path
+import { useNavigate } from "react-router-dom";
 
 const About = () => {
+  const navigate = useNavigate();
+
   // Animation variants
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -76,71 +80,68 @@ const About = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="bg-gradient-to-b from-gray-50 to-white text-gray-900 pt- sm:pt-20 overflow-hidden"
+      className="bg-gradient-to-b from-gray-50 to-white text-gray-900 pt-16 sm:pt-20 overflow-hidden"
     >
       {/* Hero Section */}
       <motion.section
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="relative min-h-[50vh] sm:min-h-[60vh] flex items-center justify-center bg-cover bg-center"
-        style={{ backgroundImage: `url(${assets.about_img_neww})` }}
+        className="relative h-[65vh] sm:h-[75vh] flex items-center justify-center overflow-hidden"
       >
-        {/* Animated Overlay */}
+        {/* BACKGROUND VIDEO */}
+        <video
+          src={heroVideo}
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute top-0 left-0 w-full h-full object-cover"
+        />
+
+        {/* DARK OVERLAY */}
         <motion.div 
           initial={{ opacity: 0 }}
           animate={{ opacity: 0.6 }}
           transition={{ duration: 1 }}
-          className="absolute inset-0 bg-gradient-to-r from-black/70 to-black/50"
-        ></motion.div>
-        
-        {/* Floating Elements */}
+          className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/50"
+        />
+
+        {/* FLOATING ICONS */}
         <motion.div
-          animate={{
-            y: [0, 20, 0],
-            rotate: [0, 5, -5, 0],
-          }}
-          transition={{
-            duration: 6,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-          className="absolute top-20 left-10 text-white/10 text-6xl hidden sm:block"
+          animate={{ y: [0, 20, 0], rotate: [0, 5, -5, 0] }}
+          transition={{ duration: 6, repeat: Infinity }}
+          className="absolute top-16 left-6 text-white/10 text-5xl hidden sm:block"
         >
           <FaStar />
         </motion.div>
 
         <motion.div
-          animate={{
-            y: [0, -20, 0],
-            rotate: [0, -5, 5, 0],
-          }}
-          transition={{
-            duration: 7,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-          className="absolute bottom-20 right-10 text-white/10 text-6xl hidden sm:block"
+          animate={{ y: [0, -20, 0], rotate: [0, -5, 5, 0] }}
+          transition={{ duration: 7, repeat: Infinity }}
+          className="absolute bottom-16 right-6 text-white/10 text-5xl hidden sm:block"
         >
           <FaHeart />
         </motion.div>
 
-        {/* Hero Content */}
+        {/* HERO CONTENT */}
         <motion.div 
           variants={heroTextVariants}
           initial="hidden"
           animate="visible"
           className="relative z-10 text-center text-white px-4 sm:px-6 max-w-4xl mx-auto"
         >
-          <motion.h1 
-            className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight"
-          >
-            Crafted with Passion, 
+          <motion.h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
+            Crafted with Passion,
             <motion.span 
               animate={{ 
-                textShadow: ["0 0 10px rgba(255,255,255,0.5)", "0 0 20px rgba(255,255,255,0.8)", "0 0 10px rgba(255,255,255,0.5)"]
+                textShadow: [
+                  "0 0 10px rgba(255,255,255,0.5)",
+                  "0 0 20px rgba(255,255,255,0.9)",
+                  "0 0 10px rgba(255,255,255,0.5)"
+                ]
               }}
               transition={{ duration: 2, repeat: Infinity }}
-              className="block text-black"
+              className="block text-white"
             >
               Worn with Confidence
             </motion.span>
@@ -150,16 +151,29 @@ const About = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="mt-3 sm:mt-4 text-sm sm:text-lg md:text-xl text-gray-200"
+            className="mt-3 sm:mt-4 text-base sm:text-lg md:text-xl text-gray-200"
           >
             Dudedice blends craftsmanship, culture, and confidence into every stitch.
           </motion.p>
 
-          {/* Animated Scroll Indicator */}
+          {/* SHOP NOW BUTTON */}
+          <motion.button
+            onClick={() => navigate("/collection")}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.8 }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="mt-5 sm:mt-6 px-6 py-2.5 sm:px-8 sm:py-3 bg-white text-black font-semibold rounded-full shadow-lg hover:bg-gray-200 transition"
+          >
+            Shop Now →
+          </motion.button>
+
+          {/* SCROLL INDICATOR */}
           <motion.div
             animate={{ y: [0, 10, 0] }}
             transition={{ duration: 1.5, repeat: Infinity }}
-            className="absolute bottom-[-100px] left-1/2 transform -translate-x-1/2 hidden sm:block"
+            className="absolute bottom-[-80px] left-1/2 -translate-x-1/2 hidden sm:block"
           >
             <div className="w-6 h-10 border-2 border-white rounded-full flex justify-center">
               <div className="w-1 h-2 bg-white rounded-full mt-2"></div>
@@ -186,7 +200,7 @@ const About = () => {
               initial={{ width: 0 }}
               whileInView={{ width: "100%" }}
               transition={{ duration: 0.8, delay: 0.3 }}
-              className="absolute -bottom-2 left-0 h-1 bg-[#84B179]"
+              className="absolute -bottom-2 left-0 h-1 bg-black"
             />
           </span>
         </motion.h2>
@@ -213,8 +227,6 @@ const About = () => {
                 className="absolute inset-0 bg-black"
               />
             </div>
-
-      
           </motion.div>
 
           {/* Text content */}
@@ -269,7 +281,7 @@ const About = () => {
               <motion.div
                 animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0, 0.5] }}
                 transition={{ duration: 2, repeat: Infinity }}
-                className="absolute inset-0 rounded-full border-2 border-[#81B179]"
+                className="absolute inset-0 rounded-full border-2 border-black"
               />
             </div>
 
@@ -277,7 +289,7 @@ const About = () => {
             <motion.div
               animate={{ rotate: [0, 10, -10, 0] }}
               transition={{ duration: 4, repeat: Infinity }}
-              className="absolute -top-2 -right-2 bg-[#81B179] text-white p-2 rounded-full shadow-lg"
+              className="absolute -top-2 -right-2 bg-black text-white p-2 rounded-full shadow-lg"
             >
               <FaQuoteRight className="text-xs sm:text-sm" />
             </motion.div>
@@ -330,12 +342,12 @@ const About = () => {
             initial={{ width: 0 }}
             whileInView={{ width: "100px" }}
             transition={{ duration: 1, delay: 0.5 }}
-            className="h-0.5 bg-[#84B179] mx-auto mt-4"
+            className="h-0.5 bg-black mx-auto mt-4"
           />
         </div>
       </motion.section>
 
-      {/* Values Section - Added for completeness */}
+      {/* Values Section */}
       <motion.section
         variants={containerVariants}
         initial="hidden"
@@ -350,7 +362,7 @@ const About = () => {
           Our Core Values
         </motion.h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 md:gap-8">
           {[
             {
               icon: FaGem,
@@ -377,9 +389,9 @@ const About = () => {
               <motion.div
                 whileHover={{ scale: 1.2, rotate: 360 }}
                 transition={{ duration: 0.6 }}
-                className="w-16 h-16 mx-auto bg-[#84B179] rounded-full flex items-center justify-center mb-4 group-hover:bg-[#84B179] transition-colors"
+                className="w-14 h-14 sm:w-16 sm:h-16 mx-auto bg-black rounded-full flex items-center justify-center mb-4 group-hover:bg-black transition-colors"
               >
-                <value.icon className="text-2xl text-white group-hover:text-white transition-colors" />
+                <value.icon className="text-xl sm:text-2xl text-white group-hover:text-white transition-colors" />
               </motion.div>
               
               <h3 className="text-lg sm:text-xl font-semibold mb-2">{value.title}</h3>
@@ -416,7 +428,7 @@ const About = () => {
           >
             <Link
               to="/collection"
-              className="inline-flex items-center gap-2 bg-[#84B179] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full text-sm sm:text-base font-semibold hover:bg-[#84B179] transition-colors"
+              className="inline-flex items-center gap-2 bg-black text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full text-sm sm:text-base font-semibold hover:bg-gray-800 transition-colors"
             >
               Shop Now
               <FaArrowRightLong className="text-sm sm:text-base" />

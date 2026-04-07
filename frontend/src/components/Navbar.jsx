@@ -158,9 +158,7 @@ const Navbar = () => {
         variants={navbarVariants}
         initial="initial"
         animate="animate"
-        className={`fixed top-0 left-0 w-full bg-gray-200 backdrop-blur-md z-50 transition-all duration-300 ${
-          scrolled ? "shadow-lg" : "shadow-none"
-        }`}
+        className={`fixed top-0 left-0 w-full bg-gray-200 backdrop-blur-md z-50 transition-all`}
       >
         {/* Desktop Layout */}
         <div className="hidden lg:block">
@@ -386,8 +384,8 @@ const Navbar = () => {
         </div>
 
         {/* Mobile Layout */}
-        <div className="lg:hidden">
-          <div className="flex items-center justify-between px-4 py-2">
+        <div className="">
+          <div className="flex items-center justify-between px-4 py-3">
             {/* LEFT - Menu Button */}
             <motion.button
               variants={iconVariants}
@@ -405,7 +403,7 @@ const Navbar = () => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              <Link to="/" className="block">
+              <Link to="/">
                 <img
                   src={assets.navbar_logo}
                   alt="DudeDice"
@@ -415,7 +413,7 @@ const Navbar = () => {
             </motion.div>
 
             {/* RIGHT - Search & Cart Icons */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center justify-center">
               {/* Search Icon */}
               <motion.button
                 variants={iconVariants}
@@ -425,7 +423,7 @@ const Navbar = () => {
                 onClick={handleMobileSearchClick}
                 className="p-2 hover:bg-white rounded-full transition-colors"
               >
-                <FaSearch size={18} className="text-gray-900" />
+                <FaSearch size={22} className="text-gray-600" />
               </motion.button>
 
               {/* Cart Icon */}
@@ -435,10 +433,10 @@ const Navbar = () => {
                 whileHover="hover"
                 whileTap="tap"
               >
-                <Link to="/cart" className="relative block p-2 hover:bg-white rounded-full transition-colors">
+                <Link to="/cart" className="relative block p-4 hover:bg-white rounded-full transition-colors">
                   <img 
                     src={assets.cart_icon} 
-                    className="w-4" 
+                    className="w-5" 
                     alt="cart" 
                   />
                   <AnimatePresence>

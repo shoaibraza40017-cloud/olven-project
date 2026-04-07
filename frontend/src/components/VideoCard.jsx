@@ -1,18 +1,18 @@
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
 
 // Videos
 import video1 from "../assets/video/dudedicevideo.mp4";
 import video2 from "../assets/video/video2.mp4";
 
 /* ================= VIDEO CARD ================= */
-const AutoPlayVideoCard = ({ video }) => {
+const AutoPlayVideoCard = ({ video, onClick }) => {
   const videoRef = useRef(null);
 
   useEffect(() => {
     const vid = videoRef.current;
     if (!vid) return;
 
-    vid.muted = true; // mobile autoplay fix
+    vid.muted = true;
 
     const playPromise = vid.play();
     if (playPromise !== undefined) {
@@ -21,10 +21,12 @@ const AutoPlayVideoCard = ({ video }) => {
   }, []);
 
   return (
-    <div className="group rounded-xl sm:rounded-2xl overflow-hidden shadow-md sm:shadow-xl hover:shadow-2xl transition-all duration-300">
-
-      {/* SAME HEIGHT FOR ALL DEVICES */}
-      <div className="w-full aspect-[4/5] sm:aspect-[3/4] bg-black">
+    <div
+      onClick={() => onClick(video.videoUrl)}
+      className="group cursor-pointer rounded-xl sm:rounded-2xl overflow-hidden shadow-md sm:shadow-xl hover:shadow-2xl transition-all duration-300"
+    >
+      {/* ✅ Increased mobile height */}
+      <div className="w-full aspect-[1.5/2.5] sm:aspect-[3/4] bg-black">
         <video
           ref={videoRef}
           src={video.videoUrl}
@@ -37,7 +39,6 @@ const AutoPlayVideoCard = ({ video }) => {
           preload="metadata"
         />
       </div>
-
     </div>
   );
 };
@@ -60,24 +61,45 @@ const videoData = [
 
 /* ================= SECTION ================= */
 const VideoCardSection = () => {
+  const [activeVideo, setActiveVideo] = useState(null);
+
   return (
-    <div className="w-full max-w-7xl mx-auto py-10 sm:py-14 px-3 sm:px-6">
+    <div className="w-full max-w-7xl mx-auto py-6 sm:py-14 px-1 sm:px-6">
 
       {/* HEADING */}
-      <div className="text-center mb-6 sm:mb-10">
+      <div className="text-center mb-4 sm:mb-10">
         <h2 className="text-xl sm:text-3xl font-bold text-gray-900 dark:text-white">
           Featured Videos
         </h2>
       </div>
 
-      {/* RESPONSIVE GRID */}
+      {/* GRID */}
       <div className="grid grid-cols-2 gap-3 sm:gap-6 md:gap-8">
-
         {videoData.map((video) => (
-          <AutoPlayVideoCard key={video.id} video={video} />
+          <AutoPlayVideoCard
+            key={video.id}
+            video={video}
+            onClick={setActiveVideo}
+          />
         ))}
-
       </div>
+
+      {/* ================= FLOATING VIDEO ================= */}
+      {activeVideo && (
+        <div
+          onClick={() => setActiveVideo(null)}
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center"
+        >
+          <video
+            src={activeVideo}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full h-full object-contain"
+          />
+        </div>
+      )}
     </div>
   );
 };

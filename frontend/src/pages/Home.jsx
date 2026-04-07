@@ -16,30 +16,30 @@ const Home = () => {
         <Banner />
       </section>
 
+
+      <section className="sm:py-12 md:py-16">
+          <CategoriesSection />
+        </section>
+
       {/* Video Section */}
       <section className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
         <VideoCardSection />
       </section>
 
       {/* Content Sections */}
-      <div className="max-w-9xl mx-auto px-4 sm:px-6 lg:px-8">
-
-       
-        <section className="py-8 sm:py-12 md:py-16">
-          <CategoriesSection />
-        </section>
+      <div className="max-w-9xl mx-auto sm:px-6 lg:px-8">
 
         {/* Latest Collection */}
-        <section className="py-8 sm:py-12 md:py-16">
+        <section className="">
           <LatestCollection />
         </section>
 
         {/* Best Seller */}
-        <section className="py-8 sm:py-12 md:py-16">
+        {/* <section className="sm:py-12 md:py-16">
           <BestSeller />
-        </section>
+        </section> */}
 
-        <section className="py-8 sm:py-12 md:py-16">
+        <section className="sm:py-12 md:py-16">
           <Review />
         </section>
 
