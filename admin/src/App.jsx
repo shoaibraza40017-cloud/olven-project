@@ -48,7 +48,7 @@ const App = () => {
       
       <Navbar setToken={setToken} />
 
-      {/* Body */}
+    
       <div className="flex h-[calc(100vh-64px)]">
         
         {/* Sidebar */}
