@@ -4,12 +4,13 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
 import { Mail, Lock, User, Phone, Eye, EyeOff } from "lucide-react";
+import { backendUrl } from "../../../admin/src/App";
 
 const Register = () => {
   const navigate = useNavigate();
   const { setToken } = useContext(ShopContext);
 
-  const backendUrl = "http://localhost:5000";
+  const backendUrl = "https://dudedice.com" || backendUrl ; 
 
   const [step, setStep] = useState("register");
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
