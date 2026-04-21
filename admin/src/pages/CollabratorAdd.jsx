@@ -5,7 +5,6 @@ import { backendUrl } from '../App'
 import { toast } from 'react-toastify'
 
 const Add = ({token}) => {
-  // All your state remains exactly the same
   const [image1,setImage1]=useState(false)
   const [image2,setImage2]=useState(false)
   const [image3,setImage3]=useState(false)

@@ -1,6 +1,5 @@
 import Coupon from "../models/couponModel.js";
  
-// Create a new coupon
 const createCoupon = async (req, res) => {
   try {
     const { code, discount, expiry } = req.body;

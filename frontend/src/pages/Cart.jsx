@@ -54,7 +54,6 @@ const Cart = () => {
     navigate('/place-order')
   }
 
-  // Animation variants
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
