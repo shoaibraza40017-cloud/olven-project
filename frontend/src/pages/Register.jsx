@@ -9,7 +9,8 @@ const Register = () => {
   const navigate = useNavigate();
   const { setToken } = useContext(ShopContext);
 
-  const backendUrl = process.env.FRONTEND_URL|| "http://localhost:5000";
+  const backendUrl =
+    import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
 
   const [step, setStep] = useState("register");
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
