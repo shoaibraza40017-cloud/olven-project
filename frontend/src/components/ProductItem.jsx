@@ -113,212 +113,182 @@ const ProductItem = ({ id, image, name, price, discount, oldPrice, saveAmount })
   ];
 
   return (
-    <motion.div
-      variants={cardVariants}
-      initial="initial"
-      whileHover="hover"
-      onHoverStart={() => setIsHovered(true)}
-      onHoverEnd={() => setIsHovered(false)}
-      className="relative group"
-    >
-      <Link
-        to={`/product/${id}`}
-        className="block bg-white rounded-xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 relative"
+<motion.div
+  variants={cardVariants}
+  initial="initial"
+  whileHover="hover"
+  onHoverStart={() => setIsHovered(true)}
+  onHoverEnd={() => setIsHovered(false)}
+  className="relative group"
+>
+  <Link
+    to={`/product/${id}`}
+    className="block bg-white overflow-hidden transition-all duration-300 relative"
+  >
+    {/* IMAGE AREA */}
+    <div className="relative bg-gray-100 overflow-hidden h-[240px] sm:h-[280px] flex items-center justify-center">
+      
+      {/* Main Image */}
+      <AnimatePresence mode="wait">
+        {!imageError ? (
+          <motion.img
+            key={isHovered ? 'hover' : 'default'}
+            variants={imageVariants}
+            initial="initial"
+            animate={isHovered ? "hover" : "initial"}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            src={isHovered && image?.length > 1 ? image[1] : image[0]}
+            alt={name}
+            className="w-full h-full object-contain p-2"
+            onError={() => setImageError(true)}
+            loading="lazy"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-gray-200">
+            <span className="text-gray-400 text-sm">Image not available</span>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Image indicator dots */}
+      {image?.length > 1 && !imageError && (
+        <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex gap-1 z-10">
+          <motion.span 
+            animate={{ 
+              width: !isHovered ? 14 : 5,
+              backgroundColor: !isHovered ? '#000' : '#ccc'
+            }}
+            className="h-1 rounded-full transition-all"
+          />
+          <motion.span 
+            animate={{ 
+              width: isHovered ? 14 : 5,
+              backgroundColor: isHovered ? '#000' : '#ccc'
+            }}
+            className="h-1 rounded-full transition-all"
+          />
+        </div>
+      )}
+
+      {/* TOP LEFT DISCOUNT (KEEP SAME) */}
+      {finalDiscount > 0 && (
+        <motion.div
+          variants={badgeVariants}
+          initial="initial"
+          animate="animate"
+          className="absolute top-2 left-2 z-10"
+        >
+          <div className="bg-black text-white text-[10px] px-2 py-[2px] rounded">
+            {finalDiscount}% OFF
+          </div>
+        </motion.div>
+      )}
+
+      {/* Wishlist Button */}
+      <motion.button
+        variants={buttonVariants}
+        initial="initial"
+        whileHover="hover"
+        whileTap="tap"
+        onClick={handleLikeToggle}
+        className="absolute top-2 right-2 z-20 bg-white border border-gray-300 p-2 rounded-full"
       >
-        {/* IMAGE AREA */}
-        <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden h-[240px] sm:h-[280px] flex items-center justify-center">
-          {/* Main Image */}
-          <AnimatePresence mode="wait">
-            {!imageError ? (
-              <motion.img
-                key={isHovered ? 'hover' : 'default'}
-                variants={imageVariants}
-                initial="initial"
-                animate={isHovered ? "hover" : "initial"}
-                transition={{ duration: 0.4, ease: "easeOut" }}
-                src={isHovered && image?.length > 1 ? image[1] : image[0]}
-                alt={name}
-                className="w-full h-full object-contain p-3"
-                onError={() => setImageError(true)}
-                loading="lazy"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center bg-gray-200">
-                <span className="text-gray-400 text-sm">Image not available</span>
-              </div>
-            )}
-          </AnimatePresence>
-
-          {/* Image indicator dots */}
-          {image?.length > 1 && !imageError && (
-            <div className="absolute bottom-3 left-1/2 transform -translate-x-1/2 flex gap-1.5 z-10">
-              <motion.span 
-                animate={{ 
-                  width: !isHovered ? 16 : 6,
-                  backgroundColor: !isHovered ? '#84B179' : '#CBD5E0'
-                }}
-                className="h-1.5 rounded-full transition-all"
-              />
-              <motion.span 
-                animate={{ 
-                  width: isHovered ? 16 : 6,
-                  backgroundColor: isHovered ? '#84B179' : '#CBD5E0'
-                }}
-                className="h-1.5 rounded-full transition-all"
-              />
-            </div>
-          )}
-
-          {/* ===== DISCOUNT BADGE - TOP LEFT ===== */}
-          {finalDiscount > 0 && (
+        <AnimatePresence mode="wait">
+          {isLiked ? (
             <motion.div
-              variants={badgeVariants}
-              initial="initial"
-              animate="animate"
-              className="absolute top-3 left-3 z-10"
+              key="liked"
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0 }}
             >
-              <div className="bg-green-100 text-green-700 text-xs sm:text-sm font-bold px-2 py-1 rounded-lg shadow-lg">
-                Save{finalDiscount}%
-              </div>
+              <FaHeart size={14} className="text-red-500" />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="unliked"
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0 }}
+            >
+              <FaRegHeart size={14} className="text-gray-600" />
             </motion.div>
           )}
+        </AnimatePresence>
+      </motion.button>
 
-          {/* Wishlist Button */}
-          <motion.button
-            variants={buttonVariants}
-            initial="initial"
-            whileHover="hover"
-            whileTap="tap"
-            onClick={handleLikeToggle}
-            className="absolute top-3 right-3 z-20 bg-white/95 backdrop-blur-sm hover:bg-white p-2.5 rounded-full shadow-lg transition-all"
-          >
-            <AnimatePresence mode="wait">
-              {isLiked ? (
-                <motion.div
-                  key="liked"
-                  initial={{ scale: 0, rotate: -180 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  exit={{ scale: 0, rotate: 180 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                >
-                  <FaHeart size={16} className="text-red-500 drop-shadow-sm" />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="unliked"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  exit={{ scale: 0 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                >
-                  <FaRegHeart size={16} className="text-gray-600 hover:text-red-400 transition-colors" />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.button>
-
-          {/* Heart Burst Animation */}
-          <AnimatePresence>
-            {showHeartBurst && (
-              <>
-                <motion.div
-                  variants={heartBurstVariants}
-                  initial="initial"
-                  animate="animate"
-                  exit="initial"
-                  className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none"
-                >
-                  <FaHeart size={32} className="text-red-500 opacity-80" />
-                </motion.div>
-                {particles.map((particle, i) => (
-                  <motion.div
-                    key={i}
-                    custom={particle}
-                    variants={particleVariants}
-                    initial="initial"
-                    animate="animate"
-                    exit="initial"
-                    className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none"
-                  >
-                    <FaHeart size={8} className="text-pink-400" />
-                  </motion.div>
-                ))}
-              </>
-            )}
-          </AnimatePresence>
-
-          {/* Quick View Overlay on Hover */}
-          <AnimatePresence>
-            {isHovered && (
+      {/* Heart Burst Animation (UNCHANGED) */}
+      <AnimatePresence>
+        {showHeartBurst && (
+          <>
+            <motion.div
+              variants={heartBurstVariants}
+              initial="initial"
+              animate="animate"
+              exit="initial"
+              className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none"
+            >
+              <FaHeart size={28} className="text-red-500 opacity-80" />
+            </motion.div>
+            {particles.map((particle, i) => (
               <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="absolute inset-0 bg-black/40 flex items-center justify-center z-10"
-              >
-                <motion.button
-                  initial={{ y: 20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: 20, opacity: 0 }}
-                  className="bg-white text-gray-800 text-sm font-medium px-4 py-2 rounded-full shadow-lg hover:bg-gray-100 transition-colors"
-                  onClick={(e) => {
-                    e.preventDefault();
-                  }}
-                >
-                  Quick View
-                </motion.button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* INFO AREA */}
-        <div className="px-3 py-3 bg-white">
-          {/* Product Name */}
-          <h3 className="text-lg font-medium text-gray-800 leading-tight line-clamp-2">
-            {truncateByWord(name, 45)}
-          </h3>
-
-          {/* Price Section - Single line with space-between */}
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-lg font-bold text-gray-900">
-                {currency}{price}
-              </span>
-
-              {oldPrice > 0 && oldPrice > price && (
-                <span className="text-sm text-gray-400 line-through">
-                  {currency}{oldPrice}
-                </span>
-              )}
-            </div>
-
-            {/* Save Badge - Bottom Right aligned with heart position */}
-            {finalSaveAmount > 0 && (
-              <motion.div
-                variants={badgeVariants}
+                key={i}
+                custom={particle}
+                variants={particleVariants}
                 initial="initial"
                 animate="animate"
-                className="z-10"
+                exit="initial"
+                className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none"
               >
-                <div className="bg-green-100 text-green-700 text-xs font-semibold px-2 py-0.5 rounded-md">
-                  Save {currency}{finalSaveAmount}
-                </div>
+                <FaHeart size={6} className="text-pink-400" />
               </motion.div>
-            )}
-          </div>
-        </div>
-      </Link>
+            ))}
+          </>
+        )}
+      </AnimatePresence>
 
-      <style jsx>{`
-        .line-clamp-2 {
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-      `}</style>
-    </motion.div>
+      {/* Quick View Overlay */}
+      <AnimatePresence>
+        {isHovered && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 bg-black/20 flex items-center justify-center z-10"
+          >
+            <motion.button
+              initial={{ y: 10, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 10, opacity: 0 }}
+              className="bg-white text-gray-800 text-xs px-3 py-1.5 rounded"
+              onClick={(e) => e.preventDefault()}
+            >
+              Quick View
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+
+    {/* INFO AREA */}
+    <div className="px-2 py-2 bg-white">
+      <h3 className="text-xs font-medium text-gray-800 leading-tight line-clamp-2 uppercase">
+        {truncateByWord(name, 45)}
+      </h3>
+
+      <div className="mt-1 flex items-center gap-24">
+        <span className="text-xs font-medium text-gray-900">
+          {currency}{price}
+        </span>
+
+        {oldPrice > price && (
+          <span className="text-[10px] text-gray-400 line-through">
+            {currency}{oldPrice}
+          </span>
+        )}
+      </div>
+    </div>
+  </Link>
+</motion.div>
   );
 };
 

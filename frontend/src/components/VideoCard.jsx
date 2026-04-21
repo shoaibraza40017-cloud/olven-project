@@ -64,7 +64,7 @@ const VideoCardSection = () => {
   const [activeVideo, setActiveVideo] = useState(null);
 
   return (
-    <div className="w-full max-w-7xl mx-auto py-6 sm:py-14 px-1 sm:px-6">
+    <div className="w-full max-w-7xl mx-auto py-6 pt-0 sm:py-14 px-1 sm:px-6">
 
       {/* HEADING */}
       <div className="text-center mb-4 sm:mb-10">

@@ -1,33 +1,20 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import {
-  User,
-  Mail,
-  Phone,
-  Lock,
-  Eye,
-  EyeOff,
-  ArrowRight,
-  ArrowLeft,
-  CheckCircle,
-  KeyRound
-} from "lucide-react";
+import { ShopContext } from "../context/ShopContext";
+import { Mail, Lock, User, Phone, Eye, EyeOff } from "lucide-react";
 
 const Register = () => {
   const navigate = useNavigate();
-  const backendUrl =
-    import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
+  const { setToken } = useContext(ShopContext);
 
-  const [step, setStep] = useState("register"); // register | otp
-  const [userId, setUserId] = useState("");
+  const backendUrl = "http://localhost:5000";
+
+  const [step, setStep] = useState("register");
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [timer, setTimer] = useState(60);
-  const [canResend, setCanResend] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const [form, setForm] = useState({
@@ -40,431 +27,263 @@ const Register = () => {
   });
 
   useEffect(() => {
-    let interval;
-    if (step === "otp" && timer > 0) {
-      interval = setInterval(() => {
-        setTimer((prev) => prev - 1);
-      }, 1000);
-    } else if (timer === 0) {
-      setCanResend(true);
-    }
+    if (step !== "otp") return;
+    const interval = setInterval(() => {
+      setTimer((t) => (t > 0 ? t - 1 : 0));
+    }, 1000);
     return () => clearInterval(interval);
-  }, [step, timer]);
+  }, [step]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleOtpChange = (index, value) => {
-    if (value.length > 1) return;
-    
-    const newOtp = [...otp];
-    newOtp[index] = value;
-    setOtp(newOtp);
-
-    // Auto-focus next input
-    if (value && index < 5) {
-      const nextInput = document.getElementById(`otp-${index + 1}`);
-      nextInput?.focus();
-    }
-  };
-
-  const handleOtpKeyDown = (index, e) => {
-    if (e.key === "Backspace" && !otp[index] && index > 0) {
-      const prevInput = document.getElementById(`otp-${index - 1}`);
-      prevInput?.focus();
-    }
-  };
-
-  const validateForm = () => {
-    if (form.password !== form.confirmPassword) {
-      toast.error("Passwords don't match");
-      return false;
-    }
-    if (form.password.length < 6) {
-      toast.error("Password must be at least 6 characters");
-      return false;
-    }
-    if (!/^\d{10}$/.test(form.phone)) {
-      toast.error("Please enter a valid 10-digit phone number");
-      return false;
-    }
-    return true;
-  };
-
-  // REGISTER → SEND OTP
   const submitRegister = async (e) => {
     e.preventDefault();
-    if (!validateForm()) return;
+
+    if (form.password !== form.confirmPassword) {
+      return toast.error("Passwords do not match");
+    }
 
     setIsLoading(true);
+
     try {
       const res = await axios.post(`${backendUrl}/api/user/register`, form);
 
       if (res.data.success) {
-        toast.success("OTP sent to your email! 📧");
-        setUserId(res.data.userId);
+        localStorage.setItem("verifyEmail", form.email);
+        toast.success("OTP sent to email");
         setStep("otp");
         setTimer(60);
-        setCanResend(false);
       } else {
         toast.error(res.data.message);
       }
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Registration failed");
-    } finally {
-      setIsLoading(false);
+    } catch {
+      toast.error("Registration failed");
     }
+
+    setIsLoading(false);
   };
 
-  // VERIFY OTP
   const submitOtp = async (e) => {
     e.preventDefault();
-    const otpString = otp.join("");
-    
-    if (otpString.length !== 6) {
-      toast.error("Please enter complete OTP");
-      return;
-    }
+
+    const email = localStorage.getItem("verifyEmail");
+    const otpValue = otp.join("");
+
+    if (!email) return toast.error("Session expired");
 
     setIsLoading(true);
+
     try {
       const res = await axios.post(`${backendUrl}/api/user/verify-otp`, {
-        userId,
-        otp: otpString,
+        email,
+        otp: otpValue
       });
 
       if (res.data.success) {
         localStorage.setItem("token", res.data.token);
-        toast.success("Registration successful! 🎉");
-        setTimeout(() => navigate("/"), 2000);
+        setToken(res.data.token);
+        toast.success("Welcome 🎉");
+        navigate("/");
       } else {
         toast.error(res.data.message);
       }
-    } catch (error) {
-      toast.error(error.response?.data?.message || "OTP verification failed");
-    } finally {
-      setIsLoading(false);
+    } catch {
+      toast.error("OTP failed");
     }
+
+    setIsLoading(false);
   };
 
-  // RESEND OTP
-  const resendOtp = async () => {
-    if (!canResend) return;
-    
-    setIsLoading(true);
-    try {
-      const res = await axios.post(`${backendUrl}/api/user/resend-otp`, { userId });
+  const handleOtpChange = (i, val) => {
+    if (!/^[0-9]?$/.test(val)) return;
+    const newOtp = [...otp];
+    newOtp[i] = val;
+    setOtp(newOtp);
 
-      if (res.data.success) {
-        toast.success("New OTP sent! 📧");
-        setTimer(60);
-        setCanResend(false);
-      } else {
-        toast.error(res.data.message);
-      }
-    } catch (error) {
-      toast.error("Failed to resend OTP");
-    } finally {
-      setIsLoading(false);
+    if (val && i < 5) {
+      document.getElementById(`otp-${i + 1}`)?.focus();
     }
   };
 
   return (
-    <div className="min-h-screen mt-16 bg-gradient-to-br from-indigo-50 via-white to-pink-50 flex items-center justify-center p-4">
-      {/* Background decorative elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-pink-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+    <div className="min-h-screen mt-16 flex items-center justify-center bg-gray-50 px-4">
+      <div className="w-full max-w-sm sm:max-w-md bg-white rounded-2xl shadow-xl p-6">
+
+        {/* HEADER */}
+        <div className="text-center mb-6">
+          <div className="w-14 h-14 bg-black rounded-xl flex items-center justify-center mx-auto mb-3">
+            <User className="text-white w-6 h-6" />
+          </div>
+          <h2 className="text-2xl font-bold text-black">
+            {step === "register" ? "Create Account" : "Verify OTP"}
+          </h2>
+          <p className="text-gray-500 text-sm">
+            {step === "register"
+              ? "Sign up to get started"
+              : "Enter the 6-digit code sent to your email"}
+          </p>
+        </div>
+
+        {step === "register" ? (
+          <form onSubmit={submitRegister} className="space-y-4">
+
+            {/* NAME */}
+            <div className="flex gap-2">
+              <input name="firstName" placeholder="First Name" onChange={handleChange} className="input" required />
+              <input name="lastName" placeholder="Last Name" onChange={handleChange} className="input" required />
+            </div>
+
+            {/* EMAIL */}
+            <div className="relative">
+              <Mail className="icon" />
+              <input name="email" placeholder="Email" onChange={handleChange} className="input input-icon" required />
+            </div>
+
+            {/* PHONE */}
+            <div className="relative">
+              <Phone className="icon" />
+              <input name="phone" placeholder="Phone" onChange={handleChange} className="input input-icon" required />
+            </div>
+
+            {/* PASSWORD */}
+            <div className="relative">
+              <Lock className="icon" />
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                placeholder="Password"
+                onChange={handleChange}
+                className="input input-icon"
+                required
+              />
+              <span onClick={() => setShowPassword(!showPassword)} className="eye">
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </span>
+            </div>
+
+            {/* PASSWORD STRENGTH */}
+            {form.password && (
+              <div className="space-y-1">
+                <div className="flex gap-1 h-1">
+                  <div className={`flex-1 ${form.password.length >= 6 ? "bg-green-500" : "bg-gray-200"}`} />
+                  <div className={`flex-1 ${/[A-Z]/.test(form.password) ? "bg-green-500" : "bg-gray-200"}`} />
+                  <div className={`flex-1 ${/[0-9]/.test(form.password) ? "bg-green-500" : "bg-gray-200"}`} />
+                </div>
+                <p className="text-xs text-gray-500">
+                  Use 6+ chars, uppercase & number
+                </p>
+              </div>
+            )}
+
+            {/* CONFIRM PASSWORD */}
+            <input name="confirmPassword" placeholder="Confirm Password" onChange={handleChange} className="input" required />
+
+            {/* MATCH HINT */}
+            {form.confirmPassword && (
+              <p className={`text-xs ${form.password === form.confirmPassword ? "text-green-600" : "text-red-500"}`}>
+                {form.password === form.confirmPassword ? "Passwords match ✔" : "Passwords do not match"}
+              </p>
+            )}
+
+            <button className="btn">
+              {isLoading ? "Creating..." : "Register"}
+            </button>
+
+            <p className="text-center text-sm text-gray-500">
+              Already have an account?{" "}
+              <span onClick={() => navigate("/login")} className="link">
+                Sign In
+              </span>
+            </p>
+
+          </form>
+        ) : (
+
+          <form onSubmit={submitOtp} className="space-y-6 text-center">
+
+            <div className="flex justify-center gap-2">
+              {otp.map((d, i) => (
+                <input
+                  key={i}
+                  id={`otp-${i}`}
+                  value={d}
+                  maxLength="1"
+                  onChange={(e) => handleOtpChange(i, e.target.value)}
+                  className="otp-box"
+                />
+              ))}
+            </div>
+
+            <p className="text-sm text-gray-500">
+              Resend in {timer}s
+            </p>
+
+            <button className="btn">
+              {isLoading ? "Verifying..." : "Verify OTP"}
+            </button>
+
+          </form>
+        )}
       </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="relative bg-white/80 backdrop-blur-lg p-6 sm:p-8 rounded-2xl shadow-2xl w-full max-w-md border border-white/20"
-      >
-        <AnimatePresence mode="wait">
-          {step === "register" ? (
-            /* Registration Form */
-            <motion.div
-              key="register"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.3 }}
-            >
-              <div className="text-center mb-6">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-black rounded-2xl mb-4 shadow-lg transform transition-transform duration-300 hover:scale-110">
-                  <User className="w-8 h-8 text-white" />
-                </div>
-                <h2 className="text-3xl font-bold bg-black bg-clip-text text-transparent">
-                  Create Account
-                </h2>
-                <p className="text-gray-500 mt-2">Join us and start shopping</p>
-              </div>
-
-              <form onSubmit={submitRegister} className="space-y-4">
-                {/* Name Row */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-gray-700 text-sm font-semibold mb-1">
-                      First Name
-                    </label>
-                    <div className="relative">
-                      <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                      <input
-                        name="firstName"
-                        placeholder="John"
-                        className="w-full pl-9 pr-3 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-300 bg-white/50 text-sm"
-                        onChange={handleChange}
-                        required
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-gray-700 text-sm font-semibold mb-1">
-                      Last Name
-                    </label>
-                    <input
-                      name="lastName"
-                      placeholder="Doe"
-                      className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-300 bg-white/50 text-sm"
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* Email */}
-                <div>
-                  <label className="block text-gray-700 text-sm font-semibold mb-1">
-                    Email Address
-                  </label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                    <input
-                      name="email"
-                      type="email"
-                      placeholder="john@example.com"
-                      className="w-full pl-9 pr-3 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-300 bg-white/50 text-sm"
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* Phone */}
-                <div>
-                  <label className="block text-gray-700 text-sm font-semibold mb-1">
-                    Phone Number
-                  </label>
-                  <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                    <input
-                      name="phone"
-                      placeholder="9876543210"
-                      className="w-full pl-9 pr-3 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-300 bg-white/50 text-sm"
-                      onChange={handleChange}
-                      maxLength="10"
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* Password */}
-                <div>
-                  <label className="block text-gray-700 text-sm font-semibold mb-1">
-                    Password
-                  </label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                    <input
-                      name="password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="••••••••"
-                      className="w-full pl-9 pr-10 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-300 bg-white/50 text-sm"
-                      onChange={handleChange}
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Confirm Password */}
-                <div>
-                  <label className="block text-gray-700 text-sm font-semibold mb-1">
-                    Confirm Password
-                  </label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                    <input
-                      name="confirmPassword"
-                      type={showConfirmPassword ? "text" : "password"}
-                      placeholder="••••••••"
-                      className="w-full pl-9 pr-10 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-300 bg-white/50 text-sm"
-                      onChange={handleChange}
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                    >
-                      {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Password Strength Indicator */}
-                {form.password && (
-                  <div className="space-y-1">
-                    <div className="flex gap-1 h-1">
-                      <div className={`flex-1 h-full rounded-l ${form.password.length >= 6 ? 'bg-green-500' : 'bg-gray-200'}`}></div>
-                      <div className={`flex-1 h-full ${form.password.length >= 8 ? 'bg-green-500' : 'bg-gray-200'}`}></div>
-                      <div className={`flex-1 h-full rounded-r ${/[!@#$%^&*]/.test(form.password) ? 'bg-green-500' : 'bg-gray-200'}`}></div>
-                    </div>
-                    <p className="text-xs text-gray-500">
-                      Use 6+ characters with mix of letters, numbers & symbols
-                    </p>
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="w-full bg-black text-white py-3 rounded-xl font-semibold text-lg transform transition-all duration-300 hover:scale-[1.02] hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed mt-6"
-                >
-                  {isLoading ? (
-                    <div className="flex items-center justify-center">
-                      <svg className="animate-spin h-5 w-5 mr-3 text-white" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                      </svg>
-                      Creating Account...
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-center">
-                      Register
-                      <ArrowRight className="w-5 h-5 ml-2" />
-                    </div>
-                  )}
-                </button>
-
-                {/* Login Link */}
-                <p className="text-center text-gray-500 text-sm">
-                  Already have an account?{" "}
-                  <button
-                    type="button"
-                    onClick={() => navigate("/login")}
-                    className="text-black hover:text-pink-200 font-medium transition-colors hover:underline"
-                  >
-                    Sign In
-                  </button>
-                </p>
-              </form>
-            </motion.div>
-          ) : (
-            /* OTP Verification Form */
-            <motion.div
-              key="otp"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3 }}
-            >
-              <div className="text-center mb-6">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-green-600 to-blue-600 rounded-2xl mb-4 shadow-lg transform transition-transform duration-300 hover:rotate-12">
-                  <KeyRound className="w-8 h-8 text-white" />
-                </div>
-                <h2 className="text-3xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
-                  Verify OTP
-                </h2>
-                <p className="text-gray-500 mt-2">
-                  Enter the 6-digit code sent to your email
-                </p>
-                <p className="text-sm text-gray-400 mt-1">{form.email}</p>
-              </div>
-
-              <form onSubmit={submitOtp} className="space-y-6">
-                {/* OTP Input Boxes */}
-                <div className="flex justify-center gap-2">
-                  {otp.map((digit, index) => (
-                    <input
-                      key={index}
-                      id={`otp-${index}`}
-                      type="text"
-                      inputMode="numeric"
-                      pattern="\d*"
-                      maxLength="1"
-                      value={digit}
-                      onChange={(e) => handleOtpChange(index, e.target.value)}
-                      onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                      className="w-12 h-12 text-center text-xl font-bold border-2 border-gray-200 rounded-xl focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300 bg-white/50"
-                      required
-                    />
-                  ))}
-                </div>
-
-                {/* Timer and Resend */}
-                <div className="text-center">
-                  {timer > 0 ? (
-                    <p className="text-sm text-gray-500">
-                      Resend OTP in <span className="font-bold text-green-600">{timer}s</span>
-                    </p>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={resendOtp}
-                      disabled={isLoading}
-                      className="text-green-600 hover:text-blue-600 text-sm font-medium transition-colors hover:underline disabled:opacity-50"
-                    >
-                      Resend OTP
-                    </button>
-                  )}
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="w-full bg-gradient-to-r from-green-600 to-blue-600 text-white py-3 rounded-xl font-semibold text-lg transform transition-all duration-300 hover:scale-[1.02] hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isLoading ? (
-                    <div className="flex items-center justify-center">
-                      <svg className="animate-spin h-5 w-5 mr-3 text-white" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                      </svg>
-                      Verifying...
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-center">
-                      <CheckCircle className="w-5 h-5 mr-2" />
-                      Verify OTP
-                    </div>
-                  )}
-                </button>
-
-                {/* Back to Register */}
-                <button
-                  type="button"
-                  onClick={() => setStep("register")}
-                  className="w-full text-center text-gray-500 hover:text-green-600 text-sm font-medium transition-colors flex items-center justify-center"
-                >
-                  <ArrowLeft className="w-4 h-4 mr-1" />
-                  Back to Registration
-                </button>
-              </form>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
+      <style>{`
+        .input {
+          width: 100%;
+          padding: 12px;
+          border: 1px solid #e5e7eb;
+          border-radius: 10px;
+          outline: none;
+        }
+        .input-icon {
+          padding-left: 40px;
+        }
+        .input:focus {
+          border-color: black;
+        }
+        .btn {
+          width: 100%;
+          padding: 12px;
+          background: black;
+          color: white;
+          border-radius: 10px;
+          font-weight: 600;
+        }
+        .icon {
+          position: absolute;
+          left: 12px;
+          top: 50%;
+          transform: translateY(-50%);
+          color: gray;
+          width: 16px;
+          pointer-events: none;
+        }
+        .eye {
+          position: absolute;
+          right: 12px;
+          top: 50%;
+          transform: translateY(-50%);
+          cursor: pointer;
+          color: gray;
+        }
+        .otp-box {
+          width: 45px;
+          height: 45px;
+          border: 1px solid #ccc;
+          border-radius: 8px;
+          text-align: center;
+          font-size: 18px;
+        }
+        .otp-box:focus {
+          border-color: black;
+        }
+        .link {
+          color: black;
+          cursor: pointer;
+          font-weight: 500;
+        }
+      `}</style>
     </div>
   );
 };

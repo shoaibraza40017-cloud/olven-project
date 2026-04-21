@@ -2,28 +2,28 @@ import React from "react";
 
 export default function HeroSlide({ image, title, subtitle }) {
   return (
-    <div className="min-w-full h-full flex-shrink-0 snap-start relative bg-black">
+    <div className="min-w-full h-[70vh] sm:h-[80vh] md:h-screen flex-shrink-0 snap-start relative overflow-hidden">
 
-      {/* ✅ RESPONSIVE IMAGE FIX */}
+      {/* IMAGE */}
       <img
         src={image}
         alt={title || "Hero Banner"}
-        className="
-          w-full h-full
-          object-contain        /* mobile: full image visible */
-          md:object-cover       /* tablet+: premium crop */
-          object-center
-        "
+       className="
+  w-full h-full
+  object-cover     /* mobile full image */
+  md:object-cover     /* desktop fill */
+  bg-black            /* fills empty space nicely */
+"
         loading="lazy"
         onError={(e) => {
           e.currentTarget.src = "/placeholder.jpg";
         }}
       />
 
-      {/* ✅ DARK OVERLAY (better readability) */}
-      <div className="absolute inset-0 bg-black/20 md:bg-black/30" />
+      {/* GRADIENT OVERLAY (glass-friendly) */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40" />
 
-      {/* ✅ TEXT */}
+      {/* CONTENT */}
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="text-center text-white px-4 max-w-2xl">
 
@@ -34,6 +34,7 @@ export default function HeroSlide({ image, title, subtitle }) {
               md:text-3xl
               lg:text-5xl
               font-bold mb-2 md:mb-3
+              drop-shadow-lg
             ">
               {title}
             </h1>
@@ -45,6 +46,7 @@ export default function HeroSlide({ image, title, subtitle }) {
               sm:text-sm
               md:text-base
               lg:text-xl
+              opacity-90
             ">
               {subtitle}
             </p>
@@ -52,6 +54,7 @@ export default function HeroSlide({ image, title, subtitle }) {
 
         </div>
       </div>
+
     </div>
   );
 }

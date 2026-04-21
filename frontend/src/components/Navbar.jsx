@@ -152,13 +152,17 @@ const Navbar = () => {
     setShowSearch(true);
   };
 
+  
+
   return (
     <>
       <motion.header
         variants={navbarVariants}
         initial="initial"
         animate="animate"
-        className={`fixed top-0 left-0 w-full bg-gray-200 backdrop-blur-md z-50 transition-all`}
+        className={`fixed top-0 left-0 w-full z-50 transition-all 
+        backdrop-blur-lg bg-white/10 border-b border-white/20 
+        shadow-lg`}
       >
         {/* Desktop Layout */}
         <div className="hidden lg:block">
@@ -446,7 +450,7 @@ const Navbar = () => {
                         initial="initial"
                         animate="animate"
                         exit="initial"
-                        className="absolute -top-1 -right-1 bg-pink-50 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center shadow-lg"
+                        className="absolute top-1 right-1 bg-pink-50 text-black text-[14px] font-bold rounded-full w-4 h-4 flex items-center justify-center shadow-lg"
                       >
                         {getCartCount()}
                       </motion.span>

@@ -30,17 +30,11 @@ const adminLogin= async(req,res)=>{
 }
 
 
-export const registerUser = async (req, res) => {
+let tempUsers = {}; // temporary store (production me Redis use karo)
 
+export const registerUser = async (req, res) => {
   try {
-    const {
-      firstName,
-      lastName,
-      email,
-      phone,
-      password,
-      confirmPassword
-    } = req.body;
+    const { firstName, lastName, email, phone, password, confirmPassword } = req.body;
 
     if (password !== confirmPassword) {
       return res.json({ success: false, message: "Passwords do not match" });
@@ -51,34 +45,24 @@ export const registerUser = async (req, res) => {
       return res.json({ success: false, message: "User already exists" });
     }
 
-    if (!validator.isEmail(email)) {
-      return res.json({ success: false, message: "Invalid email" });
-    }
-
-    if (password.length < 8) {
-      return res.json({ success: false, message: "Password must be 8+ chars" });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
-    const user = await userModel.create({
+    // 🔥 TEMP STORE (DB nahi)
+    tempUsers[email] = {
       firstName,
       lastName,
       email,
       phone,
-      password: hashedPassword,
+      password: await bcrypt.hash(password, 10),
       otp,
       otpExpires: Date.now() + 10 * 60 * 1000
-    });
+    };
 
     await sendOtpEmail(email, otp);
 
     res.json({
       success: true,
-      message: "OTP sent to email",
-      userId: user._id
+      message: "OTP sent"
     });
 
   } catch (error) {
@@ -87,35 +71,44 @@ export const registerUser = async (req, res) => {
 };
 
 export const verifyOtp = async (req, res) => {
-  const { userId, otp } = req.body;
+  const { email, otp } = req.body;
 
-  try {
-    const user = await userModel.findOne({
-      _id: userId,
-      otp,
-      otpExpires: { $gt: Date.now() }
+  const tempUser = tempUsers[email];
+
+  if (!tempUser) {
+    return res.json({
+      success: false,
+      message: "No registration found"
     });
-
-    if (!user) {
-      return res.json({ success: false, message: "Invalid or expired OTP" });
-    }
-
-    user.isVerified = true;
-    user.otp = undefined;
-    user.otpExpires = undefined;
-    await user.save();
-
-    const token = createToken(user._id);
-
-    res.json({
-      success: true,
-      token,
-      message: "Registration successful"
-    });
-
-  } catch (error) {
-    res.json({ success: false, message: error.message });
   }
+
+  if (tempUser.otp !== otp) {
+    return res.json({
+      success: false,
+      message: "Invalid OTP"
+    });
+  }
+
+  if (tempUser.otpExpires < Date.now()) {
+    return res.json({
+      success: false,
+      message: "OTP expired"
+    });
+  }
+
+  const user = await userModel.create({
+    ...tempUser,
+    isVerified: true
+  });
+
+  delete tempUsers[email];
+
+  const token = createToken(user._id);
+
+  res.json({
+    success: true,
+    token
+  });
 };
 
 export const loginUser = async (req, res) => {
@@ -226,9 +219,9 @@ export const resetPassword = async (req, res) => {
 
 const sendOtpEmail = async (email, otp) => {
   const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 587,
-  secure: false,
+  host: "smtp.zoho.in",
+  port: 465,
+  secure: true,
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.SMTP_PASS

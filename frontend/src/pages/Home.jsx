@@ -12,14 +12,13 @@ const Home = () => {
 
       {/* ✅ Hero Section (NO GAP ISSUE) */}
       {/* If navbar is fixed → use pt-[70px] instead */}
+      <section className=" mt-20">
+        <CategoriesSection />
+      </section>
       <section className="w-full">
         <Banner />
       </section>
 
-
-      <section className="sm:py-12 md:py-16">
-          <CategoriesSection />
-        </section>
 
       {/* Video Section */}
       <section className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">

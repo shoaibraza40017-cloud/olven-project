@@ -258,13 +258,11 @@ export const placeOrder = async (req, res) => {
 
     // ================= ADMIN + PARTNER EMAIL =================
 
-    await sendEmail({
-
-      to: internalEmails,
-
-      subject: `🛒 New Order Received - ${newOrder._id}`,
-
-      html: `
+    try {
+  await sendEmail({
+    to: internalEmails,
+    subject: `🛒 New Order Received - ${newOrder._id}`,
+    html: `
       <h2>New Order Received</h2>
 
       <p><b>Order ID:</b> ${newOrder._id}</p>
@@ -290,8 +288,11 @@ export const placeOrder = async (req, res) => {
       <h3>Order Items</h3>
 
       ${orderTable}
-      `
-    });
+    `
+  });
+} catch (err) {
+  console.log("Admin Email Error:", err.message);
+}
 
     await userModel.findByIdAndUpdate(userId,{cartData:{}});
 
@@ -433,14 +434,11 @@ export const verifyRazorpay = async (req,res)=>{
 
     // ================= ADMIN EMAIL =================
 
-    await sendEmail({
-
-      to:internalEmails,
-
-      subject:`💳 New Paid Order - ${newOrder._id}`,
-
-      html:`
-
+   try {
+  await sendEmail({
+    to: internalEmails,
+    subject: `💳 New Paid Order - ${newOrder._id}`,
+    html: `
       <h2>Payment Successful</h2>
 
       <p><b>Order ID:</b> ${newOrder._id}</p>
@@ -466,19 +464,19 @@ export const verifyRazorpay = async (req,res)=>{
       <h3>Order Items</h3>
 
       ${orderTable}
-
-      `
-    })
+    `
+  });
+} catch (err) {
+  console.log("Payment Admin Email Error:", err.message);
+}
 
     // ================= USER EMAIL =================
 
-    await sendEmail({
-
-      to:user.email,
-
-      subject:"✅ Payment Successful – DudeDice",
-
-      html:`
+  try {
+  await sendEmail({
+    to: user.email,
+    subject: "✅ Payment Successful – DudeDice",
+    html: `
       <h2>Hello ${user.firstName}</h2>
 
       <p>Your payment has been received successfully.</p>
@@ -488,8 +486,11 @@ export const verifyRazorpay = async (req,res)=>{
       ${orderTable}
 
       <p>🚚 Delivery in 7–10 working days</p>
-      `
-    })
+    `
+  });
+} catch (err) {
+  console.log("User Email Error:", err.message);
+}
 
     await userModel.findByIdAndUpdate(userId,{cartData:{}})
 

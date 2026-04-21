@@ -293,13 +293,13 @@ const onSubmitHandler = async (event) => {
         />
       </div>
 
-      <div className='max-w-7xl mx-auto flex flex-col lg:flex-row gap-6 lg:gap-12'>
+      <div className='max-w-7xl mx-auto  flex flex-col lg:flex-row gap-6 lg:gap-12'>
         {/* LEFT SIDE - Delivery Information */}
         <motion.div 
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className='flex-1 w-full'
+          className='flex-1 w-full '
           onClick={() => setActiveStep(1)}
         >
           <div className='bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-300 p-4 sm:p-6 md:p-8'>
@@ -310,136 +310,63 @@ const onSubmitHandler = async (event) => {
               <Title text1={"DELIVERY"} text2={"INFORMATION"} />
             </div>
 
-            <div className='space-y-4'>
-              {/* Name Row */}
-              <motion.div variants={itemVariants} className='flex flex-col sm:flex-row gap-3'>
-                <div className='flex-1'>
-                  <label className='text-xs font-medium text-gray-600 mb-1 block'>First Name</label>
-                  <motion.input
-                    whileFocus={{ scale: 1.02 }}
-                    required
-                    name='firstName'
-                    value={formData.firstName}
-                    onChange={onChangeHandler}
-                    placeholder='John'
-                    className='w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:border-black focus:ring-2 focus:ring-black/10 transition-all duration-300 outline-none'
-                  />
-                </div>
-                <div className='flex-1'>
-                  <label className='text-xs font-medium text-gray-600 mb-1 block'>Last Name</label>
-                  <motion.input
-                    whileFocus={{ scale: 1.02 }}
-                    required
-                    name='lastName'
-                    value={formData.lastName}
-                    onChange={onChangeHandler}
-                    placeholder='Doe'
-                    className='w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:border-black focus:ring-2 focus:ring-black/10 transition-all duration-300 outline-none'
-                  />
-                </div>
-              </motion.div>
+           <div className='space-y-4'>
 
-              {/* Email */}
-              <motion.div variants={itemVariants}>
-                <label className='text-xs font-medium text-gray-600 mb-1 block'>Email Address</label>
-                <motion.input
-                  whileFocus={{ scale: 1.02 }}
-                  required
-                  type='email'
-                  name='email'
-                  value={formData.email}
-                  onChange={onChangeHandler}
-                  placeholder='john@example.com'
-                  className='w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:border-black focus:ring-2 focus:ring-black/10 transition-all duration-300 outline-none'
-                />
-              </motion.div>
+  {/* Name */}
+  <motion.div variants={itemVariants} className='grid grid-cols-2 gap-3'>
+    <div>
+      <label className='label'>First Name</label>
+      <motion.input required name='firstName' value={formData.firstName} onChange={onChangeHandler} placeholder='John' className='input' />
+    </div>
+    <div>
+      <label className='label'>Last Name</label>
+      <motion.input required name='lastName' value={formData.lastName} onChange={onChangeHandler} placeholder='Doe' className='input' />
+    </div>
+  </motion.div>
 
-              {/* Street */}
-              <motion.div variants={itemVariants}>
-                <label className='text-xs font-medium text-gray-600 mb-1 block'>Street Address</label>
-                <motion.input
-                  whileFocus={{ scale: 1.02 }}
-                  required
-                  name='street'
-                  value={formData.street}
-                  onChange={onChangeHandler}
-                  placeholder='123 Main St'
-                  className='w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:border-black focus:ring-2 focus:ring-black/10 transition-all duration-300 outline-none'
-                />
-              </motion.div>
+  {/* Email */}
+  <motion.div variants={itemVariants}>
+    <label className='label'>Email Address</label>
+    <motion.input required type='email' name='email' value={formData.email} onChange={onChangeHandler} placeholder='john@example.com' className='input' />
+  </motion.div>
 
-              {/* City & State */}
-              <motion.div variants={itemVariants} className='flex flex-col sm:flex-row gap-3'>
-                <div className='flex-1'>
-                  <label className='text-xs font-medium text-gray-600 mb-1 block'>City</label>
-                  <motion.input
-                    whileFocus={{ scale: 1.02 }}
-                    required
-                    name='city'
-                    value={formData.city}
-                    onChange={onChangeHandler}
-                    placeholder='New York'
-                    className='w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:border-black focus:ring-2 focus:ring-black/10 transition-all duration-300 outline-none'
-                  />
-                </div>
-                <div className='flex-1'>
-                  <label className='text-xs font-medium text-gray-600 mb-1 block'>State</label>
-                  <motion.input
-                    whileFocus={{ scale: 1.02 }}
-                    required
-                    name='state'
-                    value={formData.state}
-                    onChange={onChangeHandler}
-                    placeholder='NY'
-                    className='w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:border-black focus:ring-2 focus:ring-black/10 transition-all duration-300 outline-none'
-                  />
-                </div>
-              </motion.div>
+  {/* Street */}
+  <motion.div variants={itemVariants}>
+    <label className='label'>Street Address</label>
+    <motion.input required name='street' value={formData.street} onChange={onChangeHandler} placeholder='123 Main St' className='input' />
+  </motion.div>
 
-              {/* Zipcode & Country */}
-              <motion.div variants={itemVariants} className='flex flex-col sm:flex-row gap-3'>
-                <div className='flex-1'>
-                  <label className='text-xs font-medium text-gray-600 mb-1 block'>Zipcode</label>
-                  <motion.input
-                    whileFocus={{ scale: 1.02 }}
-                    required
-                    type='number'
-                    name='zipcode'
-                    value={formData.zipcode}
-                    onChange={onChangeHandler}
-                    placeholder='10001'
-                    className='w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:border-black focus:ring-2 focus:ring-black/10 transition-all duration-300 outline-none'
-                  />
-                </div>
-                <div className='flex-1'>
-                  <label className='text-xs font-medium text-gray-600 mb-1 block'>Country</label>
-                  <motion.input
-                    whileFocus={{ scale: 1.02 }}
-                    required
-                    name='country'
-                    value={formData.country}
-                    onChange={onChangeHandler}
-                    placeholder='USA'
-                    className='w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:border-black focus:ring-2 focus:ring-black/10 transition-all duration-300 outline-none'
-                  />
-                </div>
-              </motion.div>
+  {/* City + State */}
+  <motion.div variants={itemVariants} className='grid grid-cols-2 gap-3'>
+    <div>
+      <label className='label'>City</label>
+      <motion.input required name='city' value={formData.city} onChange={onChangeHandler} placeholder='New York' className='input' />
+    </div>
+    <div>
+      <label className='label'>State</label>
+      <motion.input required name='state' value={formData.state} onChange={onChangeHandler} placeholder='NY' className='input' />
+    </div>
+  </motion.div>
 
-              {/* Phone */}
-              <motion.div variants={itemVariants}>
-                <label className='text-xs font-medium text-gray-600 mb-1 block'>Phone Number</label>
-                <motion.input
-                  whileFocus={{ scale: 1.02 }}
-                  required
-                  type='number'
-                  name='phone'
-                  value={formData.phone}
-                  onChange={onChangeHandler}
-                  placeholder='+1 234 567 8900'
-                  className='w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:border-black focus:ring-2 focus:ring-black/10 transition-all duration-300 outline-none'
-                />
-              </motion.div>
-            </div>
+  {/* Zip + Country */}
+  <motion.div variants={itemVariants} className='grid grid-cols-2 gap-3'>
+    <div>
+      <label className='label'>Zipcode</label>
+      <motion.input required type='number' name='zipcode' value={formData.zipcode} onChange={onChangeHandler} placeholder='10001' className='input' />
+    </div>
+    <div>
+      <label className='label'>Country</label>
+      <motion.input required name='country' value={formData.country} onChange={onChangeHandler} placeholder='USA' className='input' />
+    </div>
+  </motion.div>
+
+  {/* Phone */}
+  <motion.div variants={itemVariants}>
+    <label className='label'>Phone Number</label>
+    <motion.input required type='number' name='phone' value={formData.phone} onChange={onChangeHandler} placeholder='+1 234 567 8900' className='input' />
+  </motion.div>
+
+</div>
           </div>
         </motion.div>
 
@@ -512,7 +439,7 @@ const onSubmitHandler = async (event) => {
                 </motion.div>
 
                 {/* COD Option - Uncomment if needed */}
-                {/* <motion.div
+                <motion.div
                   variants={paymentMethodVariants}
                   initial="initial"
                   whileHover="hover"
@@ -548,7 +475,7 @@ const onSubmitHandler = async (event) => {
                       CASH ON DELIVERY
                     </p>
                   </div>
-                </motion.div> */}
+                </motion.div>
               </div>
             </motion.div>
 

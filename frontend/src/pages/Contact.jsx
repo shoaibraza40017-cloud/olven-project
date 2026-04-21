@@ -66,7 +66,7 @@ const Contact = () => {
   setIsSubmitting(true);
 
   try {
-    const res = await fetch("http://localhost:5000/api/contact/contact", {
+    const res = await fetch("https://dudedice.com/api/contact/contact", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -104,13 +104,13 @@ const Contact = () => {
       {/* Hero Banner with Parallax Effect */}
       <div className="relative h-[250px] sm:h-[300px] md:h-[350px] lg:h-[400px] overflow-hidden">
         <div 
-          className="absolute inset-0 bg-cover bg-center bg-fixed transform scale-105"
+          className="absolute inset-0 bg-cover mt-4 bg-center bg-fixed transform scale-105"
           style={{ 
             backgroundImage: `url(${assets.contact_img_new})`,
             filter: "brightness(0.7)"
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent" />
+        <div className="absolute inset-0" />
         
         {/* Animated Wave Effect */}
         <div className="absolute bottom-0 left-0 right-0">
