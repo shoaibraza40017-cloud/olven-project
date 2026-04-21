@@ -76,7 +76,6 @@ const Register = () => {
     setIsLoading(false);
   };
 
-  // OTP VERIFY
   const submitOtp = async (e) => {
     e.preventDefault();
 
