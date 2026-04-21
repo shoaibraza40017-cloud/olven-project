@@ -4,13 +4,12 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
 import { Mail, Lock, User, Phone, Eye, EyeOff } from "lucide-react";
-import { backendUrl } from "../../../admin/src/App";
 
 const Register = () => {
   const navigate = useNavigate();
   const { setToken } = useContext(ShopContext);
 
-  const backendUrl = "https://dudedice.com" || backendUrl ; 
+  const backendUrl = process.env.FRONTEND_URL|| "http://localhost:5000";
 
   const [step, setStep] = useState("register");
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
@@ -27,6 +26,7 @@ const Register = () => {
     confirmPassword: ""
   });
 
+  // TIMER
   useEffect(() => {
     if (step !== "otp") return;
     const interval = setInterval(() => {
@@ -39,11 +39,20 @@ const Register = () => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  // REGISTER FIXED
   const submitRegister = async (e) => {
     e.preventDefault();
 
+    if (!form.firstName || !form.lastName || !form.email || !form.phone) {
+      return toast.error("All fields are required");
+    }
+
     if (form.password !== form.confirmPassword) {
       return toast.error("Passwords do not match");
+    }
+
+    if (form.password.length < 8) {
+      return toast.error("Password must be at least 8 characters");
     }
 
     setIsLoading(true);
@@ -59,13 +68,15 @@ const Register = () => {
       } else {
         toast.error(res.data.message);
       }
-    } catch {
-      toast.error("Registration failed");
+    } catch (error) {
+      console.log(error.response?.data);
+      toast.error(error.response?.data?.message || "Registration failed");
     }
 
     setIsLoading(false);
   };
 
+  // OTP VERIFY
   const submitOtp = async (e) => {
     e.preventDefault();
 
@@ -73,6 +84,10 @@ const Register = () => {
     const otpValue = otp.join("");
 
     if (!email) return toast.error("Session expired");
+
+    if (otpValue.length !== 6) {
+      return toast.error("Enter complete OTP");
+    }
 
     setIsLoading(true);
 
@@ -90,8 +105,8 @@ const Register = () => {
       } else {
         toast.error(res.data.message);
       }
-    } catch {
-      toast.error("OTP failed");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "OTP failed");
     }
 
     setIsLoading(false);
@@ -132,20 +147,20 @@ const Register = () => {
 
             {/* NAME */}
             <div className="flex gap-2">
-              <input name="firstName" placeholder="First Name" onChange={handleChange} className="input" required />
-              <input name="lastName" placeholder="Last Name" onChange={handleChange} className="input" required />
+              <input name="firstName" value={form.firstName} onChange={handleChange} placeholder="First Name" className="input" required />
+              <input name="lastName" value={form.lastName} onChange={handleChange} placeholder="Last Name" className="input" required />
             </div>
 
             {/* EMAIL */}
             <div className="relative">
               <Mail className="icon" />
-              <input name="email" placeholder="Email" onChange={handleChange} className="input input-icon" required />
+              <input name="email" value={form.email} onChange={handleChange} placeholder="Email" className="input input-icon" required />
             </div>
 
             {/* PHONE */}
             <div className="relative">
               <Phone className="icon" />
-              <input name="phone" placeholder="Phone" onChange={handleChange} className="input input-icon" required />
+              <input name="phone" value={form.phone} onChange={handleChange} placeholder="Phone" className="input input-icon" required />
             </div>
 
             {/* PASSWORD */}
@@ -154,8 +169,9 @@ const Register = () => {
               <input
                 type={showPassword ? "text" : "password"}
                 name="password"
-                placeholder="Password"
+                value={form.password}
                 onChange={handleChange}
+                placeholder="Password"
                 className="input input-icon"
                 required
               />
@@ -164,24 +180,31 @@ const Register = () => {
               </span>
             </div>
 
-            {/* PASSWORD STRENGTH */}
+            {/* STRENGTH */}
             {form.password && (
               <div className="space-y-1">
                 <div className="flex gap-1 h-1">
-                  <div className={`flex-1 ${form.password.length >= 6 ? "bg-green-500" : "bg-gray-200"}`} />
+                  <div className={`flex-1 ${form.password.length >= 8 ? "bg-green-500" : "bg-gray-200"}`} />
                   <div className={`flex-1 ${/[A-Z]/.test(form.password) ? "bg-green-500" : "bg-gray-200"}`} />
                   <div className={`flex-1 ${/[0-9]/.test(form.password) ? "bg-green-500" : "bg-gray-200"}`} />
                 </div>
                 <p className="text-xs text-gray-500">
-                  Use 6+ chars, uppercase & number
+                  Use 8+ chars, uppercase & number
                 </p>
               </div>
             )}
 
-            {/* CONFIRM PASSWORD */}
-            <input name="confirmPassword" placeholder="Confirm Password" onChange={handleChange} className="input" required />
+            {/* CONFIRM */}
+            <input
+              name="confirmPassword"
+              value={form.confirmPassword}
+              onChange={handleChange}
+              placeholder="Confirm Password"
+              className="input"
+              required
+            />
 
-            {/* MATCH HINT */}
+            {/* MATCH */}
             {form.confirmPassword && (
               <p className={`text-xs ${form.password === form.confirmPassword ? "text-green-600" : "text-red-500"}`}>
                 {form.password === form.confirmPassword ? "Passwords match ✔" : "Passwords do not match"}
