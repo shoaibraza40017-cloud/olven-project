@@ -16,7 +16,7 @@ const Accessories = () => {
   const [heroLoading, setHeroLoading] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
 
-  /* ---------------- FILTER LOGIC ---------------- */
+ 
   const applyFilter = () => {
     let productsCopy = products.filter(
       (item) => item.accessories === "Accessories"
