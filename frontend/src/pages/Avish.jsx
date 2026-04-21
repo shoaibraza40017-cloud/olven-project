@@ -30,7 +30,7 @@ export default function Avish() {
 
   return (
     <main className="pt-20 bg-white">
-      {/* HERO SLIDER */}
+      
       <HeroSlider banners={heroBanners} />
 
       {/* PRODUCTS */}
