@@ -75,7 +75,7 @@ const App = () => {
           <Route path="/avish-place-order" element={<AvishPlaceOrder />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/orders" element={<AvishOrders />} />
-          <Route path="/orders/:id" element={<AvishOrderDetails />} /> */}
+         
       </Routes>
       <Footer/>
     </div>
