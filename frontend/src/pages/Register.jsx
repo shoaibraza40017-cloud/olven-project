@@ -40,7 +40,6 @@ const Register = () => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  // REGISTER FIXED
   const submitRegister = async (e) => {
     e.preventDefault();
 

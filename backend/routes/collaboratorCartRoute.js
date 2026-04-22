@@ -13,7 +13,6 @@
 
 // const cartRouter = express.Router();
 
-// // ✅ PUBLIC PRODUCT LIST (FIX)
 // cartRouter.get('/avish-list', listProduct);
 
 // // 🔒 CART ROUTES (AUTH REQUIRED)
