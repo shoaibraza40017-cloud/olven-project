@@ -89,6 +89,11 @@ const SideBar = () => {
           {isOpen && "Avish Banner"}
         </NavLink>
 
+         <NavLink to="/review" className={linkClass}>
+          <img src={assets.order_icon} className="w-5 h-5" />
+          {isOpen && "Upload Review"}
+        </NavLink>
+
       </nav>
     </aside>
   )

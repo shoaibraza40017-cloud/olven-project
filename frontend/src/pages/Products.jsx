@@ -568,12 +568,12 @@ const Products = () => {
           animate="visible"
           className='mt-10'
         >
-          <RelatedProducts
+          {/* <RelatedProducts
             category={productData.category}
             subCategory={productData.subCategory}
             color={productData.color}
             topwearCategory={productData.topwearCategory}
-          />
+          /> */}
         </motion.div>
       </div>
 

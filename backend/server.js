@@ -14,6 +14,7 @@ import cartRouter from "./routes/cartRoute.js";
 import orderRouter from "./routes/orderRoute.js";
 import wishlistRouter from "./routes/WishlistRoute.js";
 import reviewRouter from "./routes/reviewRoutes.js";
+import reviewRouterAdmin from "./routes/reviewsRoutes.js";
 import couponRouter from "./routes/couponRoutes.js";
 import adminHeroRoutes from "./routes/adminHeroRoutes.js";
 import heroRoutes from "./routes/adminHeroRoutes.js";
@@ -30,6 +31,9 @@ connectClodinary();
 app.use(express.json());
 app.use(cors("*"));
 
+// 🔥🔥🔥 FIX (THIS WAS MISSING)
+app.use("/uploads", express.static("uploads"));
+
 // ✅ ADD CONTACT ROUTE HERE (after app init)
 app.use("/api/contact", contactRoutes);
 
@@ -44,6 +48,7 @@ app.use("/api/reviews", reviewRouter);
 app.use("/api/coupons", couponRouter);
 app.use("/api/admin", heroRoutes);
 app.use("/api/arif", AdminHeroArifBanner);
+app.use("/api/reviews", reviewRouterAdmin);
 
 // Test route
 app.get("/", (req, res) => {

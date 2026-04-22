@@ -26,7 +26,7 @@ export default function HeroSlider({ banners }) {
   if (!total) return null;
 
   return (
-    <section className="relative w-full h-[80vh] overflow-hidden md:pt-[70px]">
+    <section className="relative w-full h-[70vh] overflow-hidden md:pt-[70px]">
 
       {/* SLIDER */}
       <div

@@ -19,6 +19,7 @@ import Dashboard from "./pages/Dashboard"
 import Users from "./pages/Users"
 import HeroUpload from "./pages/HeroUpload"
 import ArifBanner from "./pages/ArifBanner"
+import Review from "./pages/Review"
 
 
 export const backendUrl = import.meta.env.VITE_BACKEND_URL
@@ -72,6 +73,7 @@ const App = () => {
             <Route path="/users" element={<Users />} />
             <Route path="/admin/hero" element={<HeroUpload />} />
             <Route path="/admin/hero/arif" element={<ArifBanner />} />
+            <Route path="/review" element={<Review />} />
 
           </Routes>
         </main>
