@@ -26,7 +26,7 @@ const AvishCart = () => {
         const qty = cartItems[productKey][size];
         if (qty > 0) {
           temp.push({
-            productKey, // parentId OR _id
+            productKey,
             size,
             quantity: qty,
           });

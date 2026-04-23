@@ -9,7 +9,6 @@ const Coupon = ({ token }) => {
   const [coupons, setCoupons] = useState([]);
   const [message, setMessage] = useState("");
  
-  // Fetch all coupons
   const fetchCoupons = async () => {
     try {
       const res = await axios.get(backendUrl+"/api/coupons", {
