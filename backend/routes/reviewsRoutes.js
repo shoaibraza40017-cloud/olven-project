@@ -1,21 +1,9 @@
 import express from "express";
 import { uploadReview, getReviews } from "../controllers/reviewsController.js";
-import multer from "multer";
-import Review from "../models/Review.js"; // ✅ ADD THIS
+import upload from "../middleware/upload.js"; // ✅ USE THIS
+import Review from "../models/Review.js";
 
 const router = express.Router();
-
-// 📁 Multer config
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, "uploads/");
-  },
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + "-" + file.originalname);
-  },
-});
-
-const upload = multer({ storage });
 
 // 👉 Routes
 router.post("/upload", upload.single("video"), uploadReview);
