@@ -5,7 +5,6 @@ export default function App() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const totalSlides = heroBanners.length;
 
-  // Auto slide every 3 seconds
   useEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;

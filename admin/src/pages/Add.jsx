@@ -148,7 +148,7 @@ const Add = ({token}) => {
           <textarea onChange={(e)=>setDescription(e.target.value)} value={description} type='text' placeholder='Write Description' required className=' w-full max-w-[500px] py-2 px-3'/>
         </div>
 
-{/* select accesories or cloths */}
+
         <div className=' flex flex-col sm:flex-row gap-2 w-full sm:gap-8 text-sm'>
           <div>
             <p className=' mb-1'>Type of Inventory </p>
