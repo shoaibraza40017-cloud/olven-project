@@ -6,6 +6,7 @@ export default function HeroSlide({ image, title, subtitle, isActive }) {
 
   return (
     <div className="w-full flex-shrink-0 snap-start relative overflow-hidden">
+      {/* Image with loading state */}
       <div className="relative w-full h-full">
         <img
           src={imageError ? "/placeholder.jpg" : image}

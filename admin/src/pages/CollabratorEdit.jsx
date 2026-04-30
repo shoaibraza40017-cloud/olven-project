@@ -10,6 +10,7 @@ import { toast } from 'react-toastify'
   
 const Edit = ({token}) => {
 
+//   const [product,setProduct]=useState()
   const location = useLocation()
   
 

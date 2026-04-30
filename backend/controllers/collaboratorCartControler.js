@@ -1,6 +1,7 @@
 // import userModel from "../models/userModel.js";
 // import CollaboratorCart from "../models/CollaboratorCartModel.js";
 // import productModel from "../models/collaboratorProductModel.js"
+// // ADD TO CART
 // const addToCart = async (req, res) => {
 //   try {
 //     const userId = req.user._id;
