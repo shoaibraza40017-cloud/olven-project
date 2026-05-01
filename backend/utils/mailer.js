@@ -5,7 +5,7 @@ const transporter = nodemailer.createTransport({
   port: Number(process.env.SMTP_PORT) || 465,
   secure: process.env.SMTP_SECURE === 'true', // true for 465, false for other ports
   auth: {
-    user: process.env.SMTP_USER,     // your SMTP user
+    user: process.env.SMTP_USER,     
     pass: process.env.SMTP_PASS      // your SMTP pass or app password
   }
 });

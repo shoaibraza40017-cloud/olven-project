@@ -234,7 +234,7 @@ const Add = ({token}) => {
             </div>
           </div>
 
-          {/* Basic Information */}
+          
           <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6">
             <h2 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">Basic Information</h2>
             <div className="space-y-4 sm:space-y-6">
