@@ -6,7 +6,7 @@ import { FaEdit, FaTrash } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 
 const List = ({ token }) => {
-    // ===============================
+   
   // STATE
   const [list, setList] = useState([]);
   const [activeTab, setActiveTab] = useState("Clothing");

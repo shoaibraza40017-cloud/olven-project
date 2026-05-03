@@ -21,7 +21,6 @@ const contactSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
-// ✅ IMPORTANT
 const Contact = mongoose.model("Contact", contactSchema);
 
 export default Contact;
