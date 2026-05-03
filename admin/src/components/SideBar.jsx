@@ -94,6 +94,11 @@ const SideBar = () => {
           {isOpen && "Upload Review"}
         </NavLink>
 
+        <NavLink to="/latest-callection" className={linkClass}>
+          <img src={assets.order_icon} className="w-5 h-5" />
+          {isOpen && "Upload Latest Collection"}
+        </NavLink>
+
       </nav>
     </aside>
   )

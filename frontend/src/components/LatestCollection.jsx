@@ -93,43 +93,49 @@ const LatestCollection = () => {
 
       {/* ================= SHOP BY CATEGORY ================= */}
       <div className="px-4 md:px-10">
-        <h2 className="text-xl sm:text-2xl font-bold mb-5 text-center md:text-left">
-          SHOP BY CATEGORY
-        </h2>
+        <h2 className="text-xl sm:text-2xl font-bold mb-5 text-center w-full">
+  SHOP BY CATEGORY
+</h2>
 
         {/* 🔥 FIXED CATEGORY LAYOUT */}
-        <div className="w-full overflow-x-auto">
-          <div className="flex justify-start gap-1 px-3">
-            {categories.map((cat, i) => (
-              <div
-                key={i}
-                onClick={() => handleImageCategoryClick(cat.name)}
-                className="flex flex-col items-center w-[25%] min-w-[25%] cursor-pointer group"
-              >
-                {/* Circle */}
-                <div
-                  className={`w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full overflow-hidden transition-all duration-300
-                  ${
-                    imageCategory === cat.name
-                      ? "ring-2 ring-red-500 scale-105"
-                      : "bg-gray-100 group-hover:scale-105"
-                  }`}
-                >
-                  <img
-                    src={cat.image}
-                    alt={cat.name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+<div className="w-full overflow-x-auto md:overflow-visible">
+  <div className="flex justify-start md:justify-center gap-3 md:gap-28 px-3 md:px-0 flex-nowrap md:flex-wrap">
+    {categories.map((cat, i) => (
+      <div
+        key={i}
+        onClick={() => handleImageCategoryClick(cat.name)}
+        className="
+          flex flex-col items-center cursor-pointer group
 
-                {/* Name */}
-                <span className="mt-1 text-[11px] sm:text-xs text-center font-medium text-gray-700">
-                  {cat.name}
-                </span>
-              </div>
-            ))}
-          </div>
+          w-[25%] min-w-[25%]   /* MOBILE - untouched */
+
+          md:w-auto md:min-w-0  /* DESKTOP FIX */
+        "
+      >
+        {/* Circle */}
+        <div
+          className={`w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full overflow-hidden transition-all duration-300
+          ${
+            imageCategory === cat.name
+              ? "ring-2 ring-red-500 scale-105"
+              : "bg-gray-100 group-hover:scale-105"
+          }`}
+        >
+          <img
+            src={cat.image}
+            alt={cat.name}
+            className="w-full h-full object-cover"
+          />
         </div>
+
+        {/* Name */}
+        <span className="mt-1 text-[11px] sm:text-xs text-center font-medium text-gray-700">
+          {cat.name}
+        </span>
+      </div>
+    ))}
+  </div>
+</div>
       </div>
 
       {/* ================= PRODUCTS ================= */}

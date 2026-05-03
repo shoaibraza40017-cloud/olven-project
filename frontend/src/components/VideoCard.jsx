@@ -1,102 +1,94 @@
-import React, { useRef, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 
-// Videos
-import video1 from "../assets/video/dudedicevideo.mp4";
-import video2 from "../assets/video/video2.mp4";
+const API = import.meta.env.VITE_BACKEND_URL;
 
-/* ================= VIDEO CARD ================= */
-const AutoPlayVideoCard = ({ video, onClick }) => {
-  const videoRef = useRef(null);
+const LatestCollection = () => {
+  const [media, setMedia] = useState([]);
+  const [activeImage, setActiveImage] = useState(null);
+
+  /* ================= FETCH MEDIA ================= */
+  const fetchMedia = async () => {
+    try {
+      const res = await axios.get(`${API}/api/media`);
+      setMedia(res.data.data || []);
+    } catch (err) {
+      console.error("Fetch error:", err);
+    }
+  };
 
   useEffect(() => {
-    const vid = videoRef.current;
-    if (!vid) return;
-
-    vid.muted = true;
-
-    const playPromise = vid.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(() => {});
-    }
+    fetchMedia();
   }, []);
 
   return (
-    <div
-      onClick={() => onClick(video.videoUrl)}
-      className="group cursor-pointer rounded-xl sm:rounded-2xl overflow-hidden shadow-md sm:shadow-xl hover:shadow-2xl transition-all duration-300"
-    >
-      {/* ✅ Increased mobile height */}
-      <div className="w-full aspect-[1.5/2.5] sm:aspect-[3/4] bg-black">
-        <video
-          ref={videoRef}
-          src={video.videoUrl}
-          poster={video.thumbnail}
-          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-        />
-      </div>
-    </div>
-  );
-};
+    <div className="w-full max-w-8xl mx-auto py-6 px-3 sm:px-6">
 
-/* ================= DATA ================= */
-const videoData = [
-  {
-    id: 1,
-    videoUrl: video1,
-    thumbnail:
-      "https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=800&auto=format",
-  },
-  {
-    id: 2,
-    videoUrl: video2,
-    thumbnail:
-      "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800&auto=format",
-  },
-];
-
-/* ================= SECTION ================= */
-const VideoCardSection = () => {
-  const [activeVideo, setActiveVideo] = useState(null);
-
-  return (
-    <div className="w-full max-w-7xl mx-auto py-6 pt-0 sm:py-14 px-1 sm:px-6">
-
-      {/* HEADING */}
-      <div className="text-center mb-4 sm:mb-10">
-        <h2 className="text-xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-          Featured Videos
+      {/* ================= HEADING ================= */}
+      <div className="text-center mb-5 sm:mb-10">
+        <h2 className="text-xl sm:text-3xl font-bold text-gray-900">
+          Latest Collection
         </h2>
       </div>
 
-      {/* GRID */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-6 md:gap-8">
-        {videoData.map((video) => (
-          <AutoPlayVideoCard
-            key={video.id}
-            video={video}
-            onClick={setActiveVideo}
-          />
+      {/* ================= SCROLL CARDS ================= */}
+      <div className="flex gap-2 sm:gap-2 overflow-x-auto pb-2 scrollbar-hide">
+
+        {media.map((item) => (
+          <div
+            key={item._id}
+            onClick={() => setActiveImage(item.url)}
+            className="
+              min-w-[48%] 
+              sm:min-w-[30%] 
+              md:min-w-[20%]
+              bg-white 
+              shadow-md hover:shadow-xl 
+              transition duration-300 
+              cursor-pointer 
+              group p-2
+            "
+          >
+            {/* IMAGE CONTAINER */}
+            <div className="
+              h-44 sm:h-56 md:h-60 
+              flex items-center justify-center 
+              bg-gray-100 
+              overflow-hidden
+            ">
+              <img
+                src={item.url}
+                alt="product"
+                className="
+                  max-h-full 
+                  max-w-full 
+                  object-contain 
+                  transition duration-300 
+                  group-hover:scale-105
+                "
+              />
+            </div>
+
+            {/* LABEL */}
+            <div className="pt-2 text-center">
+              <p className="text-xs sm:text-sm font-medium text-gray-700">
+                {item.title || "New Drop"}
+              </p>
+            </div>
+          </div>
         ))}
       </div>
 
-      {/* ================= FLOATING VIDEO ================= */}
-      {activeVideo && (
+      {/* ================= FULLSCREEN VIEW ================= */}
+      {activeImage && (
         <div
-          onClick={() => setActiveVideo(null)}
+          onClick={() => setActiveImage(null)}
           className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center"
         >
-          <video
-            src={activeVideo}
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-contain"
+          <img
+            src={activeImage}
+            alt="preview"
+            className="max-h-full max-w-full object-contain"
           />
         </div>
       )}
@@ -104,4 +96,4 @@ const VideoCardSection = () => {
   );
 };
 
-export default VideoCardSection;
+export default LatestCollection;

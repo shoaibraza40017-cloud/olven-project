@@ -257,7 +257,7 @@ const Products = () => {
                 <motion.div
                   variants={itemVariants}
                   className='flex lg:flex-col gap-2 overflow-x-auto lg:overflow-y-auto pb-2 lg:pb-0 no-scrollbar'
-                  style={{ maxHeight: '500px' }}
+                  style={{ maxHeight: '500px', marginTop: '50px' }}
                 >
                   {productData.image.map((item, index) => (
                     <motion.img
@@ -399,7 +399,7 @@ const Products = () => {
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => setSizechartOpen(true)}
-                      className='text-xs text-gray-500 underline hover:text-black transition-colors'
+                      className='text-lg text-gray-500 underline hover:text-black transition-colors'
                     >
                       View Size Guide
                     </motion.button>
@@ -578,42 +578,62 @@ const Products = () => {
       </div>
 
       {/* Add to Cart Success Popup */}
-      <AnimatePresence>
-        {showAddToCartPopup && (
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 50 }}
-            className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 w-[90%] max-w-sm"
-          >
-            <div className="bg-white rounded-2xl shadow-2xl p-4 border-l-4 border-green-500">
-              <div className="flex items-center gap-3">
-                <motion.div
-                  animate={{ scale: [1, 1.2, 1] }}
-                  transition={{ duration: 0.5 }}
-                  className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center"
-                >
-                  <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                </motion.div>
-                <div className="flex-1">
-                  <p className="font-semibold text-sm">Added to Cart!</p>
-                  <p className="text-xs text-gray-500">{productData.name} - Size {size}</p>
-                </div>
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => navigate('/cart')}
-                  className="bg-black text-white px-4 py-2 rounded-lg text-xs font-medium"
-                >
-                  View Cart
-                </motion.button>
-              </div>
+<AnimatePresence>
+  {showAddToCartPopup && (
+    <motion.div
+      initial={{ opacity: 0, y: 80 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 80 }}
+      transition={{ duration: 0.3 }}
+      className="fixed bottom-3 sm:bottom-4 inset-x-0 flex justify-center z-50 px-3"
+    >
+      <div className="w-full max-w-md">
+        <div className="bg-white rounded-2xl shadow-2xl p-3 sm:p-4 border-l-4 border-green-500">
+          
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+            
+            {/* ICON */}
+            <motion.div
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{ duration: 0.5 }}
+              className="w-9 h-9 sm:w-10 sm:h-10 bg-green-100 rounded-full flex items-center justify-center shrink-0"
+            >
+              <svg
+                className="w-5 h-5 sm:w-6 sm:h-6 text-green-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+            </motion.div>
+
+            {/* TEXT */}
+            <div className="flex-1 w-full">
+              <p className="font-semibold text-sm sm:text-base">
+                Added to Cart!
+              </p>
+              <p className="text-xs sm:text-sm text-gray-500 truncate">
+                {productData.name} - Size {size}
+              </p>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+
+            {/* BUTTON */}
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => navigate('/cart')}
+              className="w-full sm:w-auto bg-black text-white px-4 py-2 rounded-lg text-xs sm:text-sm font-medium"
+            >
+              View Cart
+            </motion.button>
+          </div>
+
+        </div>
+      </div>
+    </motion.div>
+  )}
+</AnimatePresence>
 
       {/* Size Guide Modal */}
       <AnimatePresence>

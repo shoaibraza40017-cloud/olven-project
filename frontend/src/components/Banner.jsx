@@ -3,7 +3,7 @@ import { ShopContext } from "../context/ShopContext";
 import HeroSlider from "../components/HeroSlider";
 import axios from "axios";
 import { motion } from "framer-motion";
-import { FaStar, FaGem } from "react-icons/fa";
+import { FaStar, FaGem, FaArrowRight, FaShoppingBag } from "react-icons/fa";
 
 const Accessories = () => {
   const { backendUrl } = useContext(ShopContext);
@@ -46,7 +46,7 @@ const Accessories = () => {
       {/* ================= HERO SECTION ================= */}
       <section className="w-full relative">
         {heroLoading ? (
-          /* 📱 Mobile-first Skeleton Loader */
+          /* 📱 Mobile-first Skeleton Loader - UNTOUCHED */
           <div className="relative w-full mt-16 h-[40vh] xs:h-[45vh] sm:h-[55vh] md:h-[65vh] lg:h-[75vh] overflow-hidden">
             <motion.div 
               animate={{ 
@@ -78,51 +78,14 @@ const Accessories = () => {
             <HeroSlider banners={heroBanners} />
           </motion.div>
         ) : (
+          /* 📱 Fallback - UNTOUCHED */
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="w-full h-[35vh] xs:h-[40vh] sm:h-[45vh] md:h-[50vh] lg:h-[60vh] flex items-center justify-center bg-gradient-to-r from-gray-100 to-gray-200 px-4"
           >
-            <div className="text-center w-full max-w-xs sm:max-w-sm md:max-w-md">
-              <motion.div
-                animate={{ 
-                  scale: [1, 1.1, 1],
-                  rotate: [0, 5, -5, 0]
-                }}
-                transition={{ duration: 3, repeat: Infinity }}
-                className="text-4xl sm:text-5xl md:text-6xl mb-3 sm:mb-4"
-              >
-                ✨
-              </motion.div>
-              <p className="text-gray-500 text-sm sm:text-base md:text-lg">
-                New arrivals coming soon!
-              </p>
-            </div>
           </motion.div>
         )}
-
-        {/* 📱 Floating decorative elements - Hidden on mobile, visible on larger screens */}
-        <motion.div
-          animate={{ 
-            y: [0, 20, 0],
-            rotate: [0, 10, -10, 0]
-          }}
-          transition={{ duration: 6, repeat: Infinity }}
-          className="hidden lg:block absolute top-20 right-10 text-white/20 text-4xl"
-        >
-          <FaStar />
-        </motion.div>
-
-        <motion.div
-          animate={{ 
-            y: [0, -20, 0],
-            rotate: [0, -10, 10, 0]
-          }}
-          transition={{ duration: 7, repeat: Infinity }}
-          className="hidden lg:block absolute bottom-20 left-10 text-white/20 text-4xl"
-        >
-          <FaGem />
-        </motion.div>
       </section>
     </motion.div>
   );

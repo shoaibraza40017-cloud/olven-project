@@ -10,7 +10,6 @@ const Home = () => {
   return (
     <main className="min-h-screen bg-white">
 
-      {/* ✅ Hero Section (NO GAP ISSUE) */}
       {/* If navbar is fixed → use pt-[70px] instead */}
       <section className=" mt-20">
         <CategoriesSection />
@@ -34,14 +33,9 @@ const Home = () => {
         </section>
 
         {/* Best Seller */}
-        {/* <section className="sm:py-12 md:py-16">
-          <BestSeller />
-        </section> */}
-
         <section className="sm:py-12 md:py-16">
           <Review />
         </section>
-
       </div>
     </main>
   )

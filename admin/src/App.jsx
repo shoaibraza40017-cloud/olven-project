@@ -20,6 +20,7 @@ import Users from "./pages/Users"
 import HeroUpload from "./pages/HeroUpload"
 import ArifBanner from "./pages/ArifBanner"
 import Review from "./pages/Review"
+import Media from "./pages/MediaUpload";
 
 
 export const backendUrl =
@@ -75,7 +76,7 @@ const App = () => {
             <Route path="/admin/hero" element={<HeroUpload />} />
             <Route path="/admin/hero/arif" element={<ArifBanner />} />
             <Route path="/review" element={<Review />} />
-
+            <Route path="/latest-callection" element={<Media />} />
           </Routes>
         </main>
       </div>

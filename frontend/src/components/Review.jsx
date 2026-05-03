@@ -61,7 +61,7 @@ export default function VideoUI() {
 
   return (
     <div className="py-6 px-3 sm:px-4">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-8xl mx-auto">
 
         <h2 className="text-center text-xl sm:text-3xl font-bold mb-4">
           Explore Our Customers Review

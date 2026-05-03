@@ -116,7 +116,7 @@ const Login = () => {
           <button
             type="button"
             onClick={() => navigate("/register")}
-            className="text-gray-700 hover:text-purple-600 text-sm font-medium transition-colors hover:underline"
+            className="text-purple-700 hover:text-purple-600 text-xl font-medium transition-colors hover:underline"
           >
             Create new account
           </button>

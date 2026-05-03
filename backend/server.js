@@ -22,6 +22,7 @@ import AdminHeroArifBanner from "./routes/adminHeroArifBanner.js";
 
 // ✅ IMPORT CONTACT ROUTE
 import contactRoutes from "./routes/contactRoutes.js";
+import mediaRoutes from "./routes/mediaRoutes.js";
 
 // 🔥 DB & Cloudinary connect
 connectDB();
@@ -49,6 +50,7 @@ app.use("/api/coupons", couponRouter);
 app.use("/api/admin", heroRoutes);
 app.use("/api/arif", AdminHeroArifBanner);
 app.use("/api/reviews", reviewRouterAdmin);
+app.use("/api/media", mediaRoutes);
 
 // Test route
 app.get("/", (req, res) => {
