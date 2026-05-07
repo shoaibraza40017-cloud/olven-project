@@ -158,13 +158,13 @@ const Navbar = () => {
         variants={navbarVariants}
         initial="initial"
         animate="animate"
-        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+        className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${
           scrolled 
-            ? "bg-white shadow-md border-b border-gray-100" 
-            : "bg-white/95 border-b border-gray-100"
+            ? "bg-white/70 backdrop-blur-xl shadow-lg border-b border-white/20" 
+            : "bg-white/30 backdrop-blur-md border-b border-white/20"
         }`}
       >
-        {/* ==================== DESKTOP NAVBAR - SINGLE LINE ==================== */}
+        {/* ==================== DESKTOP NAVBAR - GLASS DESIGN ==================== */}
         <div className="hidden lg:block">
           <div className="max-w-[1440px] mx-auto px-6 xl:px-8">
             <div className="flex items-center justify-between gap-6 py-3">
@@ -174,11 +174,11 @@ const Navbar = () => {
                 <img
                   src={assets.navbar_logo}
                   alt="DudeDice"
-                  className="h-9 object-contain"
+                  className="h-12 object-contain drop-shadow-sm"
                 />
               </Link>
 
-              {/* CENTER - Navigation Menu (Single Line) */}
+              {/* CENTER - Navigation Menu */}
               <nav className="flex items-center gap-6 xl:gap-8">
                 {navLinks.map((link) => (
                   <NavLink
@@ -186,7 +186,7 @@ const Navbar = () => {
                     to={link.to}
                     className={({ isActive }) =>
                       `relative group py-1 text-sm font-medium transition-colors whitespace-nowrap ${
-                        isActive ? "text-black" : "text-gray-600 hover:text-black"
+                        isActive ? "text-black" : "text-gray-700 hover:text-black"
                       }`
                     }
                   >
@@ -208,16 +208,16 @@ const Navbar = () => {
 
               {/* RIGHT - Search Bar + Icons */}
               <div className="flex items-center gap-4 flex-shrink-0">
-                {/* Search Bar */}
+                {/* Search Bar with Glass Effect */}
                 <div className="w-64 xl:w-80">
                   <div 
-                    className={`w-full bg-gray-50 rounded-full flex items-center px-4 py-2 transition-all duration-300 border ${
+                    className={`w-full bg-white/40 backdrop-blur-sm rounded-full flex items-center px-4 py-2 transition-all duration-300 border ${
                       searchExpanded 
-                        ? "ring-2 ring-black border-transparent" 
-                        : "border-gray-200 hover:border-gray-300"
+                        ? "ring-2 ring-black/50 border-transparent bg-white/60" 
+                        : "border-white/40 hover:border-white/60"
                     }`}
                   >
-                    <FaSearch className="w-3.5 h-3.5 text-gray-400 mr-2" />
+                    <FaSearch className="w-3.5 h-3.5 text-gray-500 mr-2" />
                     <input
                       type="text"
                       placeholder="Search..."
@@ -239,12 +239,12 @@ const Navbar = () => {
                 >
                   <button
                     onClick={() => !token && navigate("/login")}
-                    className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                    className="p-2 hover:bg-white/20 rounded-full transition-all backdrop-blur-sm"
                   >
                     <div className="relative">
-                      <FaUser size={18} className="text-gray-600 hover:text-black transition-colors" />
+                      <FaUser size={18} className="text-gray-700 hover:text-black transition-colors" />
                       {token && (
-                        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white" />
+                        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white/60" />
                       )}
                     </div>
                   </button>
@@ -256,29 +256,29 @@ const Navbar = () => {
                         initial="hidden"
                         animate="visible"
                         exit="exit"
-                        className="absolute top-10 right-0 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden min-w-[200px] z-50"
+                        className="absolute top-10 right-0 bg-white/90 backdrop-blur-xl rounded-xl shadow-xl border border-white/40 overflow-hidden min-w-[200px] z-50"
                       >
-                        <div className="bg-gray-900 px-4 py-3">
+                        <div className="bg-black/80 backdrop-blur-sm px-4 py-3">
                           <p className="text-sm font-semibold text-white">My Account</p>
                         </div>
                         <div className="py-2">
                           <button
                             onClick={() => navigate("/orders")}
-                            className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 hover:bg-gray-50 transition-colors"
+                            className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 hover:bg-white/40 transition-colors"
                           >
-                            <FaThLarge size={14} className="text-gray-500" />
+                            <FaThLarge size={14} className="text-gray-600" />
                             <span>My Orders</span>
                           </button>
                           <button
                             onClick={() => navigate("/wishlist")}
-                            className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 hover:bg-gray-50 transition-colors"
+                            className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 hover:bg-white/40 transition-colors"
                           >
-                            <FaHeart size={14} className="text-gray-500" />
+                            <FaHeart size={14} className="text-gray-600" />
                             <span>Wishlist</span>
                           </button>
                           <button
                             onClick={logout}
-                            className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 hover:bg-red-50 text-red-600 transition-colors"
+                            className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 hover:bg-red-100/50 text-red-600 transition-colors"
                           >
                             <span className="text-lg">↪</span>
                             <span>Logout</span>
@@ -290,16 +290,16 @@ const Navbar = () => {
                 </div>
 
                 {/* Wishlist Icon */}
-                <Link to="/wishlist" className="relative p-2 hover:bg-gray-100 rounded-full transition-colors">
+                <Link to="/wishlist" className="relative p-2 hover:bg-white/20 rounded-full transition-all backdrop-blur-sm">
                   <div className="relative">
-                    <FaHeart size={18} className="text-gray-600 hover:text-black transition-colors" />
+                    <FaHeart size={18} className="text-gray-700 hover:text-black transition-colors" />
                     {wishlistItems?.length > 0 && (
                       <motion.span
                         variants={badgeVariants}
                         initial="initial"
                         animate="animate"
                         exit="initial"
-                        className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[16px] h-[16px] flex items-center justify-center px-1"
+                        className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[16px] h-[16px] flex items-center justify-center px-1 shadow-md"
                       >
                         {wishlistItems.length}
                       </motion.span>
@@ -308,7 +308,7 @@ const Navbar = () => {
                 </Link>
 
                 {/* Cart Icon */}
-                <Link to="/cart" className="relative p-2 hover:bg-gray-100 rounded-full transition-colors">
+                <Link to="/cart" className="relative p-2 hover:bg-white/20 rounded-full transition-all backdrop-blur-sm">
                   <div className="relative">
                     <img 
                       src={assets.cart_icon} 
@@ -321,7 +321,7 @@ const Navbar = () => {
                         initial="initial"
                         animate="animate"
                         exit="initial"
-                        className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[16px] h-[16px] flex items-center justify-center px-1"
+                        className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[16px] h-[16px] flex items-center justify-center px-1 shadow-md"
                       >
                         {getCartCount()}
                       </motion.span>
@@ -343,7 +343,7 @@ const Navbar = () => {
               whileHover="hover"
               whileTap="tap"
               onClick={() => setVisible(true)}
-              className="p-2 hover:bg-white rounded-full transition-colors"
+              className="p-2 hover:bg-white/20 rounded-full transition-colors"
             >
               <FaBars size={20} className="text-black" />
             </motion.button>
@@ -357,7 +357,7 @@ const Navbar = () => {
                 <img
                   src={assets.navbar_logo}
                   alt="DudeDice"
-                  className="h-8 object-contain"
+                  className="h-11 object-contain"
                 />
               </Link>
             </motion.div>
@@ -371,7 +371,7 @@ const Navbar = () => {
                 whileHover="hover"
                 whileTap="tap"
                 onClick={handleMobileSearchClick}
-                className="p-2 hover:bg-white rounded-full transition-colors"
+                className="p-2 hover:bg-white/20 rounded-full transition-colors"
               >
                 <FaSearch size={22} className="text-gray-600" />
               </motion.button>
@@ -383,7 +383,7 @@ const Navbar = () => {
                 whileHover="hover"
                 whileTap="tap"
               >
-                <Link to="/cart" className="relative block p-4 hover:bg-white rounded-full transition-colors">
+                <Link to="/cart" className="relative block p-4 hover:bg-white/20 rounded-full transition-colors">
                   <img 
                     src={assets.cart_icon} 
                     className="w-5" 

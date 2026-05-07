@@ -5,9 +5,7 @@ const API = import.meta.env.VITE_BACKEND_URL;
 
 const LatestCollection = () => {
   const [media, setMedia] = useState([]);
-  const [activeImage, setActiveImage] = useState(null);
 
-  /* ================= FETCH MEDIA ================= */
   const fetchMedia = async () => {
     try {
       const res = await axios.get(`${API}/api/media`);
@@ -22,76 +20,87 @@ const LatestCollection = () => {
   }, []);
 
   return (
-    <div className="w-full max-w-8xl mx-auto py-6 px-3 sm:px-6">
+    <div className="w-full py-6 overflow-hidden">
 
-      {/* ================= HEADING ================= */}
-      <div className="text-center mb-5 sm:mb-10">
-        <h2 className="text-xl sm:text-3xl font-bold text-gray-900">
-          Latest Collection
-        </h2>
-      </div>
+      {/* 🔥 HEADING */}
+      <h2 className="text-center text-xl sm:text-3xl font-bold mb-6">
+        OFFICIAL COLLAB
+      </h2>
 
-      {/* ================= SCROLL CARDS ================= */}
-      <div className="flex gap-2 sm:gap-2 overflow-x-auto pb-2 scrollbar-hide">
+      {/* 🔥 MARQUEE */}
+      <div className="overflow-hidden">
+        <div className="flex w-max animate-marquee">
 
-        {media.map((item) => (
-          <div
-            key={item._id}
-            onClick={() => setActiveImage(item.url)}
-            className="
-              min-w-[48%] 
-              sm:min-w-[30%] 
-              md:min-w-[20%]
-              bg-white 
-              shadow-md hover:shadow-xl 
-              transition duration-300 
-              cursor-pointer 
-              group p-2
-            "
-          >
-            {/* IMAGE CONTAINER */}
-            <div className="
-              h-44 sm:h-56 md:h-60 
-              flex items-center justify-center 
-              bg-gray-100 
-              overflow-hidden
-            ">
+          {[...media, ...media].map((item, index) => (
+            <div
+              key={index}
+              className="
+                w-[260px] 
+                sm:w-[280px] 
+                md:w-[300px]
+                h-[380px]
+                mr-2
+                relative
+                flex-shrink-0
+                overflow-hidden
+                group
+                cursor-pointer
+              "
+            >
+              {/* IMAGE (FIXED) */}
               <img
                 src={item.url}
-                alt="product"
+                alt="collab"
                 className="
-                  max-h-full 
-                  max-w-full 
-                  object-contain 
-                  transition duration-300 
-                  group-hover:scale-105
+                  w-full 
+                  h-full 
+                  object-cover 
+                  object-top
+                  transition duration-500 
+                  group-hover:scale-110
                 "
               />
-            </div>
 
-            {/* LABEL */}
-            <div className="pt-2 text-center">
-              <p className="text-xs sm:text-sm font-medium text-gray-700">
-                {item.title || "New Drop"}
-              </p>
+              {/* OVERLAY */}
+              <div className="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition"></div>
+
+              {/* TEXT */}
+              <div className="absolute bottom-4 left-4 text-white">
+                <h3 className="text-lg font-bold uppercase">
+                  {item.title?.split(" ")[0] || "COLLAB"}
+                </h3>
+                <p className="text-orange-500 text-sm font-semibold">
+                  {item.title?.split(" ")[1] || "DROP"}
+                </p>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+
+        </div>
       </div>
 
-      {/* ================= FULLSCREEN VIEW ================= */}
-      {activeImage && (
-        <div
-          onClick={() => setActiveImage(null)}
-          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center"
-        >
-          <img
-            src={activeImage}
-            alt="preview"
-            className="max-h-full max-w-full object-contain"
-          />
-        </div>
-      )}
+      {/* 🔥 PERFECT ANIMATION */}
+      <style>
+  {`
+    .animate-marquee {
+      animation: marquee 15s linear infinite;
+    }
+
+    /* 🔥 HOVER PE STOP */
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes marquee {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+  `}
+</style>
     </div>
   );
 };

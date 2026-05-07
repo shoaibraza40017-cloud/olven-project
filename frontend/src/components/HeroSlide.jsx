@@ -8,21 +8,21 @@ export default function HeroSlide({ image, title, subtitle, buttonText, buttonLi
       {/* IMAGE - Full cover on all devices */}
       <div className="absolute inset-0 w-full h-full">
         <img
-  src={image}
-  alt={title || "Hero Banner"}
-  className="
-    w-full h-full
-    object-cover
-    object-center
-    scale-100
-    [@supports(-webkit-touch-callout:none)]:object-contain
-  "
-  style={{ WebkitTransform: "translateZ(0)" }}
-  loading="lazy"
-  onError={(e) => {
-    e.currentTarget.src = "/placeholder.jpg";
-  }}
-/>
+          src={image}
+          alt={title || "Hero Banner"}
+          className="
+            w-full h-full
+            object-cover
+            object-center
+            scale-100
+            [@supports(-webkit-touch-callout:none)]:object-contain
+          "
+          style={{ WebkitTransform: "translateZ(0)" }}
+          loading="lazy"
+          onError={(e) => {
+            e.currentTarget.src = "/placeholder.jpg";
+          }}
+        />
       </div>
 
       {/* GRADIENT OVERLAY - Better text visibility */}
