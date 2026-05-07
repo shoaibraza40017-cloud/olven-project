@@ -38,10 +38,10 @@ const contactInfo = [
 ];
 
 const socialLinks = [
-  { icon: <Facebook size={20} />, bg: "bg-[#1877F2]", name: "Facebook", link: "https://facebook.com" },
+  { icon: <Facebook size={20} />, bg: "bg-[#1877F2]", name: "Facebook", link: "https://www.facebook.com/share/18kyo7SDsr/" },
   { icon: <Twitter size={20} />, bg: "bg-[#1DA1F2]", name: "Twitter", link: "https://x.com/Arifqalbi" },
   { icon: <Instagram size={20} />, bg: "bg-[#E4405F]", name: "Instagram", link: "https://www.instagram.com/dudedice_official?igsh=Nmgwd3h4eXR4eWc2" },
-  { icon: <Linkedin size={20} />, bg: "bg-[#0A66C2]", name: "LinkedIn", link: "https://linkedin.com" },
+  { icon: <Linkedin size={20} />, bg: "bg-[#0A66C2]", name: "LinkedIn", link: "https://www.linkedin.com/in/arif-qalbi-6a7812394?utm_source=share_via&utm_content=profile&utm_medium=member_android" },
 ];
 
 const Contact = () => {

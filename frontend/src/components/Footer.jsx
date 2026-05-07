@@ -20,9 +20,9 @@ const Footer = () => {
           </p>
           <h3 className="text-lg font-semibold mt-4">Follow Us</h3>
           <div className="flex gap-3 mt-2">
-            <a href="#" className="p-2 text-black bg-white rounded-full"><FaFacebookF /></a>
+            <a href="https://www.facebook.com/share/18kyo7SDsr/" className="p-2 text-black bg-white rounded-full"><FaFacebookF /></a>
             <a href="https://x.com/Arifqalbi" className="p-2 text-black bg-white rounded-full"><FaTwitter /></a>
-            <a href="#" className="p-2 text-black bg-white rounded-full"><FaLinkedinIn /></a>
+            <a href="https://www.linkedin.com/in/arif-qalbi-6a7812394?utm_source=share_via&utm_content=profile&utm_medium=member_android" className="p-2 text-black bg-white rounded-full"><FaLinkedinIn /></a>
             <a href="https://www.instagram.com/dudedice_official?igsh=Nmgwd3h4eXR4eWc2" className="p-2 text-black bg-white rounded-full"><FaInstagram /></a>
           </div>
         </div>
