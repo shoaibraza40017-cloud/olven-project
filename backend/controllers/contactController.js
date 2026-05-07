@@ -1,6 +1,6 @@
 import Contact from "../models/ContactModel.js";
 
-// ✅ MUST BE NAMED EXPORT
+
 export const createContact = async (req, res) => {
   try {
     const { name, email, phone, message } = req.body;

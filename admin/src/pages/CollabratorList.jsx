@@ -7,7 +7,6 @@ import { useNavigate } from "react-router-dom";
 
 const List = ({ token }) => {
    
-  // STATE
   const [list, setList] = useState([]);
   const [activeTab, setActiveTab] = useState("Clothing");
   const [loading, setLoading] = useState(false);

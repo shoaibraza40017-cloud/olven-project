@@ -10,7 +10,7 @@ const CartTotal = () => {
   const discount = appliedCoupon ? Math.round((appliedCoupon.discount / 100) * subTotal) : 0;
   const total = subTotal === 0 ? 0 : subTotal + delivery_fee - discount;
 
-  // Animation variants
+ 
   const itemVariants = {
     hidden: { x: -20, opacity: 0 },
     visible: { 
