@@ -34,9 +34,21 @@ const WishListProductItem = ({ id, image, name, price, discount, oldPrice }) => 
         </span>
       )}
 
-      <span className="absolute top-2 right-2 text-gray-500 cursor-pointer" onClick={handleLikeToggle} >
-              {isLiked ? <FaHeart  className="text-red-500 text-lg xl:text-xl" /> : <FaRegHeart className=" text-xl xl:text-xl" />}
-           </span>
+      <button
+  type="button"
+  aria-label={isLiked ? "Remove from wishlist" : "Add to wishlist"}
+  onClick={(e) => {
+  e.preventDefault();
+  handleLikeToggle();
+}}
+  className="absolute top-2 right-2 z-20 bg-white border border-gray-300 p-2 rounded-full shadow-md hover:bg-gray-100 transition"
+>
+  {isLiked ? (
+    <FaHeart className="text-red-500 text-lg xl:text-xl" />
+  ) : (
+    <FaRegHeart className="text-lg xl:text-xl" />
+  )}
+</button>
 
       {/* Product Image */}
       <Link className="text-gray-700 cursor-pointer" to={`/product/${id}`}>
