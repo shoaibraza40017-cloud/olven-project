@@ -142,6 +142,7 @@ const ProductItem = ({ id, image, name, price, discount, oldPrice, saveAmount })
             className="w-full h-full object-contain p-2"
             onError={() => setImageError(true)}
             loading="lazy"
+            decoding="async"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gray-200">
@@ -186,13 +187,15 @@ const ProductItem = ({ id, image, name, price, discount, oldPrice, saveAmount })
 
       {/* Wishlist Button */}
       <motion.button
-        variants={buttonVariants}
-        initial="initial"
-        whileHover="hover"
-        whileTap="tap"
-        onClick={handleLikeToggle}
-        className="absolute top-2 right-2 z-20 bg-white border border-gray-300 p-2 rounded-full"
-      >
+  type="button"
+  aria-label={isLiked ? "Remove from wishlist" : "Add to wishlist"}
+  variants={buttonVariants}
+  initial="initial"
+  whileHover="hover"
+  whileTap="tap"
+  onClick={handleLikeToggle}
+  className="absolute top-2 right-2 z-20 bg-white border border-gray-300 p-2 rounded-full"
+>
         <AnimatePresence mode="wait">
           {isLiked ? (
             <motion.div
