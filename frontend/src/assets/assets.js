@@ -2,7 +2,7 @@
 import p_img25 from './p_img25.png'
 // import p_img27 from './p_img27.webp'
 import p_img28 from './p_img28.png'
-import p_img32 from './p_img32.webp'
+// import p_img32 from './p_img32.webp'
 import p_img36 from './p_img36.webp'
 import p_img46 from './p_img46.png'
 import p_img48 from './p_img48.webp'
