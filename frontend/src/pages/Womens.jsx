@@ -248,7 +248,7 @@ useEffect(()=>{
 
       </div>
 
-      {/* right side */}
+     
       <div className=' flex-1'>
 
           <div className=' flex justify-between text-sm sm:text-2xl mb-4'>
