@@ -33,9 +33,13 @@ export default function HeroSlider({ banners }) {
         ref={ref}
         className="flex w-full h-full overflow-x-auto snap-x snap-mandatory scrollbar-hide scroll-smooth"
       >
-        {banners.map((b) => (
-          <HeroSlide key={b._id} {...b} />
-        ))}
+        {banners.map((b, index) => (
+  <HeroSlide
+    key={b._id}
+    {...b}
+    index={index}
+  />
+))}
       </div>
 
       {/* DOTS */}
