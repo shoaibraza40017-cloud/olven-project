@@ -27,7 +27,7 @@ const WishListProductItem = ({ id, image, name, price, discount, oldPrice }) => 
 
   return (
     <div className="relative">
-      {/* Discount Label */}
+      
       {discount > 0 && (
         <span className="absolute top-2 left-2 bg-green-100 text-green-600 text-[8px] xl:text-xs font-semibold px-2 py-1 rounded">
           {discount}% off

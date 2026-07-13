@@ -5,9 +5,6 @@
 //   getUserCart
 // } from '../controllers/collaboratorCartControler.js';
 
-// import {
-//   listProduct
-// } from "../controllers/collaboratorProductController.js";
 
 // import authUser from '../middleware/auth.js';
 

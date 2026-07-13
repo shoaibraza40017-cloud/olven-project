@@ -151,7 +151,7 @@ const HeroUploadCard = ({ sequence, existingHero, onUpdated }) => {
     } catch (err) {
       closeAlert();
       showAlert({
-        title: "Error ❌",
+        title: "Error",
         message: "Delete failed",
         type: "error",
         onConfirm: closeAlert,
