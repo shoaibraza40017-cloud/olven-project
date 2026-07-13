@@ -1,28 +1,36 @@
 import React from "react";
 import { motion } from "framer-motion";
 
-export default function HeroSlide({ image, title, subtitle, buttonText, buttonLink }) {
+export default function HeroSlide({
+  image,
+  title,
+  subtitle,
+  buttonText,
+  buttonLink,
+  index,
+}) {
   return (
     <div className="min-w-full h-[70vh] md:h-[85vh] lg:h-screen flex-shrink-0 snap-start relative overflow-hidden">
       
       {/* IMAGE - Full cover on all devices */}
       <div className="absolute inset-0 w-full h-full">
         <img
-          src={image}
-          alt={title || "Hero Banner"}
-          className="
-            w-full h-full
-            object-cover
-            object-center
-            scale-100
-            [@supports(-webkit-touch-callout:none)]:object-contain
-          "
-          style={{ WebkitTransform: "translateZ(0)" }}
-          loading="lazy"
-          onError={(e) => {
-            e.currentTarget.src = "/placeholder.jpg";
-          }}
-        />
+  src={image}
+  alt={title || "Hero Banner"}
+  className="
+    w-full h-full
+    object-cover
+    object-center
+    scale-100
+    [@supports(-webkit-touch-callout:none)]:object-contain
+  "
+  style={{ WebkitTransform: "translateZ(0)" }}
+  loading={index === 0 ? "eager" : "lazy"}
+  fetchPriority={index === 0 ? "high" : "auto"}
+  onError={(e) => {
+    e.currentTarget.src = "/placeholder.jpg";
+  }}
+/>
       </div>
 
       {/* GRADIENT OVERLAY - Better text visibility */}
