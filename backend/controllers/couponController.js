@@ -22,7 +22,7 @@ const createCoupon = async (req, res) => {
   }
 };
  
-// Validate a coupon (User)
+
 const validateCoupon = async (req, res) => {
   try {
     const { code } = req.params;

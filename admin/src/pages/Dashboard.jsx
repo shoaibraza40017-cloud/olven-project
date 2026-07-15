@@ -115,7 +115,7 @@ export default function Dashboard({ token }) {
     const amount = order?.amount || 0
     totalRevenue += amount
 
-    // 🔥 FIXED: Using orderType field instead of items[0].accessories
+    // FIXED: Using orderType field instead of items[0].accessories
     const orderType = order?.orderType || ""
     
     if (orderType === "Avish Orders") {

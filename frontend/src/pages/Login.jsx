@@ -29,7 +29,7 @@ const Login = () => {
       if (res.data.success) {
         localStorage.setItem("token", res.data.token);
         setToken(res.data.token);
-        toast.success("Login successful! 🎉");
+        toast.success("Login successful!");
 
         const redirect = localStorage.getItem("redirectAfterLogin");
         localStorage.removeItem("redirectAfterLogin");
