@@ -5,7 +5,7 @@ import ProductItem from "../components/ProductItem";
 import HeroSlider from "../components/HeroSlider";
 import axios from "axios";
 import { motion } from "framer-motion";
-import { FaFilter, FaStar, FaGem, FaBolt } from "react-icons/fa"; // Fixed imports
+import { FaFilter, FaStar, FaGem, FaBolt } from "react-icons/fa";
 
 const Accessories = () => {
   const { products, search, showSearch, backendUrl } =
