@@ -19,7 +19,6 @@ orderRouter.post('/place',authUser,placeOrder)
 orderRouter.post('/stripe',authUser,placeOrderStripe)
 orderRouter.post('/razorpay',authUser, placeOrderRazorpay)
 
-// Verify Payment
 orderRouter.post('/verifyRazorpay',authUser,verifyRazorpay)
 
 // user feature in frontend
