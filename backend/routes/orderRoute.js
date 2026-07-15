@@ -4,8 +4,6 @@ import authUser from '../middleware/auth.js'
 import {placeOrder,placeOrderStripe,placeOrderRazorpay,allOrders,userOrders,updateStatus, cancelOrder, verifyRazorpay, orderDetails, dashboardStats} from '../controllers/orderController.js'
 
 const orderRouter = express.Router()
-
-// admin features
 orderRouter.post('/list',adminAuth ,allOrders)
 orderRouter.post('/status',adminAuth ,updateStatus)
 orderRouter.post('/cancel', authUser, cancelOrder);

@@ -85,7 +85,7 @@
 //   res.json({ success: true, products });
 // };
 
-// // function for All List Products
+
 // const listProduct=async(req,res)=>{
 //     try {
 //       const products = await productModel.find({});
