@@ -5,9 +5,15 @@ import jwt from 'jsonwebtoken';
 import crypto from 'crypto'
 import nodemailer from 'nodemailer'
 
-const createToken=(id)=>{
-    return jwt.sign({id},process.env.JWT_SECRET)
-}
+const createToken = (id) => {
+    return jwt.sign(
+        { id },
+        process.env.JWT_SECRET,
+        {
+            expiresIn: "7d"
+        }
+    );
+};
 
 // Route for admin login
 const adminLogin= async(req,res)=>{
@@ -231,13 +237,128 @@ const sendOtpEmail = async (email, otp) => {
   await transporter.sendMail({
     from: process.env.EMAIL_USER,
     to: email,
-    subject: "Verify Your Email",
+    subject: "Welcome to Dudedice • Verify Your Email",
     html: `
-      <h2>Email Verification</h2>
-      <p>Your OTP:</p>
-      <h1>${otp}</h1>
-      <p>Valid for 10 minutes</p>
-    `
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dudedice Verification</title>
+</head>
+
+<body style="margin:0;padding:40px 15px;background:#f5f5f5;font-family:Arial,Helvetica,sans-serif;">
+
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr>
+<td align="center">
+
+<table width="520" cellpadding="0" cellspacing="0" style="max-width:520px;width:100%;background:#ffffff;border-radius:18px;padding:45px;">
+
+<tr>
+<td align="center">
+
+<img
+src="https://www.dudedice.com/assets/navbar_logo-Bf-0LgTb.png"
+alt="Dudedice"
+width="170"
+style="display:block;border:0;outline:none;text-decoration:none;">
+
+</td>
+</tr>
+
+<tr>
+<td align="center" style="padding-top:35px;">
+
+<h2 style="margin:0;font-size:24px;color:#111;">
+Welcome to Dudedice • Verify Your Email
+</h2>
+
+</td>
+</tr>
+
+<tr>
+<td style="padding-top:25px;font-size:17px;color:#555;line-height:30px;">
+
+Hi <b>${email.split("@")[0]}</b>,
+
+<br><br>
+
+Welcome to <b>Dudedice</b>.
+
+<br><br>
+
+Use the verification code below to complete your registration.
+
+</td>
+</tr>
+
+<tr>
+<td align="center" style="padding:40px 0;">
+
+<div style="
+display:inline-block;
+background:#111;
+color:#fff;
+padding:18px 35px;
+border-radius:14px;
+font-size:34px;
+font-weight:700;
+letter-spacing:14px;
+font-family:Arial,sans-serif;
+">
+
+${otp}
+
+</div>
+
+</td>
+</tr>
+
+<tr>
+<td align="center" style="font-size:15px;color:#666;">
+
+This verification code expires in
+<b>10 minutes</b>.
+
+</td>
+</tr>
+
+<tr>
+<td style="padding-top:35px;font-size:15px;color:#777;line-height:28px;">
+
+If you didn't request this verification code, you can safely ignore this email.
+
+</td>
+</tr>
+
+<tr>
+<td style="padding-top:40px;border-top:1px solid #eeeeee;">
+
+<div style="font-size:15px;font-weight:600;color:#111;">
+Need help?
+</div>
+
+<div style="margin-top:10px;font-size:15px;color:#666;">
+support@dudedice.com
+</div>
+
+<div style="margin-top:35px;font-size:13px;color:#999;text-align:center;">
+© ${new Date().getFullYear()} Dudedice. All Rights Reserved.
+</div>
+
+</td>
+</tr>
+
+</table>
+
+</td>
+</tr>
+</table>
+
+</body>
+</html>
+`
   });
 };
 

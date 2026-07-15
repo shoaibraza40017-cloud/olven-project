@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
+import path from "path";
 
 const app = express(); // ✅ FIRST create app
 const port = process.env.PORT || 4000;
@@ -34,6 +35,10 @@ app.use(cors("*"));
 
 // 🔥🔥🔥 FIX (THIS WAS MISSING)
 app.use("/uploads", express.static("uploads"));
+app.use(
+  "/invoices",
+  express.static(path.join(process.cwd(), "public", "invoices"))
+);
 
 // ✅ ADD CONTACT ROUTE HERE (after app init)
 app.use("/api/contact", contactRoutes);
