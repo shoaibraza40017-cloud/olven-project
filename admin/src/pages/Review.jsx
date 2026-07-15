@@ -12,7 +12,7 @@ export default function AdminReview() {
   const [video, setVideo] = useState(null);
   const [reviews, setReviews] = useState([]);
 
-  // 🔥 UI STATES
+  
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 

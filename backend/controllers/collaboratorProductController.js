@@ -1,7 +1,6 @@
 // import {v2 as cloudinary} from 'cloudinary'
 // import productModel from '../models/collaboratorProductModel.js'
 
-// // function for add product
 // const addProduct=async(req,res)=>{
 //     try {
 //       const {name,secondaryName,description,price,oldPrice,discount,category,subCategory,organicNonorganic,topwearCategory,bottomwearCategory,availableQuantity,accessories,accessoriesCategory,accessoriessubCategory,sizes,bestseller,color, parentId, status} =req.body

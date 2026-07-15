@@ -48,7 +48,6 @@ const CartTotal = () => {
       </div>
  
       <div className='space-y-3 text-sm sm:text-base'>
-        {/* SubTotal */}
         <motion.div 
           variants={itemVariants}
           className='flex justify-between items-center py-2'
