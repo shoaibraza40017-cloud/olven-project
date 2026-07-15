@@ -53,34 +53,34 @@ const sendOrderEmails = async ({
     });
 
     // Customer Mail
-    await sendEmail({
-      to: user.email,
-      subject: `🎉 Your Dudedice Order #${order._id} is Confirmed`,
-      html: customerHtml,
-      attachments: [
-        {
-          filename: `Invoice-${invoiceNumber}.pdf`,
-          path: invoicePath,
-          contentType: "application/pdf"
-        }
-      ]
-    });
+await sendEmail({
+  to: user.email,
+  subject: `Your Dudedice Order #${order._id} is Confirmed`,
+  html: customerHtml,
+  attachments: [
+    {
+      filename: `Invoice-${invoiceNumber}.pdf`,
+      path: invoicePath,
+      contentType: "application/pdf"
+    }
+  ]
+});
 
     console.log("✅ Customer Email Sent");
 
     // Admin Mail
-    await sendEmail({
-      to: adminEmails,
-      subject: `🛒 New Order Received | ${order._id}`,
-      html: adminHtml,
-      attachments: [
-        {
-          filename: `Invoice-${invoiceNumber}.pdf`,
-          path: invoicePath,
-          contentType: "application/pdf"
-        }
-      ]
-    });
+await sendEmail({
+  to: adminEmails,
+  subject: `🛒 New Order Received | ${order._id}`,
+  html: adminHtml,
+  attachments: [
+    {
+      filename: `Invoice-${invoiceNumber}.pdf`,
+      path: invoicePath,
+      contentType: "application/pdf"
+    }
+  ]
+});
 
     console.log("✅ Admin Email Sent");
 

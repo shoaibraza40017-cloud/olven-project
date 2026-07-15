@@ -429,7 +429,7 @@ Email : ${order.address.email}
 <table width="100%" cellpadding="0" cellspacing="0">
 <tr>
 <td align="center">
-<a href="https://dudedice.com" style="display:inline-block;background:#000;color:#fff;text-decoration:none;padding:16px 42px;border-radius:40px;font-size:16px;font-weight:700;">Track Your Order</a>
+<a href="https://dudedice.com/orders" style="display:inline-block;background:#000;color:#fff;text-decoration:none;padding:16px 42px;border-radius:40px;font-size:16px;font-weight:700;">Track Your Order</a>
 </td>
 </tr>
 <tr><td height="18"></td></tr>

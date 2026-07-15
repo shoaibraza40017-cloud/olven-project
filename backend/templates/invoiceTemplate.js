@@ -1,12 +1,9 @@
-const invoiceTemplate = ({
-  order,
-  invoiceNumber,
-  invoiceDate
-}) => {
+const invoiceTemplate=({order,invoiceNumber,invoiceDate,qrCode})=>{
 
 return `
 
 <!DOCTYPE html>
+
 <html lang="en">
 
 <head>
@@ -19,100 +16,59 @@ return `
 
 <style>
 
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-}
+*{margin:0;padding:0;box-sizing:border-box;}
 
-body{
-font-family:Arial,Helvetica,sans-serif;
-background:#ffffff;
-color:#111;
-padding:40px;
-font-size:14px;
-}
+body{font-family:Arial,Helvetica,sans-serif;color:#222;background:#fff;font-size:12px;line-height:1.45;}
 
-.container{
-width:100%;
-max-width:900px;
-margin:auto;
-}
+.page{width:100%;max-width:794px;margin:auto;}
 
-.header{
-display:flex;
-justify-content:space-between;
-align-items:flex-start;
-padding-bottom:30px;
-border-bottom:2px solid #000;
-}
+.header{display:flex;justify-content:space-between;align-items:flex-start;border:1px solid #ddd;padding:16px;border-radius:6px;}
 
-.logo img{
-height:70px;
-}
+.logo img{height:52px;}
 
-.brand{
-margin-top:12px;
-font-size:13px;
-letter-spacing:3px;
-color:#555;
-text-transform:uppercase;
-}
+.company{margin-top:8px;font-size:11px;color:#555;line-height:18px;}
 
-.invoice{
-text-align:right;
-}
+.title{text-align:right;}
 
-.invoice h1{
-font-size:38px;
-margin-bottom:12px;
-}
+.title h1{font-size:28px;letter-spacing:1px;}
 
-.invoice p{
-font-size:15px;
-line-height:28px;
-color:#555;
-}
+.title table{margin-top:10px;border-collapse:collapse;font-size:12px;}
 
-.section{
-margin-top:35px;
-display:flex;
-justify-content:space-between;
-gap:40px;
-}
+.title td{padding:3px 0 3px 12px;}
 
-.card{
-width:48%;
-border:1px solid #ececec;
-border-radius:12px;
-padding:25px;
-background:#fafafa;
-}
+.info{display:flex;justify-content:space-between;margin-top:15px;gap:15px;}
 
-.card h3{
-font-size:18px;
-margin-bottom:18px;
-color:#111;
-}
+.box{width:50%;border:1px solid #ddd;border-radius:6px;padding:14px;}
 
-.card p{
-line-height:30px;
-color:#555;
-font-size:15px;
-}
+.box h3{font-size:13px;background:#f5f5f5;padding:7px 10px;margin:-14px -14px 10px;border-bottom:1px solid #ddd;}
 
-.summary{
-margin-top:35px;
-border:1px solid #ececec;
-border-radius:12px;
-padding:25px;
-background:#fafafa;
-}
+.box p{font-size:12px;line-height:20px;color:#444;}
 
-.summary h2{
-font-size:22px;
-margin-bottom:20px;
-}
+.table{width:100%;border-collapse:collapse;margin-top:15px;}
+
+.table th{background:#111;color:#fff;padding:10px 8px;font-size:11px;border:1px solid #ddd;}
+
+.table td{padding:10px 8px;border:1px solid #ddd;font-size:11px;vertical-align:middle;}
+
+.table img{width:48px;height:48px;border-radius:4px;object-fit:cover;}
+
+.right{text-align:right;}
+
+.center{text-align:center;}
+
+.summary{display:flex;justify-content:space-between;align-items:flex-end;margin-top:15px;}
+
+.qr{text-align:center;border:1px solid #ddd;padding:10px;border-radius:6px;width:180px;}
+
+.qr img{width:100px;height:100px;}
+
+.total{width:300px;border-collapse:collapse;}
+
+.total td{padding:8px;border-bottom:1px solid #eee;font-size:12px;}
+
+.total tr:last-child td{font-size:16px;font-weight:bold;border-top:2px solid #222;border-bottom:none;}
+
+.footer{margin-top:18px;border-top:1px solid #ddd;padding-top:8px;text-align:center;font-size:10px;color:#666;}
 
 </style>
 
@@ -120,277 +76,188 @@ margin-bottom:20px;
 
 <body>
 
-<div class="container">
+<div class="page">
 
 <div class="header">
 
-<div class="logo">
+<div>
 
-<img src="${process.env.LOGO_URL}">
+<div class="logo"><img src="${process.env.LOGO_URL}"></div>
 
-<div class="brand">
+<div class="company">
+<b>Dudedice</b><br>
+Premium Menswear Collection<br>
+Ahmedabad, Gujarat, India<br>
+Email : support@dudedice.com<br>
+Website : www.dudedice.com
+</div>
 
-Premium Menswear Collection
+</div>
+
+<div class="title">
+
+<h1>TAX INVOICE</h1>
+
+<table>
+
+<tr><td><b>Invoice No</b></td><td>${invoiceNumber}</td></tr>
+
+<tr><td><b>Order ID</b></td><td>#${order._id}</td></tr>
+
+<tr><td><b>Date</b></td><td>${invoiceDate}</td></tr>
+
+<tr><td><b>Payment</b></td><td>${order.paymentMethod}</td></tr>
+
+<tr><td><b>Status</b></td><td style="color:${order.payment?"#16a34a":"#dc2626"};"><b>${order.payment?"PAID":"PENDING"}</b></td></tr>
+
+</table>
 
 </div>
 
 </div>
 
-<div class="invoice">
+<div class="info">
 
-<h1>INVOICE</h1>
+<div class="box">
 
-<p>
+<h3>Billing Address</h3>
 
-Invoice No : <b>${invoiceNumber}</b><br>
+<p><b>${order.address.firstName} ${order.address.lastName}</b><br>${order.address.street}<br>${order.address.city}, ${order.address.state}<br>${order.address.country} - ${order.address.zipcode}<br>${order.address.phone}<br>${order.address.email}</p>
 
-Order ID : <b>#${order._id}</b><br>
+</div>
 
-Invoice Date : <b>${invoiceDate}</b><br>
+<div class="box">
 
-Payment : <b>${order.paymentMethod}</b>
+<h3>Shipping Address</h3>
 
-</p>
+<p><b>${order.address.firstName} ${order.address.lastName}</b><br>${order.address.street}<br>${order.address.city}, ${order.address.state}<br>${order.address.country} - ${order.address.zipcode}<br>${order.address.phone}<br>${order.address.email}</p>
 
 </div>
 
 </div>
 
-<div class="section">
+<table class="table">
 
-<div class="card">
+<thead>
 
-<h3>Billing Details</h3>
+<tr>
 
-<p>
+<th style="width:45%">Product</th>
 
-<b>${order.address.firstName} ${order.address.lastName}</b><br>
+<th class="center">Image</th>
 
-${order.address.street}<br>
+<th class="center">Size</th>
 
-${order.address.city}, ${order.address.state}<br>
+<th class="center">Qty</th>
 
-${order.address.country} - ${order.address.zipcode}<br>
+<th class="right">Price</th>
 
-Phone : ${order.address.phone}<br>
+<th class="right">Total</th>
 
-Email : ${order.address.email}
-
-</p>
-
-</div>
-
-<div class="card">
-
-<h3>Shipping Details</h3>
-
-<p>
-
-<b>${order.address.firstName} ${order.address.lastName}</b><br>
-
-${order.address.street}<br>
-
-${order.address.city}, ${order.address.state}<br>
-
-${order.address.country} - ${order.address.zipcode}<br>
-
-Phone : ${order.address.phone}<br>
-
-Email : ${order.address.email}
-
-</p>
-
-</div>
-
-</div>
-
-<div class="summary">
-
-<h2>Order Details</h2>
-<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-top:25px;">
-
-<tr style="background:#000;color:#fff;">
-<th style="padding:14px;text-align:left;">Product</th>
-<th style="padding:14px;text-align:center;">Image</th>
-<th style="padding:14px;text-align:center;">Size</th>
-<th style="padding:14px;text-align:center;">Qty</th>
-<th style="padding:14px;text-align:right;">Price</th>
-<th style="padding:14px;text-align:right;">Total</th>
 </tr>
+
+</thead>
+
+<tbody>
 
 ${order.items.map(item=>`
-<tr style="border-bottom:1px solid #ececec;">
 
-<td style="padding:18px;">
-<div style="font-size:16px;font-weight:700;color:#111;">${item.name}</div>
-<div style="margin-top:6px;font-size:13px;color:#777;">${item.category||""}</div>
+<tr>
+
+<td>
+
+<div style="font-size:13px;font-weight:700;color:#111;">${item.name}</div>
+
+${item.category?`<div style="font-size:10px;color:#777;margin-top:3px;">${item.category}</div>`:""}
+
 </td>
 
-<td align="center" style="padding:18px;">
-<img src="${Array.isArray(item.image)?item.image[0]:item.image}" style="width:75px;height:75px;object-fit:cover;border-radius:8px;border:1px solid #ddd;">
+<td class="center">
+
+<img src="${Array.isArray(item.image)?item.image[0]:item.image}">
+
 </td>
 
-<td align="center" style="padding:18px;font-size:15px;">
+<td class="center">
+
 ${item.size||"-"}
+
 </td>
 
-<td align="center" style="padding:18px;font-size:15px;">
+<td class="center">
+
 ${item.quantity}
+
 </td>
 
-<td align="right" style="padding:18px;font-size:15px;">
-₹${item.price}
+<td class="right">
+
+₹${Number(item.price).toFixed(2)}
+
 </td>
 
-<td align="right" style="padding:18px;font-size:16px;font-weight:700;">
-₹${item.price*item.quantity}
+<td class="right">
+
+<b>₹${(item.price*item.quantity).toFixed(2)}</b>
+
 </td>
 
 </tr>
+
 `).join("")}
 
+</tbody>
+
+</table>
+<div class="summary">
+
+<div class="qr">
+
+<img src="${qrCode}">
+
+<div style="margin-top:8px;font-size:11px;font-weight:600;">Scan to Verify Invoice</div>
+
+<div style="margin-top:3px;font-size:10px;color:#777;">${invoiceNumber}</div>
+
+</div>
+
+<table class="total">
+
+<tr><td>Subtotal</td><td class="right">₹${(order.amount-41).toFixed(2)}</td></tr>
+
+<tr><td>Shipping</td><td class="right">₹41.00</td></tr>
+
+<tr><td>Discount</td><td class="right">₹0.00</td></tr>
+
+<tr><td>Payment</td><td class="right">${order.paymentMethod}</td></tr>
+
+<tr><td>Status</td><td class="right" style="color:${order.payment?"#16a34a":"#dc2626"};"><b>${order.payment?"PAID":"PENDING"}</b></td></tr>
+
+<tr><td>Grand Total</td><td class="right">₹${Number(order.amount).toFixed(2)}</td></tr>
+
 </table>
 
 </div>
 
-<div style="margin-top:40px;display:flex;justify-content:flex-end;">
-
-<table width="360" cellpadding="0" cellspacing="0" style="border:1px solid #ececec;border-radius:12px;background:#fafafa;padding:25px;">
-
-<tr>
-<td style="padding:12px 0;font-size:15px;color:#666;">Subtotal</td>
-<td align="right" style="font-size:15px;font-weight:600;">
-₹${order.amount-41}
-</td>
-</tr>
-
-<tr>
-<td style="padding:12px 0;font-size:15px;color:#666;">Shipping</td>
-<td align="right" style="font-size:15px;font-weight:600;">
-₹41
-</td>
-</tr>
-
-<tr>
-<td style="padding:12px 0;font-size:15px;color:#666;">Discount</td>
-<td align="right" style="font-size:15px;font-weight:600;">
-₹0
-</td>
-</tr>
-
-<tr>
-<td style="padding:12px 0;font-size:15px;color:#666;">Payment Method</td>
-<td align="right" style="font-size:15px;font-weight:600;">
-${order.paymentMethod}
-</td>
-</tr>
-
-<tr>
-<td style="padding:12px 0;font-size:15px;color:#666;">Payment Status</td>
-<td align="right" style="font-size:15px;font-weight:700;color:${order.payment?"#16a34a":"#dc2626"};">
-${order.payment?"PAID":"PENDING"}
-</td>
-</tr>
-
-<tr>
-<td colspan="2">
-<div style="height:1px;background:#dcdcdc;margin:14px 0;"></div>
-</td>
-</tr>
-
-<tr>
-<td style="padding-top:14px;font-size:24px;font-weight:700;color:#111;">
-Grand Total
-</td>
-
-<td align="right" style="padding-top:14px;font-size:30px;font-weight:700;color:#000;">
-₹${order.amount}
-</td>
-</tr>
-
-</table>
-
-</div>
-<div style="margin-top:50px;border:1px solid #ececec;border-radius:12px;background:#fafafa;padding:30px;text-align:center;">
-<div style="font-size:28px;font-weight:700;color:#111;margin-bottom:16px;">Thank You ❤️</div>
-<div style="font-size:16px;color:#555;line-height:30px;">
-Thank you for shopping with <b>Dudedice</b>.<br>
-We truly appreciate your trust in our brand.<br>
-Your order is being prepared and you'll receive another email once it has been shipped.
-</div>
+<div style="margin-top:16px;border:1px solid #ddd;border-radius:6px;padding:10px;font-size:11px;line-height:18px;">
+<b>Declaration :</b> This is a computer generated tax invoice. Goods once sold are subject to the Dudedice Return Policy. Please keep this invoice for warranty and future reference.
 </div>
 
-<div style="margin-top:35px;display:flex;justify-content:space-between;gap:25px;">
-
-<div style="width:48%;border:1px solid #ececec;border-radius:12px;padding:25px;background:#fafafa;">
-<div style="font-size:20px;font-weight:700;color:#111;margin-bottom:18px;">Terms & Conditions</div>
-<ul style="padding-left:18px;margin:0;color:#555;font-size:14px;line-height:28px;">
-<li>Products can be returned only as per our return policy.</li>
-<li>Please keep this invoice for future reference.</li>
-<li>Prices shown are inclusive of applicable taxes.</li>
-<li>Delivery timelines may vary depending on location.</li>
-<li>Damaged items must be reported within 48 hours of delivery.</li>
-</ul>
-</div>
-
-<div style="width:48%;border:1px solid #ececec;border-radius:12px;padding:25px;background:#fafafa;">
-<div style="font-size:20px;font-weight:700;color:#111;margin-bottom:18px;">Customer Support</div>
-<div style="font-size:15px;color:#555;line-height:30px;">
-Email : support@dudedice.com<br>
-Phone : +91 XXXXX XXXXX<br>
-Website : www.dudedice.com<br>
-Working Hours : Mon - Sat<br>
-10:00 AM - 7:00 PM
-</div>
-</div>
-
-</div>
-
-<div style="margin-top:45px;border-top:2px solid #ececec;padding-top:35px;display:flex;justify-content:space-between;align-items:flex-end;">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px;">
 
 <div>
-<div style="font-size:15px;color:#666;">Authorized By</div>
-<div style="margin-top:55px;font-size:18px;font-weight:700;">Dudedice</div>
-<div style="font-size:14px;color:#777;">Authorized Signature</div>
+<div style="font-size:11px;color:#666;">Authorized Signatory</div>
+<div style="margin-top:32px;font-size:13px;font-weight:700;">Dudedice</div>
 </div>
 
 <div style="text-align:right;">
-<img src="${process.env.LOGO_URL}" style="height:65px;"><br>
-<div style="margin-top:12px;font-size:15px;font-weight:700;">Premium Menswear Collection</div>
+<img src="${process.env.LOGO_URL}" style="height:42px;">
 </div>
 
 </div>
 
-<div style="margin-top:45px;padding:35px;background:#000;border-radius:12px;text-align:center;">
-
-<img src="${process.env.LOGO_URL}" style="height:60px;display:block;margin:0 auto 20px;">
-
-<div style="font-size:13px;color:#fff;letter-spacing:4px;text-transform:uppercase;">
-Premium Menswear Collection
-</div>
-
-<div style="margin:28px 0 20px;">
-
-<a href="https://instagram.com/dudedice" style="color:#fff;text-decoration:none;margin:0 12px;font-size:15px;font-weight:600;">Instagram</a>
-
-<a href="https://facebook.com/dudedice" style="color:#fff;text-decoration:none;margin:0 12px;font-size:15px;font-weight:600;">Facebook</a>
-
-<a href="https://x.com/dudedice" style="color:#fff;text-decoration:none;margin:0 12px;font-size:15px;font-weight:600;">X</a>
-
-</div>
-
-<div style="font-size:15px;color:#d1d5db;line-height:30px;">
-This invoice is generated electronically and does not require a physical signature.
-</div>
-
-<div style="margin-top:18px;font-size:15px;color:#d1d5db;">
-support@dudedice.com
-</div>
-
-<div style="margin-top:24px;font-size:13px;color:#9ca3af;">
-© ${new Date().getFullYear()} Dudedice. All Rights Reserved.
-</div>
-
+<div class="footer">
+This is a computer generated invoice and does not require a physical signature.
 </div>
 
 </div>
