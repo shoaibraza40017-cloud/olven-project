@@ -11,7 +11,7 @@ const List = ({ token }) => {
   const [activeTab, setActiveTab] = useState("Clothing");
   const [loading, setLoading] = useState(false);
 
-  // delete confirmation
+  
   const [showConfirm, setShowConfirm] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
 

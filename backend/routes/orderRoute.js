@@ -21,7 +21,6 @@ orderRouter.post('/razorpay',authUser, placeOrderRazorpay)
 
 orderRouter.post('/verifyRazorpay',authUser,verifyRazorpay)
 
-// user feature in frontend
 orderRouter.post('/userorders',authUser,userOrders)
 orderRouter.get('/orderDetails/:userId',authUser,orderDetails)
 

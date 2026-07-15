@@ -17,7 +17,7 @@ const ProductItem = ({ id, image, name, price, discount, oldPrice, saveAmount })
   const [imageError, setImageError] = useState(false);
   const [showHeartBurst, setShowHeartBurst] = useState(false);
 
-  // Calculate save amount if not provided
+ 
   const finalSaveAmount = saveAmount || (oldPrice > price ? oldPrice - price : 0);
   const finalDiscount = discount || (oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0);
 
