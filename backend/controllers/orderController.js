@@ -6,6 +6,7 @@ import razorpay from 'razorpay'
 import crypto from "crypto";
 import { sendEmail } from "../utils/mailer.js";
 import sendOrderEmails from "../services/emailService.js";
+import redisClient from "../config/redis.js";
 
 
 
@@ -92,6 +93,133 @@ const generateOrderTable = (items) => {
 
   </table>
   `;
+};
+
+export const placeOrder = async (req, res) => {
+
+  try {
+
+    const userId = req.user._id;
+    const { items, amount, address, orderFrom } = req.body;
+
+    const fixedItems = [];
+    let hasAccessoriesProduct = false;
+
+    for (const item of items) {
+
+      const product = await productModel.findById(item._id);
+
+      if (!product) continue;
+
+      // ==========================
+      // Stock Check
+      // ==========================
+      if (product.availableQuantity < item.quantity) {
+        return res.json({
+          success: false,
+          message: `${product.name} is out of stock`
+        });
+      }
+
+      // ==========================
+      // Reduce Stock
+      // ==========================
+      await productModel.findByIdAndUpdate(
+        item._id,
+        {
+          $inc: {
+            availableQuantity: -item.quantity
+          }
+        }
+      );
+
+      if (product.accessories === "Accessories") {
+        hasAccessoriesProduct = true;
+      }
+
+      fixedItems.push({
+        productId: product._id,
+        name: product.name,
+        price: product.price,
+        quantity: item.quantity,
+        size: item.size || "",
+        image: product.image,
+        category: product.category,
+        subCategory: product.subCategory,
+        accessories: product.accessories,
+        status: "OrderPlaced",
+        cancelledBy: null
+      });
+
+    }
+
+    const newOrder = new orderModel({
+      userId,
+      items: fixedItems,
+      amount,
+      address,
+      paymentMethod: "COD",
+      payment: false,
+      orderFrom,
+      date: Date.now()
+    });
+
+    await newOrder.save();
+
+    // ==========================
+    // Clear Redis Cache
+    // ==========================
+    await redisClient.del("products:list");
+
+    for (const item of fixedItems) {
+      await redisClient.del(`product:${item.productId}`);
+    }
+
+    const user = await userModel.findById(userId);
+
+    let internalEmails = [process.env.ADMIN_EMAIL];
+
+    if (hasAccessoriesProduct && process.env.PARTNER_EMAIL) {
+      internalEmails.push(process.env.PARTNER_EMAIL);
+    }
+
+    try {
+
+      await sendOrderEmails({
+        order: newOrder,
+        user,
+        adminEmails: internalEmails,
+        trackUrl: `${process.env.FRONTEND_URL}/orders`
+      });
+
+      console.log("✅ Order emails sent successfully");
+
+    } catch (emailError) {
+
+      console.log("Email Service Error:", emailError.message);
+
+    }
+
+    await userModel.findByIdAndUpdate(userId, {
+      cartData: {}
+    });
+
+    return res.json({
+      success: true,
+      message: "Order placed successfully"
+    });
+
+  } catch (error) {
+
+    console.log("Place Order Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Something went wrong while placing the order."
+    });
+
+  }
+
 };
 
 // export const placeOrder = async (req, res) => {
@@ -213,100 +341,100 @@ const generateOrderTable = (items) => {
 
 // };
 
-export const placeOrder = async (req, res) => {
+// export const placeOrder = async (req, res) => {
 
-  try {
+//   try {
 
-    const userId = req.user._id;
-    const { items, amount, address, orderFrom } = req.body;
+//     const userId = req.user._id;
+//     const { items, amount, address, orderFrom } = req.body;
 
-    const fixedItems = [];
-    let hasAccessoriesProduct = false;
+//     const fixedItems = [];
+//     let hasAccessoriesProduct = false;
 
-    for (const item of items) {
+//     for (const item of items) {
 
-      const product = await productModel.findById(item._id);
+//       const product = await productModel.findById(item._id);
 
-      if (!product) continue;
+//       if (!product) continue;
 
-      if (product.accessories === "Accessories") {
-        hasAccessoriesProduct = true;
-      }
+//       if (product.accessories === "Accessories") {
+//         hasAccessoriesProduct = true;
+//       }
 
-      fixedItems.push({
-        productId: product._id,
-        name: product.name,
-        price: product.price,
-        quantity: item.quantity,
-        size: item.size || "",
-        image: product.image,
-        category: product.category,
-        subCategory: product.subCategory,
-        accessories: product.accessories,
-        status: "OrderPlaced",
-        cancelledBy: null
-      });
+//       fixedItems.push({
+//         productId: product._id,
+//         name: product.name,
+//         price: product.price,
+//         quantity: item.quantity,
+//         size: item.size || "",
+//         image: product.image,
+//         category: product.category,
+//         subCategory: product.subCategory,
+//         accessories: product.accessories,
+//         status: "OrderPlaced",
+//         cancelledBy: null
+//       });
 
-    }
+//     }
 
-    const newOrder = new orderModel({
-      userId,
-      items: fixedItems,
-      amount,
-      address,
-      paymentMethod: "COD",
-      payment: false,
-      orderFrom,
-      date: Date.now()
-    });
+//     const newOrder = new orderModel({
+//       userId,
+//       items: fixedItems,
+//       amount,
+//       address,
+//       paymentMethod: "COD",
+//       payment: false,
+//       orderFrom,
+//       date: Date.now()
+//     });
 
-    await newOrder.save();
+//     await newOrder.save();
 
-    const user = await userModel.findById(userId);
+//     const user = await userModel.findById(userId);
 
-    let internalEmails = [process.env.ADMIN_EMAIL];
+//     let internalEmails = [process.env.ADMIN_EMAIL];
 
-    if (hasAccessoriesProduct && process.env.PARTNER_EMAIL) {
-      internalEmails.push(process.env.PARTNER_EMAIL);
-    }
+//     if (hasAccessoriesProduct && process.env.PARTNER_EMAIL) {
+//       internalEmails.push(process.env.PARTNER_EMAIL);
+//     }
 
-    try {
+//     try {
 
-      await sendOrderEmails({
-        order: newOrder,
-        user,
-        adminEmails: internalEmails,
-        trackUrl: `${process.env.FRONTEND_URL}/orders`
-      });
+//       await sendOrderEmails({
+//         order: newOrder,
+//         user,
+//         adminEmails: internalEmails,
+//         trackUrl: `${process.env.FRONTEND_URL}/orders`
+//       });
 
-      console.log("✅ Order emails sent successfully");
+//       console.log("✅ Order emails sent successfully");
 
-    } catch (emailError) {
+//     } catch (emailError) {
 
-      console.log("Email Service Error:", emailError.message);
+//       console.log("Email Service Error:", emailError.message);
 
-    }
-        await userModel.findByIdAndUpdate(userId, {
-      cartData: {}
-    });
+//     }
+//         await userModel.findByIdAndUpdate(userId, {
+//       cartData: {}
+//     });
 
-    return res.json({
-      success: true,
-      message: "Order placed successfully"
-    });
+//     return res.json({
+//       success: true,
+//       message: "Order placed successfully"
+//     });
 
-  } catch (error) {
+//   } catch (error) {
 
-    console.log("Place Order Error:", error);
+//     console.log("Place Order Error:", error);
 
-    return res.status(500).json({
-      success: false,
-      message: error.message || "Something went wrong while placing the order."
-    });
+//     return res.status(500).json({
+//       success: false,
+//       message: error.message || "Something went wrong while placing the order."
+//     });
 
-  }
+//   }
 
-};
+// };
 
 export const placeOrderRazorpay = async (req,res)=>{
 
@@ -340,9 +468,9 @@ export const placeOrderRazorpay = async (req,res)=>{
 
 }
 
-export const verifyRazorpay = async (req,res)=>{
+export const verifyRazorpay = async (req, res) => {
 
-  try{
+  try {
 
     const userId = req.user._id;
 
@@ -356,33 +484,53 @@ export const verifyRazorpay = async (req,res)=>{
       orderFrom
     } = req.body;
 
-    const body = razorpay_order_id+"|"+razorpay_payment_id;
+    const body = razorpay_order_id + "|" + razorpay_payment_id;
 
     const expectedSignature = crypto
-    .createHmac("sha256",process.env.RAZORPAY_KEY_SECRET)
-    .update(body)
-    .digest("hex");
+      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+      .update(body)
+      .digest("hex");
 
-    if(expectedSignature !== razorpay_signature){
-
+    if (expectedSignature !== razorpay_signature) {
       return res.json({
-        success:false,
-        message:"Payment verification failed"
-      })
-
+        success: false,
+        message: "Payment verification failed"
+      });
     }
 
-    const fixedItems=[]
-    let hasAccessoriesProduct=false
+    const fixedItems = [];
+    let hasAccessoriesProduct = false;
 
-    for(const item of items){
+    for (const item of items) {
 
       const product = await productModel.findById(item._id);
 
-      if(!product) continue;
+      if (!product) continue;
 
-      if(product.accessories === "Accessories"){
-        hasAccessoriesProduct=true
+      // ==========================
+      // Stock Check
+      // ==========================
+      if (product.availableQuantity < item.quantity) {
+        return res.json({
+          success: false,
+          message: `${product.name} is out of stock`
+        });
+      }
+
+      // ==========================
+      // Reduce Stock
+      // ==========================
+      await productModel.findByIdAndUpdate(
+        item._id,
+        {
+          $inc: {
+            availableQuantity: -item.quantity
+          }
+        }
+      );
+
+      if (product.accessories === "Accessories") {
+        hasAccessoriesProduct = true;
       }
 
       fixedItems.push({
@@ -392,11 +540,9 @@ export const verifyRazorpay = async (req,res)=>{
         quantity: item.quantity,
         size: item.size || "",
         image: product.image,
-
         category: product.category,
         subCategory: product.subCategory,
-        accessories: product.accessories,   // ⭐ important
-
+        accessories: product.accessories,
         status: "OrderPlaced",
         cancelledBy: null
       });
@@ -405,106 +551,288 @@ export const verifyRazorpay = async (req,res)=>{
 
     const newOrder = new orderModel({
       userId,
-      items:fixedItems,
+      items: fixedItems,
       amount,
       address,
-      paymentMethod:"Razorpay",
-      payment:true,
+      paymentMethod: "Razorpay",
+      payment: true,
       orderFrom,
-      date:Date.now()
-    })
+      date: Date.now()
+    });
 
-    await newOrder.save()
+    await newOrder.save();
+
+    // ==========================
+    // Clear Redis Cache
+    // ==========================
+    await redisClient.del("products:list");
+
+    for (const item of fixedItems) {
+      await redisClient.del(`product:${item.productId}`);
+    }
 
     const user = await userModel.findById(userId);
 
     const orderTable = generateOrderTable(fixedItems);
 
-    let internalEmails=[process.env.ADMIN_EMAIL];
+    let internalEmails = [process.env.ADMIN_EMAIL];
 
-    if(hasAccessoriesProduct){
+    if (hasAccessoriesProduct && process.env.PARTNER_EMAIL) {
       internalEmails.push(process.env.PARTNER_EMAIL);
     }
 
     // ================= ADMIN EMAIL =================
 
-   try {
-  await sendEmail({
-    to: internalEmails,
-    subject: `💳 New Paid Order - ${newOrder._id}`,
-    html: `
-      <h2>Payment Successful</h2>
+    try {
 
-      <p><b>Order ID:</b> ${newOrder._id}</p>
-      <p><b>Total:</b> ₹${amount}</p>
-      <p><b>Payment:</b> Razorpay</p>
+      await sendEmail({
+        to: internalEmails,
+        subject: `💳 New Paid Order - ${newOrder._id}`,
+        html: `
+          <h2>Payment Successful</h2>
 
-      <h3>Customer Details</h3>
+          <p><b>Order ID:</b> ${newOrder._id}</p>
+          <p><b>Total:</b> ₹${amount}</p>
+          <p><b>Payment:</b> Razorpay</p>
 
-      <p>
-      ${user.firstName} ${user.lastName}<br/>
-      ${user.email}<br/>
-      ${address.phone}
-      </p>
+          <h3>Customer Details</h3>
 
-      <h3>Shipping Address</h3>
+          <p>
+            ${user.firstName} ${user.lastName}<br/>
+            ${user.email}<br/>
+            ${address.phone}
+          </p>
 
-      <p>
-      ${address.street}<br/>
-      ${address.city}, ${address.state}<br/>
-      ${address.country} - ${address.zipcode}
-      </p>
+          <h3>Shipping Address</h3>
 
-      <h3>Order Items</h3>
+          <p>
+            ${address.street}<br/>
+            ${address.city}, ${address.state}<br/>
+            ${address.country} - ${address.zipcode}
+          </p>
 
-      ${orderTable}
-    `
-  });
-} catch (err) {
-  console.log("Payment Admin Email Error:", err.message);
-}
+          <h3>Order Items</h3>
+
+          ${orderTable}
+        `
+      });
+
+    } catch (err) {
+      console.log("Payment Admin Email Error:", err.message);
+    }
 
     // ================= USER EMAIL =================
 
-  try {
-  await sendEmail({
-    to: user.email,
-    subject: "✅ Payment Successful – DudeDice",
-    html: `
-      <h2>Hello ${user.firstName}</h2>
+    try {
 
-      <p>Your payment has been received successfully.</p>
+      await sendEmail({
+        to: user.email,
+        subject: "✅ Payment Successful – DudeDice",
+        html: `
+          <h2>Hello ${user.firstName}</h2>
 
-      <p><b>Order ID:</b> ${newOrder._id}</p>
+          <p>Your payment has been received successfully.</p>
 
-      ${orderTable}
+          <p><b>Order ID:</b> ${newOrder._id}</p>
 
-      <p>🚚 Delivery in 7–10 working days</p>
-    `
-  });
-} catch (err) {
-  console.log("User Email Error:", err.message);
-}
+          ${orderTable}
 
-    await userModel.findByIdAndUpdate(userId,{cartData:{}})
+          <p>🚚 Delivery in 7–10 working days</p>
+        `
+      });
 
-    res.json({
-      success:true,
-      message:"Payment successful & order placed"
-    })
+    } catch (err) {
+      console.log("User Email Error:", err.message);
+    }
 
-  }catch(error){
-
-    console.log(error)
+    await userModel.findByIdAndUpdate(userId, {
+      cartData: {}
+    });
 
     res.json({
-      success:false,
-      message:error.message
-    })
+      success: true,
+      message: "Payment successful & order placed"
+    });
+
+  } catch (error) {
+
+    console.log(error);
+
+    res.json({
+      success: false,
+      message: error.message
+    });
 
   }
 
-}
+};
+
+
+// export const verifyRazorpay = async (req,res)=>{
+
+//   try{
+
+//     const userId = req.user._id;
+
+//     const {
+//       razorpay_order_id,
+//       razorpay_payment_id,
+//       razorpay_signature,
+//       items,
+//       amount,
+//       address,
+//       orderFrom
+//     } = req.body;
+
+//     const body = razorpay_order_id+"|"+razorpay_payment_id;
+
+//     const expectedSignature = crypto
+//     .createHmac("sha256",process.env.RAZORPAY_KEY_SECRET)
+//     .update(body)
+//     .digest("hex");
+
+//     if(expectedSignature !== razorpay_signature){
+
+//       return res.json({
+//         success:false,
+//         message:"Payment verification failed"
+//       })
+
+//     }
+
+//     const fixedItems=[]
+//     let hasAccessoriesProduct=false
+
+//     for(const item of items){
+
+//       const product = await productModel.findById(item._id);
+
+//       if(!product) continue;
+
+//       if(product.accessories === "Accessories"){
+//         hasAccessoriesProduct=true
+//       }
+
+//       fixedItems.push({
+//         productId: product._id,
+//         name: product.name,
+//         price: product.price,
+//         quantity: item.quantity,
+//         size: item.size || "",
+//         image: product.image,
+
+//         category: product.category,
+//         subCategory: product.subCategory,
+//         accessories: product.accessories,   // ⭐ important
+
+//         status: "OrderPlaced",
+//         cancelledBy: null
+//       });
+
+//     }
+
+//     const newOrder = new orderModel({
+//       userId,
+//       items:fixedItems,
+//       amount,
+//       address,
+//       paymentMethod:"Razorpay",
+//       payment:true,
+//       orderFrom,
+//       date:Date.now()
+//     })
+
+//     await newOrder.save()
+
+//     const user = await userModel.findById(userId);
+
+//     const orderTable = generateOrderTable(fixedItems);
+
+//     let internalEmails=[process.env.ADMIN_EMAIL];
+
+//     if(hasAccessoriesProduct){
+//       internalEmails.push(process.env.PARTNER_EMAIL);
+//     }
+
+//     // ================= ADMIN EMAIL =================
+
+//    try {
+//   await sendEmail({
+//     to: internalEmails,
+//     subject: `💳 New Paid Order - ${newOrder._id}`,
+//     html: `
+//       <h2>Payment Successful</h2>
+
+//       <p><b>Order ID:</b> ${newOrder._id}</p>
+//       <p><b>Total:</b> ₹${amount}</p>
+//       <p><b>Payment:</b> Razorpay</p>
+
+//       <h3>Customer Details</h3>
+
+//       <p>
+//       ${user.firstName} ${user.lastName}<br/>
+//       ${user.email}<br/>
+//       ${address.phone}
+//       </p>
+
+//       <h3>Shipping Address</h3>
+
+//       <p>
+//       ${address.street}<br/>
+//       ${address.city}, ${address.state}<br/>
+//       ${address.country} - ${address.zipcode}
+//       </p>
+
+//       <h3>Order Items</h3>
+
+//       ${orderTable}
+//     `
+//   });
+// } catch (err) {
+//   console.log("Payment Admin Email Error:", err.message);
+// }
+
+//     // ================= USER EMAIL =================
+
+//   try {
+//   await sendEmail({
+//     to: user.email,
+//     subject: "✅ Payment Successful – DudeDice",
+//     html: `
+//       <h2>Hello ${user.firstName}</h2>
+
+//       <p>Your payment has been received successfully.</p>
+
+//       <p><b>Order ID:</b> ${newOrder._id}</p>
+
+//       ${orderTable}
+
+//       <p>🚚 Delivery in 7–10 working days</p>
+//     `
+//   });
+// } catch (err) {
+//   console.log("User Email Error:", err.message);
+// }
+
+//     await userModel.findByIdAndUpdate(userId,{cartData:{}})
+
+//     res.json({
+//       success:true,
+//       message:"Payment successful & order placed"
+//     })
+
+//   }catch(error){
+
+//     console.log(error)
+
+//     res.json({
+//       success:false,
+//       message:error.message
+//     })
+
+//   }
+
+// }
 
 const allOrders = async (req, res) => {
 
@@ -641,11 +969,16 @@ const updateStatus = async (req, res) => {
 
 const cancelOrder = async (req, res) => {
   try {
+
     const { orderId, itemId, size } = req.body;
 
     const order = await orderModel.findById(orderId);
+
     if (!order) {
-      return res.json({ success: false, message: "Order not found" });
+      return res.json({
+        success: false,
+        message: "Order not found"
+      });
     }
 
     const item = order.items.find(
@@ -653,7 +986,10 @@ const cancelOrder = async (req, res) => {
     );
 
     if (!item) {
-      return res.json({ success: false, message: "Item not found in order" });
+      return res.json({
+        success: false,
+        message: "Item not found in order"
+      });
     }
 
     if (["Delivered", "Cancelled"].includes(item.status)) {
@@ -663,18 +999,45 @@ const cancelOrder = async (req, res) => {
       });
     }
 
-    // ✅ Restock only if shipped
+    // ==========================
+    // Restock Product
+    // ==========================
     if (["Shipped", "OutForDelivery"].includes(item.status)) {
-      await productModel.findByIdAndUpdate(item.productId, {
-        $inc: { availableQuantity: item.quantity }
-      });
+
+      await productModel.findByIdAndUpdate(
+        item.productId,
+        {
+          $inc: {
+            availableQuantity: item.quantity
+          }
+        }
+      );
+
+      // ==========================
+      // Clear Redis Cache
+      // ==========================
+      await redisClient.del("products:list");
+      await redisClient.del(`product:${item.productId}`);
     }
 
-    // ✅ Cancel item
+    // ==========================
+    // Cancel Item
+    // ==========================
     await orderModel.updateOne(
       { _id: orderId },
-      { $set: { "items.$[elem].status": "Cancelled" } },
-      { arrayFilters: [{ "elem._id": itemId, "elem.size": size }] }
+      {
+        $set: {
+          "items.$[elem].status": "Cancelled"
+        }
+      },
+      {
+        arrayFilters: [
+          {
+            "elem._id": itemId,
+            "elem.size": size
+          }
+        ]
+      }
     );
 
     res.json({
@@ -683,10 +1046,65 @@ const cancelOrder = async (req, res) => {
     });
 
   } catch (error) {
+
     console.log("Cancel Order Error:", error);
-    res.json({ success: false, message: "Internal Server Error" });
+
+    res.json({
+      success: false,
+      message: "Internal Server Error"
+    });
+
   }
 };
+
+// const cancelOrder = async (req, res) => {
+//   try {
+//     const { orderId, itemId, size } = req.body;
+
+//     const order = await orderModel.findById(orderId);
+//     if (!order) {
+//       return res.json({ success: false, message: "Order not found" });
+//     }
+
+//     const item = order.items.find(
+//       i => i._id.toString() === itemId && i.size === size
+//     );
+
+//     if (!item) {
+//       return res.json({ success: false, message: "Item not found in order" });
+//     }
+
+//     if (["Delivered", "Cancelled"].includes(item.status)) {
+//       return res.json({
+//         success: false,
+//         message: `Cannot cancel ${item.status} item`
+//       });
+//     }
+
+//     // ✅ Restock only if shipped
+//     if (["Shipped", "OutForDelivery"].includes(item.status)) {
+//       await productModel.findByIdAndUpdate(item.productId, {
+//         $inc: { availableQuantity: item.quantity }
+//       });
+//     }
+
+//     // ✅ Cancel item
+//     await orderModel.updateOne(
+//       { _id: orderId },
+//       { $set: { "items.$[elem].status": "Cancelled" } },
+//       { arrayFilters: [{ "elem._id": itemId, "elem.size": size }] }
+//     );
+
+//     res.json({
+//       success: true,
+//       message: "Item cancelled successfully"
+//     });
+
+//   } catch (error) {
+//     console.log("Cancel Order Error:", error);
+//     res.json({ success: false, message: "Internal Server Error" });
+//   }
+// };
 
 const placeOrderStripe = async (req,res)=>{
 };
