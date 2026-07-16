@@ -14,7 +14,7 @@ orderRouter.post('/admin-cancel', adminAuth, cancelOrder);
 orderRouter.get("/dashboard", adminAuth, dashboardStats);
 
 
-// payment features
+
 orderRouter.post('/place',authUser,placeOrder)
 orderRouter.post('/stripe',authUser,placeOrderStripe)
 orderRouter.post('/razorpay',authUser, placeOrderRazorpay)

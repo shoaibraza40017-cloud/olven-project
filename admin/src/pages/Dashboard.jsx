@@ -84,9 +84,6 @@ export default function Dashboard({ token }) {
     }
   }
 
-  /* =========================
-      SAFE CALCULATIONS
-  ========================== */
 
   const totalOrders = data.orders.length
   const totalUsers = data.users.length
