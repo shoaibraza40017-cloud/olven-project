@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 const Users = () => {
   const [users, setUsers] = useState([]);
 
-  // Backend URL (use env or direct)
+  
   const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
 
   // Token directly from localStorage

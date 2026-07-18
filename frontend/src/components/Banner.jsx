@@ -11,7 +11,7 @@ const Accessories = () => {
   const [heroBanners, setHeroBanners] = useState([]);
   const [heroLoading, setHeroLoading] = useState(true);
 
-  /* ---------------- FETCH HERO ---------------- */
+
   useEffect(() => {
     const fetchHero = async () => {
       try {

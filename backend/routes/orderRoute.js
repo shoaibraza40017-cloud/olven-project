@@ -8,7 +8,6 @@ orderRouter.post('/list',adminAuth ,allOrders)
 orderRouter.post('/status',adminAuth ,updateStatus)
 orderRouter.post('/cancel', authUser, cancelOrder);
 
-// admin cancel (same logic)
 orderRouter.post('/admin-cancel', adminAuth, cancelOrder);
 
 orderRouter.get("/dashboard", adminAuth, dashboardStats);
