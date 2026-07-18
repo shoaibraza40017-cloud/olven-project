@@ -95,6 +95,9 @@ import new_banner1 from './new_banner1.jpg'
 import small_image2 from './small_image2.jpg'
 import small_image3 from './small_image3.jpg'
 import small_image4 from './small_image4.jpg'
+import male_avatar from "./maless.webp";
+import female_avatar from "./male.jpg";
+import default_avatar from "./avatar.jpg";
 // import new_banner2 from './new_banner2.jpg'
 
 
@@ -148,6 +151,10 @@ export const assets = {
     small_image3,
     small_image4,
     // new_banner2,
+
+    male_avatar,
+    female_avatar,
+    default_avatar,
 
     
 

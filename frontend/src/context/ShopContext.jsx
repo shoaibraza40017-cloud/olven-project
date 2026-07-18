@@ -3,6 +3,7 @@ import { createContext, useEffect, useState } from "react";
 // import { products } from "../assets/assets";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+import { assets } from "../assets/assets";
 import axios from 'axios'
  
 export const ShopContext= createContext();
@@ -15,6 +16,7 @@ const ShopContextProvider = (props)=>{
   const [showSearch,setShowSearch]=useState(false)
   const [cartItems,setCartItems]=useState({})
   const navigate=useNavigate()
+  const [user, setUser] = useState(null);
  
  
   const backendUrl = import.meta.env.VITE_BACKEND_URL
@@ -121,8 +123,6 @@ const ShopContextProvider = (props)=>{
       return totalAmount;
   }
  
- 
- 
   const getProductsData = async()=>{
     try {
       const response = await axios.get(backendUrl + '/api/product/list')
@@ -149,9 +149,74 @@ const ShopContextProvider = (props)=>{
     }
   }
  
- 
+// const getUserProfile = async (token) => {
+//   try {
+//     const response = await axios.get(
+//       backendUrl + "/api/user/profile",
+//       {
+//         headers: {
+//           Authorization: `Bearer ${token}`
+//         }
+//       }
+//     );
+
+//     console.log(response.data);
+
+//     if (response.data.success) {
+//       setUser(response.data.user);
+//     }
+//   } catch (error) {
+//     console.log(error);
+//   }
+// };
  
   // wishlist
+  
+  const getUserProfile = async (token) => {
+  try {
+    const response = await axios.get(
+      backendUrl + "/api/user/profile",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    console.log(response.data);
+
+    if (response.data.success) {
+      setUser(response.data.user);
+    }
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+const getProfileImage = () => {
+  if (!user) {
+    return assets.default_avatar;
+  }
+
+  // Google Login
+  if (user.profileImage) {
+    return user.profileImage;
+  }
+
+  // Email Register - Male
+  if (user.gender === "Male") {
+    return assets.male_avatar;
+  }
+
+  // Email Register - Female
+  if (user.gender === "Female") {
+    return assets.female_avatar;
+  }
+
+  // Default Avatar
+  return assets.default_avatar;
+};
+  
   const getUserWishlist = async (token) => {
     try {
       const response = await axios.post(backendUrl + '/api/wishlist/get', {}, { headers: { Authorization: `Bearer ${token}` } })
@@ -220,6 +285,7 @@ useEffect(() => {
   if (token) {
     getUserCart(token);
     getUserWishlist(token);
+    getUserProfile(token);
   }
 }, [token]);
  
@@ -237,11 +303,11 @@ useEffect(() => {
  
  
   const value={
-      products,currency,delivery_fee,navigate,
+      products,getProductsData,currency,delivery_fee,navigate,
       search,setSearch,showSearch,setShowSearch,
       cartItems,addToCart,setCartItems,
       getCartCount,updateQuantity,getCartAmount,
-      backendUrl,token,setToken,
+      backendUrl,token,setToken,user, setUser,  getProfileImage,
       wishlistItems, addToWishlist, getUserWishlist, setWishlistItems, updateUserWishlist,
       appliedCoupon, setAppliedCoupon
  

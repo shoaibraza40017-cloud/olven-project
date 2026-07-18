@@ -25,6 +25,7 @@ const Products = () => {
   const [isImageZoomed, setIsImageZoomed] = useState(false)
   const [touchStart, setTouchStart] = useState(null)
   const [touchEnd, setTouchEnd] = useState(null)
+  
 
   const navigateBack = useNavigate()
   const shareUrl = typeof window !== 'undefined' ? window.location.href : ''

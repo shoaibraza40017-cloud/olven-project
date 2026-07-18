@@ -20,11 +20,9 @@ import couponRouter from "./routes/couponRoutes.js";
 import adminHeroRoutes from "./routes/adminHeroRoutes.js";
 import heroRoutes from "./routes/adminHeroRoutes.js";
 import AdminHeroArifBanner from "./routes/adminHeroArifBanner.js";
-
-// ✅ IMPORT CONTACT ROUTE
 import contactRoutes from "./routes/contactRoutes.js";
 import mediaRoutes from "./routes/mediaRoutes.js";
-import "./config/redis.js";
+
 
 // 🔥 DB & Cloudinary connect
 connectDB();

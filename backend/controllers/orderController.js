@@ -7,9 +7,7 @@ import crypto from "crypto";
 import { sendEmail } from "../utils/mailer.js";
 import sendOrderEmails from "../services/emailService.js";
 import redisClient from "../config/redis.js";
-
-
-
+import sendCancelOrderEmails from "../services/sendCancelOrderEmails.js";
 
 const currency ='inr'
 const deliveryCharge=41
@@ -95,132 +93,132 @@ const generateOrderTable = (items) => {
   `;
 };
 
-export const placeOrder = async (req, res) => {
+// export const placeOrder = async (req, res) => {
 
-  try {
+//   try {
 
-    const userId = req.user._id;
-    const { items, amount, address, orderFrom } = req.body;
+//     const userId = req.user._id;
+//     const { items, amount, address, orderFrom } = req.body;
 
-    const fixedItems = [];
-    let hasAccessoriesProduct = false;
+//     const fixedItems = [];
+//     let hasAccessoriesProduct = false;
 
-    for (const item of items) {
+//     for (const item of items) {
 
-      const product = await productModel.findById(item._id);
+//       const product = await productModel.findById(item._id);
 
-      if (!product) continue;
+//       if (!product) continue;
 
-      // ==========================
-      // Stock Check
-      // ==========================
-      if (product.availableQuantity < item.quantity) {
-        return res.json({
-          success: false,
-          message: `${product.name} is out of stock`
-        });
-      }
+//       // ==========================
+//       // Stock Check
+//       // ==========================
+//       if (product.availableQuantity < item.quantity) {
+//         return res.json({
+//           success: false,
+//           message: `${product.name} is out of stock`
+//         });
+//       }
 
-      // ==========================
-      // Reduce Stock
-      // ==========================
-      await productModel.findByIdAndUpdate(
-        item._id,
-        {
-          $inc: {
-            availableQuantity: -item.quantity
-          }
-        }
-      );
+//       // ==========================
+//       // Reduce Stock
+//       // ==========================
+//       await productModel.findByIdAndUpdate(
+//         item._id,
+//         {
+//           $inc: {
+//             availableQuantity: -item.quantity
+//           }
+//         }
+//       );
 
-      if (product.accessories === "Accessories") {
-        hasAccessoriesProduct = true;
-      }
+//       if (product.accessories === "Accessories") {
+//         hasAccessoriesProduct = true;
+//       }
 
-      fixedItems.push({
-        productId: product._id,
-        name: product.name,
-        price: product.price,
-        quantity: item.quantity,
-        size: item.size || "",
-        image: product.image,
-        category: product.category,
-        subCategory: product.subCategory,
-        accessories: product.accessories,
-        status: "OrderPlaced",
-        cancelledBy: null
-      });
+//       fixedItems.push({
+//         productId: product._id,
+//         name: product.name,
+//         price: product.price,
+//         quantity: item.quantity,
+//         size: item.size || "",
+//         image: product.image,
+//         category: product.category,
+//         subCategory: product.subCategory,
+//         accessories: product.accessories,
+//         status: "OrderPlaced",
+//         cancelledBy: null
+//       });
 
-    }
+//     }
 
-    const newOrder = new orderModel({
-      userId,
-      items: fixedItems,
-      amount,
-      address,
-      paymentMethod: "COD",
-      payment: false,
-      orderFrom,
-      date: Date.now()
-    });
+//     const newOrder = new orderModel({
+//       userId,
+//       items: fixedItems,
+//       amount,
+//       address,
+//       paymentMethod: "COD",
+//       payment: false,
+//       orderFrom,
+//       date: Date.now()
+//     });
 
-    await newOrder.save();
+//     await newOrder.save();
 
-    // ==========================
-    // Clear Redis Cache
-    // ==========================
-    await redisClient.del("products:list");
+//     // ==========================
+//     // Clear Redis Cache
+//     // ==========================
+//     await redisClient.del("products:list");
 
-    for (const item of fixedItems) {
-      await redisClient.del(`product:${item.productId}`);
-    }
+//     for (const item of fixedItems) {
+//       await redisClient.del(`product:${item.productId}`);
+//     }
 
-    const user = await userModel.findById(userId);
+//     const user = await userModel.findById(userId);
 
-    let internalEmails = [process.env.ADMIN_EMAIL];
+//     let internalEmails = [process.env.ADMIN_EMAIL];
 
-    if (hasAccessoriesProduct && process.env.PARTNER_EMAIL) {
-      internalEmails.push(process.env.PARTNER_EMAIL);
-    }
+//     if (hasAccessoriesProduct && process.env.PARTNER_EMAIL) {
+//       internalEmails.push(process.env.PARTNER_EMAIL);
+//     }
 
-    try {
+//     try {
 
-      await sendOrderEmails({
-        order: newOrder,
-        user,
-        adminEmails: internalEmails,
-        trackUrl: `${process.env.FRONTEND_URL}/orders`
-      });
+//       await sendOrderEmails({
+//         order: newOrder,
+//         user,
+//         adminEmails: internalEmails,
+//         trackUrl: `${process.env.FRONTEND_URL}/orders`
+//       });
 
-      console.log("✅ Order emails sent successfully");
+//       console.log("✅ Order emails sent successfully");
 
-    } catch (emailError) {
+//     } catch (emailError) {
 
-      console.log("Email Service Error:", emailError.message);
+//       console.log("Email Service Error:", emailError.message);
 
-    }
+//     }
 
-    await userModel.findByIdAndUpdate(userId, {
-      cartData: {}
-    });
+//     await userModel.findByIdAndUpdate(userId, {
+//       cartData: {}
+//     });
 
-    return res.json({
-      success: true,
-      message: "Order placed successfully"
-    });
+//     return res.json({
+//       success: true,
+//       message: "Order placed successfully"
+//     });
 
-  } catch (error) {
+//   } catch (error) {
 
-    console.log("Place Order Error:", error);
+//     console.log("Place Order Error:", error);
 
-    return res.status(500).json({
-      success: false,
-      message: error.message || "Something went wrong while placing the order."
-    });
+//     return res.status(500).json({
+//       success: false,
+//       message: error.message || "Something went wrong while placing the order."
+//     });
 
-  }
+//   }
 
-};
+// };
 
 // export const placeOrder = async (req, res) => {
 
@@ -435,6 +433,202 @@ export const placeOrder = async (req, res) => {
 //   }
 
 // };
+
+
+export const placeOrder = async (req, res) => {
+
+  try {
+
+    const userId = req.user._id;
+    const { items, amount, address, orderFrom } = req.body;
+
+    console.log("\n================ PLACE ORDER START ================");
+    console.log("User ID:", userId);
+    console.log("Items Received:", items);
+
+    const fixedItems = [];
+    let hasAccessoriesProduct = false;
+
+    // ==========================
+    // Validate Products & Update Stock
+    // ==========================
+    for (const item of items) {
+
+      console.log("\n--------------------------------------");
+      console.log("Processing Product:", item._id);
+
+      const product = await productModel.findById(item._id);
+
+      if (!product) {
+        console.log("❌ Product Not Found:", item._id);
+        continue;
+      }
+
+      console.log("Product Name:", product.name);
+      console.log("Stock Before:", product.availableQuantity);
+      console.log("Order Quantity:", item.quantity);
+
+      if (product.availableQuantity < item.quantity) {
+
+        console.log("❌ Out Of Stock");
+
+        return res.json({
+          success: false,
+          message: `${product.name} is out of stock`
+        });
+
+      }
+
+      const updatedProduct = await productModel.findByIdAndUpdate(
+        item._id,
+        {
+          $inc: {
+            availableQuantity: -item.quantity
+          }
+        },
+        {
+          new: true
+        }
+      );
+
+      console.log("✅ Stock After:", updatedProduct.availableQuantity);
+
+      if (product.accessories === "Accessories") {
+        hasAccessoriesProduct = true;
+      }
+
+      fixedItems.push({
+        productId: product._id,
+        name: product.name,
+        price: product.price,
+        quantity: item.quantity,
+        size: item.size || "",
+        image: product.image,
+        category: product.category,
+        subCategory: product.subCategory,
+        accessories: product.accessories,
+        status: "OrderPlaced",
+        cancelledBy: null
+      });
+
+    }
+
+    console.log("\nItems Saved In Order:");
+    console.log(fixedItems);
+
+    // ==========================
+    // Save Order
+    // ==========================
+    const newOrder = new orderModel({
+      userId,
+      items: fixedItems,
+      amount,
+      address,
+      paymentMethod: "COD",
+      payment: false,
+      orderFrom,
+      date: Date.now()
+    });
+
+    await newOrder.save();
+
+    console.log("✅ Order Saved");
+    console.log("Order ID:", newOrder._id);
+
+    // ==========================
+    // Clear Redis Cache
+    // ==========================
+    await redisClient.del("products:list");
+
+    for (const item of fixedItems) {
+
+      await redisClient.del(`product:${item.productId}`);
+
+    }
+
+    console.log("✅ Redis Cache Cleared");
+
+    // ==========================
+    // Clear User Cart
+    // ==========================
+    await userModel.findByIdAndUpdate(
+      userId,
+      {
+        cartData: {}
+      }
+    );
+
+    console.log("✅ Cart Cleared");
+
+    // ==========================
+    // Send Response Immediately
+    // ==========================
+    res.json({
+      success: true,
+      message: "Order placed successfully"
+    });
+
+    console.log("✅ Response Sent");
+
+    // ==========================
+    // Background Email
+    // ==========================
+    setImmediate(async () => {
+
+      try {
+
+        console.log("\n========== EMAIL START ==========");
+
+        const user = await userModel.findById(userId);
+
+        let internalEmails = [
+          process.env.ADMIN_EMAIL
+        ];
+
+        if (
+          hasAccessoriesProduct &&
+          process.env.PARTNER_EMAIL
+        ) {
+          internalEmails.push(
+            process.env.PARTNER_EMAIL
+          );
+        }
+
+        console.log("Emails:", internalEmails);
+
+        await sendOrderEmails({
+          order: newOrder,
+          user,
+          adminEmails: internalEmails,
+          trackUrl: `${process.env.FRONTEND_URL}/orders`
+        });
+
+        console.log("✅ Emails Sent Successfully");
+
+      } catch (error) {
+
+        console.log("❌ Email Error");
+        console.log(error);
+
+      }
+
+    });
+
+    console.log("================ PLACE ORDER END ================\n");
+
+  } catch (error) {
+
+    console.log("\n❌ PLACE ORDER ERROR");
+    console.log(error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Something went wrong while placing the order."
+    });
+
+  }
+
+};
 
 export const placeOrderRazorpay = async (req,res)=>{
 
@@ -967,7 +1161,9 @@ const updateStatus = async (req, res) => {
   }
 };
 
+
 const cancelOrder = async (req, res) => {
+
   try {
 
     const { orderId, itemId, size } = req.body;
@@ -982,7 +1178,9 @@ const cancelOrder = async (req, res) => {
     }
 
     const item = order.items.find(
-      i => i._id.toString() === itemId && i.size === size
+      i =>
+        i._id.toString() === itemId &&
+        i.size === size
     );
 
     if (!item) {
@@ -992,6 +1190,9 @@ const cancelOrder = async (req, res) => {
       });
     }
 
+    // ==========================
+    // Validation
+    // ==========================
     if (["Delivered", "Cancelled"].includes(item.status)) {
       return res.json({
         success: false,
@@ -1000,25 +1201,22 @@ const cancelOrder = async (req, res) => {
     }
 
     // ==========================
-    // Restock Product
+    // Restore Stock
     // ==========================
-    if (["Shipped", "OutForDelivery"].includes(item.status)) {
-
-      await productModel.findByIdAndUpdate(
-        item.productId,
-        {
-          $inc: {
-            availableQuantity: item.quantity
-          }
+    await productModel.findByIdAndUpdate(
+      item.productId,
+      {
+        $inc: {
+          availableQuantity: item.quantity
         }
-      );
+      }
+    );
 
-      // ==========================
-      // Clear Redis Cache
-      // ==========================
-      await redisClient.del("products:list");
-      await redisClient.del(`product:${item.productId}`);
-    }
+    // ==========================
+    // Clear Redis Cache
+    // ==========================
+    await redisClient.del("products:list");
+    await redisClient.del(`product:${item.productId}`);
 
     // ==========================
     // Cancel Item
@@ -1027,7 +1225,8 @@ const cancelOrder = async (req, res) => {
       { _id: orderId },
       {
         $set: {
-          "items.$[elem].status": "Cancelled"
+          "items.$[elem].status": "Cancelled",
+          "items.$[elem].cancelledBy": "USER"
         }
       },
       {
@@ -1040,22 +1239,173 @@ const cancelOrder = async (req, res) => {
       }
     );
 
+    // ==========================
+    // Updated Order
+    // ==========================
+    const updatedOrder = await orderModel.findById(orderId);
+
+    const cancelledItem = updatedOrder.items.find(
+      i =>
+        i._id.toString() === itemId &&
+        i.size === size
+    );
+
+    const emailOrder = {
+      ...updatedOrder.toObject(),
+      items: [cancelledItem]
+    };
+
+    const cancelDate = new Date().toLocaleString("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short"
+    });
+
+    const refundStatus = updatedOrder.payment
+      ? "Refund Initiated"
+      : "No Refund Required";
+
+    // ==========================
+    // Send Response Immediately
+    // ==========================
     res.json({
       success: true,
       message: "Item cancelled successfully"
+    });
+
+    // ==========================
+    // Background Email
+    // ==========================
+    setImmediate(async () => {
+
+      try {
+
+        const user = await userModel.findById(updatedOrder.userId);
+
+        await sendCancelOrderEmails({
+          order: emailOrder,
+          user,
+          refundStatus,
+          cancelDate,
+          cancelledBy: "Customer"
+        });
+
+        console.log(
+          `✅ Background cancel emails sent for Order ${updatedOrder._id}`
+        );
+
+      } catch (error) {
+
+        console.log(
+          "Background Cancel Email Error:",
+          error
+        );
+
+      }
+
     });
 
   } catch (error) {
 
     console.log("Cancel Order Error:", error);
 
-    res.json({
+    return res.status(500).json({
       success: false,
       message: "Internal Server Error"
     });
 
   }
+
 };
+
+// const cancelOrder = async (req, res) => {
+//   try {
+
+//     const { orderId, itemId, size } = req.body;
+
+//     const order = await orderModel.findById(orderId);
+
+//     if (!order) {
+//       return res.json({
+//         success: false,
+//         message: "Order not found"
+//       });
+//     }
+
+//     const item = order.items.find(
+//       i => i._id.toString() === itemId && i.size === size
+//     );
+
+//     if (!item) {
+//       return res.json({
+//         success: false,
+//         message: "Item not found in order"
+//       });
+//     }
+
+//     if (["Delivered", "Cancelled"].includes(item.status)) {
+//       return res.json({
+//         success: false,
+//         message: `Cannot cancel ${item.status} item`
+//       });
+//     }
+
+//     // ==========================
+//     // Restock Product
+//     // ==========================
+//     if (["Shipped", "OutForDelivery"].includes(item.status)) {
+
+//       await productModel.findByIdAndUpdate(
+//         item.productId,
+//         {
+//           $inc: {
+//             availableQuantity: item.quantity
+//           }
+//         }
+//       );
+
+//       // ==========================
+//       // Clear Redis Cache
+//       // ==========================
+//       await redisClient.del("products:list");
+//       await redisClient.del(`product:${item.productId}`);
+//     }
+
+//     // ==========================
+//     // Cancel Item
+//     // ==========================
+//     await orderModel.updateOne(
+//       { _id: orderId },
+//       {
+//         $set: {
+//           "items.$[elem].status": "Cancelled"
+//         }
+//       },
+//       {
+//         arrayFilters: [
+//           {
+//             "elem._id": itemId,
+//             "elem.size": size
+//           }
+//         ]
+//       }
+//     );
+
+//     res.json({
+//       success: true,
+//       message: "Item cancelled successfully"
+//     });
+
+//   } catch (error) {
+
+//     console.log("Cancel Order Error:", error);
+
+//     res.json({
+//       success: false,
+//       message: "Internal Server Error"
+//     });
+
+//   }
+// };
 
 // const cancelOrder = async (req, res) => {
 //   try {

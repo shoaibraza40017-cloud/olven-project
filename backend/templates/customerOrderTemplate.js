@@ -62,7 +62,7 @@ text-align:center;
 ">
 
 <img
-src="https://www.dudedice.com/assets/navbar_logo-Bf-0LgTb.png"
+src="https://www.dudedice.com/assets/footer_side-BkgU0vEm.png"
 alt="Dudedice"
 style="
 height:70px;
@@ -458,7 +458,7 @@ Email : ${order.address.email}
 
 <tr>
 <td style="background:#000;padding:45px 30px;text-align:center;">
-<img src="https://www.dudedice.com/assets/navbar_logo-Bf-0LgTb.png" alt="Dudedice" style="height:60px;margin-bottom:20px;display:block;margin-left:auto;margin-right:auto;">
+<img src="https://www.dudedice.com/assets/footer_side-BkgU0vEm.png" alt="Dudedice" style="height:60px;margin-bottom:20px;display:block;margin-left:auto;margin-right:auto;">
 <div style="font-size:13px;letter-spacing:4px;color:#fff;text-transform:uppercase;">Premium Menswear Collection</div>
 <div style="margin:28px 0 18px;">
 <a href="https://instagram.com/dudedice" style="color:#fff;text-decoration:none;margin:0 12px;font-size:15px;font-weight:600;">Instagram</a>

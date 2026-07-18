@@ -11,7 +11,7 @@ const PlaceOrder = () => {
 const [method, setMethod] = useState('COD')
 const [isSubmitting, setIsSubmitting] = useState(false)
 const [activeStep, setActiveStep] = useState(1)
-
+const { getProductsData } = useContext(ShopContext);
 const {
   navigate,
   token,
@@ -133,6 +133,7 @@ const initPay = (order, orderData) => {
         if (data.success) {
           toast.success("Payment Successful")
           setCartItems({})
+          await getProductsData();
           navigate("/orders")
         } else {
           toast.error("Payment Verification Failed")

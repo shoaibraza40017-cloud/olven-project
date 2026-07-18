@@ -2,8 +2,11 @@ import validator from 'validator'
 import bcrypt from 'bcryptjs'
 import userModel from "../models/userModel.js";
 import jwt from 'jsonwebtoken';
-import crypto from 'crypto'
-import nodemailer from 'nodemailer'
+import crypto from 'crypto';
+import nodemailer from 'nodemailer';
+import { OAuth2Client } from "google-auth-library";
+
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const createToken = (id) => {
     return jwt.sign(
@@ -38,20 +41,83 @@ const adminLogin= async(req,res)=>{
 
 let tempUsers = {}; // temporary store (production me Redis use karo)
 
+// export const registerUser = async (req, res) => {
+//   try {
+//     const { firstName, lastName, email, phone, password, confirmPassword } = req.body;
+
+//     if (password !== confirmPassword) {
+//       return res.json({ success: false, message: "Passwords do not match" });
+//     }
+
+//     const exists = await userModel.findOne({ email });
+//     if (exists) {
+//       return res.json({ success: false, message: "User already exists" });
+//     }
+
+//     const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+//     // 🔥 TEMP STORE (DB nahi)
+//     tempUsers[email] = {
+//       firstName,
+//       lastName,
+//       email,
+//       phone,
+//       password: await bcrypt.hash(password, 10),
+//       otp,
+//       otpExpires: Date.now() + 10 * 60 * 1000
+//     };
+
+//     await sendOtpEmail(email, otp);
+
+//     res.json({
+//       success: true,
+//       message: "OTP sent"
+//     });
+
+//   } catch (error) {
+//     res.json({ success: false, message: error.message });
+//   }
+// };
+
+
 export const registerUser = async (req, res) => {
   try {
-    const { firstName, lastName, email, phone, password, confirmPassword } = req.body;
+    const {
+      firstName,
+      lastName,
+      email,
+      phone,
+      gender,
+      password,
+      confirmPassword
+    } = req.body;
 
     if (password !== confirmPassword) {
-      return res.json({ success: false, message: "Passwords do not match" });
+      return res.json({
+        success: false,
+        message: "Passwords do not match"
+      });
+    }
+
+    if (!gender) {
+      return res.json({
+        success: false,
+        message: "Please select gender"
+      });
     }
 
     const exists = await userModel.findOne({ email });
+
     if (exists) {
-      return res.json({ success: false, message: "User already exists" });
+      return res.json({
+        success: false,
+        message: "User already exists"
+      });
     }
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = Math.floor(
+      100000 + Math.random() * 900000
+    ).toString();
 
     // 🔥 TEMP STORE (DB nahi)
     tempUsers[email] = {
@@ -59,6 +125,7 @@ export const registerUser = async (req, res) => {
       lastName,
       email,
       phone,
+      gender,
       password: await bcrypt.hash(password, 10),
       otp,
       otpExpires: Date.now() + 10 * 60 * 1000
@@ -72,9 +139,13 @@ export const registerUser = async (req, res) => {
     });
 
   } catch (error) {
-    res.json({ success: false, message: error.message });
+    res.json({
+      success: false,
+      message: error.message
+    });
   }
 };
+
 
 export const verifyOtp = async (req, res) => {
   const { email, otp } = req.body;
@@ -259,7 +330,7 @@ const sendOtpEmail = async (email, otp) => {
 <td align="center">
 
 <img
-src="https://www.dudedice.com/assets/navbar_logo-Bf-0LgTb.png"
+src="https://www.dudedice.com/assets/footer_side-BkgU0vEm.png"
 alt="Dudedice"
 width="170"
 style="display:block;border:0;outline:none;text-decoration:none;">
@@ -383,18 +454,144 @@ export const getAllUsers = async (req, res) => {
   }
 };
 
+
 export const getUserProfile = async (req, res) => {
   try {
     const user = await userModel
       .findById(req.userId)
-      .select("-password -otp -otpExpires -resetPasswordToken -resetPasswordExpires");
+      .select(
+        "-password -otp -otpExpires -resetPasswordToken -resetPasswordExpires"
+      );
+
+    if (!user) {
+      return res.json({
+        success: false,
+        message: "User not found"
+      });
+    }
 
     res.json({
       success: true,
-      user
+      user: {
+        _id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        phone: user.phone,
+        gender: user.gender,
+        isVerified: user.isVerified,
+        googleId: user.googleId,
+        profileImage: user.profileImage,
+        loginProvider: user.loginProvider,
+        cartData: user.cartData,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt
+      }
     });
+
   } catch (error) {
-    res.json({ success: false, message: error.message });
+    res.json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+// export const getUserProfile = async (req, res) => {
+//   try {
+//     const user = await userModel
+//       .findById(req.userId)
+//       .select("-password -otp -otpExpires -resetPasswordToken -resetPasswordExpires");
+
+//     res.json({
+//       success: true,
+//       user
+//     });
+//   } catch (error) {
+//     res.json({ success: false, message: error.message });
+//   }
+// };
+
+export const googleLogin = async (req, res) => {
+  try {
+    const { credential } = req.body;
+
+    if (!credential) {
+      return res.json({
+        success: false,
+        message: "Google credential is required"
+      });
+    }
+
+    const ticket = await client.verifyIdToken({
+      idToken: credential,
+      audience: process.env.GOOGLE_CLIENT_ID
+    });
+
+    const payload = ticket.getPayload();
+
+    const {
+      sub,
+      email,
+      given_name,
+      family_name,
+      picture,
+      email_verified
+    } = payload;
+
+    if (!email_verified) {
+      return res.json({
+        success: false,
+        message: "Google email is not verified"
+      });
+    }
+
+    let user = await userModel.findOne({ email });
+
+    if (!user) {
+      user = await userModel.create({
+        firstName: given_name,
+        lastName: family_name,
+        email,
+        googleId: sub,
+        profileImage: picture,
+        isVerified: true,
+        loginProvider: "google"
+      });
+    } else {
+      if (!user.googleId) {
+        user.googleId = sub;
+      }
+
+      user.profileImage = picture;
+      user.loginProvider = "google";
+      user.isVerified = true;
+
+      await user.save();
+    }
+
+    const token = createToken(user._id);
+
+    res.json({
+      success: true,
+      token,
+      user: {
+        _id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        profileImage: user.profileImage
+      },
+      message: "Google Login Successful"
+    });
+
+  } catch (error) {
+    console.log(error);
+
+    res.json({
+      success: false,
+      message: error.message
+    });
   }
 };
 

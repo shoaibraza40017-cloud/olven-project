@@ -82,7 +82,7 @@ body{font-family:Arial,Helvetica,sans-serif;color:#222;background:#fff;font-size
 
 <div>
 
-<div class="logo"><img src="${process.env.LOGO_URL}"></div>
+<div class="logo"><img src="https://www.dudedice.com/assets/navbar_logo-Bf-0LgTb.png"></div>
 
 <div class="company">
 <b>Dudedice</b><br>
@@ -118,21 +118,27 @@ Website : www.dudedice.com
 
 <div class="info">
 
-<div class="box">
+  <div class="box" style="width:100%;">
 
-<h3>Billing Address</h3>
+    <h3>Shipping Address</h3>
 
-<p><b>${order.address.firstName} ${order.address.lastName}</b><br>${order.address.street}<br>${order.address.city}, ${order.address.state}<br>${order.address.country} - ${order.address.zipcode}<br>${order.address.phone}<br>${order.address.email}</p>
+    <p style="line-height:22px;word-break:break-word;white-space:normal;">
 
-</div>
+      <b>${order.address.firstName} ${order.address.lastName}</b><br>
 
-<div class="box">
+      ${order.address.street},
+      ${order.address.city},
+      ${order.address.state},
+      ${order.address.country} -
+      ${order.address.zipcode}<br>
 
-<h3>Shipping Address</h3>
+      Phone : ${order.address.phone}<br>
 
-<p><b>${order.address.firstName} ${order.address.lastName}</b><br>${order.address.street}<br>${order.address.city}, ${order.address.state}<br>${order.address.country} - ${order.address.zipcode}<br>${order.address.phone}<br>${order.address.email}</p>
+      Email : ${order.address.email}
 
-</div>
+    </p>
+
+  </div>
 
 </div>
 
@@ -251,7 +257,7 @@ ${item.quantity}
 </div>
 
 <div style="text-align:right;">
-<img src="${process.env.LOGO_URL}" style="height:42px;">
+<img src="https://www.dudedice.com/assets/navbar_logo-Bf-0LgTb.png" style="height:42px;">
 </div>
 
 </div>

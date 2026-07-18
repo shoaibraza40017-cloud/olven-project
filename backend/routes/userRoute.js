@@ -7,7 +7,8 @@ import {
   resetPassword,
   getAllUsers,
   adminLogin,
-  getUserProfile
+  getUserProfile,
+  googleLogin
 } from "../controllers/userController.js";
 
 import authUser from "../middleware/auth.js";
@@ -28,6 +29,7 @@ userRouter.post("/verify-otp", verifyOtp);
 
 // Login (only verified users)
 userRouter.post("/login", loginUser);
+userRouter.post("/google-login", googleLogin);
 
 /* =========================
    PASSWORD RESET

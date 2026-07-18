@@ -32,6 +32,8 @@ const Navbar = () => {
     setToken,
     setCartItems,
     wishlistItems,
+    user,
+    getProfileImage,
   } = useContext(ShopContext);
 
   useEffect(() => {
@@ -502,12 +504,24 @@ const Navbar = () => {
                     transition={{ delay: 0.3 }}
                     className="flex items-center gap-3"
                   >
-                    <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
-                      <FaUser size={16} />
+                    <div
+                      onClick={() => {
+                        setVisible(false);
+                        navigate("/profile");
+                      }}
+                      className="w-10 h-10 rounded-full overflow-hidden border-2 border-white/20 cursor-pointer"
+                    >
+                      <img
+                        src={getProfileImage()}
+                        alt="Profile"
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                     <div>
                       <p className="text-sm text-white">Welcome back!</p>
-                      <p className="font-semibold text-white">User</p>
+                      <p className="font-semibold text-white">
+                        {user ? `${user.firstName} ${user.lastName}` : "User"}
+                      </p>
                     </div>
                   </motion.div>
                 )}

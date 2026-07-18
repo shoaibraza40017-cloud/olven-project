@@ -1,14 +1,12 @@
-import React,{useEffect} from "react";
-import {Routes,Route,useLocation} from "react-router-dom";
-import {ToastContainer} from "react-toastify";
+import React, { useEffect } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import AOS from "aos";
 import "aos/dist/aos.css";
-
 import Navbar from "./components/Navbar";
 import SearchBar from "./components/SearchBar";
 import Footer from "./components/Footer";
-
 import Home from "./pages/Home";
 import Collection from "./pages/Collection";
 import About from "./pages/About";
@@ -26,62 +24,79 @@ import Womens from "./pages/Womens";
 import Mens from "./pages/Mens";
 import Accessories from "./pages/Accessories";
 import Wishlist from "./pages/Wishlist";
+import OrderDetails from "./pages/OrderDetails";
 
-const App=()=>{
+const App = () => {
+  const location = useLocation();
 
-const location=useLocation();
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+    });
+  }, []);
 
-useEffect(()=>{
-AOS.init({
-duration:1000
-});
-},[]);
+  const authRoutes = [
+    "/login",
+    "/register",
+    "/forgot-password",
+  ];
 
-const authRoutes=[
-"/login",
-"/register",
-"/forgot-password"
-];
+  const isAuthPage =
+    authRoutes.includes(location.pathname) ||
+    location.pathname.startsWith("/reset-password");
 
-const isAuthPage=
-authRoutes.includes(location.pathname)||
-location.pathname.startsWith("/reset-password");
+  // Hide footer only on Orders & Order Details pages
+  const hideFooter =
+    location.pathname === "/orders" ||
+    location.pathname.startsWith("/orders/") ||
+    location.pathname === "/product" ||
+    location.pathname.startsWith("/product/") ||
+    location.pathname === "/cart" ||
+    location.pathname.startsWith("/cart/") ||
+    location.pathname === "/place-order" ||
+    location.pathname.startsWith("/place-order/");
 
-return(
-<div className="bg-gray-50 min-h-screen">
-<ToastContainer
-position="top-right"
-autoClose={2000}
-hideProgressBar
-/>
+  return (
+    <div className="bg-gray-50 min-h-screen">
+      <ToastContainer
+        position="top-right"
+        autoClose={2000}
+        hideProgressBar
+      />
 
-{!isAuthPage&&<Navbar/>}
-{!isAuthPage&&<SearchBar/>}
+      {!isAuthPage && <Navbar />}
+      {!isAuthPage && <SearchBar />}
 
-<Routes>
-<Route path="/" element={<Home/>}/>
-<Route path="/collection" element={<Collection/>}/>
-<Route path="/avish" element={<Avish/>}/>
-<Route path="/womens" element={<Womens/>}/>
-<Route path="/mens" element={<Mens/>}/>
-<Route path="/avish-product" element={<Accessories/>}/>
-<Route path="/about" element={<About/>}/>
-<Route path="/contact" element={<Contact/>}/>
-<Route path="/product/:productId" element={<Products/>}/>
-<Route path="/cart" element={<Cart/>}/>
-<Route path="/wishlist" element={<Wishlist/>}/>
-<Route path="/register" element={<Register/>}/>
-<Route path="/login" element={<Login/>}/>
-<Route path="/forgot-password" element={<ForgotPassword/>}/>
-<Route path="/reset-password/:token" element={<ResetPassword/>}/>
-<Route path="/place-order" element={<PlaceOrder/>}/>
-<Route path="/orders" element={<Orders/>}/>
-</Routes>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/collection" element={<Collection />} />
+        <Route path="/avish" element={<Avish />} />
+        <Route path="/womens" element={<Womens />} />
+        <Route path="/mens" element={<Mens />} />
+        <Route path="/avish-product" element={<Accessories />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/product/:productId" element={<Products />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/wishlist" element={<Wishlist />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route
+          path="/reset-password/:token"
+          element={<ResetPassword />}
+        />
+        <Route path="/place-order" element={<PlaceOrder />} />
+        <Route path="/orders" element={<Orders />} />
+        <Route
+          path="/orders/:orderId/:itemId"
+          element={<OrderDetails />}
+        />
+      </Routes>
 
-{!isAuthPage&&<Footer/>}
-
-</div>
-);
+      {!isAuthPage && !hideFooter && <Footer />}
+    </div>
+  );
 };
 
 export default App;
