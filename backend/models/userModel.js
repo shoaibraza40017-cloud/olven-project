@@ -1,74 +1,174 @@
 import mongoose from "mongoose";
 
+const addressSchema = new mongoose.Schema(
+  {
+    fullName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    mobile: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    alternateMobile: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    addressLine1: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    addressLine2: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    landmark: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    city: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    state: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    pincode: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    country: {
+      type: String,
+      default: "India",
+      trim: true,
+    },
+
+    addressType: {
+      type: String,
+      enum: ["Home", "Office", "Other"],
+      default: "Home",
+    },
+
+    isDefault: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  {
+    _id: true,
+  }
+);
+
 const userSchema = new mongoose.Schema(
   {
     firstName: {
       type: String,
-      default: ""
+      default: "",
     },
 
     lastName: {
       type: String,
-      default: ""
+      default: "",
     },
 
     email: {
       type: String,
       unique: true,
-      required: true
+      required: true,
     },
 
     phone: {
       type: String,
-      default: ""
+      default: "",
     },
 
     gender: {
       type: String,
-      enum: ["Male", "Female", "Other"]
+      enum: ["Male", "Female", "Other"],
     },
 
     // Password Google users ke liye optional rahega
     password: {
       type: String,
-      default: null
+      default: null,
     },
 
     isVerified: {
       type: Boolean,
-      default: false
+      default: false,
     },
 
     otp: String,
+
     otpExpires: Date,
 
     resetPasswordToken: String,
+
     resetPasswordExpires: Date,
 
     // Google Login
     googleId: {
       type: String,
-      default: null
+      default: null,
     },
 
     profileImage: {
       type: String,
-      default: ""
+      default: "",
     },
 
     loginProvider: {
       type: String,
       enum: ["email", "google"],
-      default: "email"
+      default: "email",
     },
 
     cartData: {
       type: Object,
-      default: {}
-    }
+      default: {},
+    },
+
+    // ==========================
+    // NEW FEATURES
+    // ==========================
+
+    addresses: {
+      type: [addressSchema],
+      default: [],
+    },
+
+    lastLogin: {
+      type: Date,
+      default: null,
+    },
+
+    accountStatus: {
+      type: String,
+      enum: ["Active", "Blocked"],
+      default: "Active",
+    },
   },
   {
-    timestamps: true
+    timestamps: true,
   }
 );
 

@@ -25,6 +25,7 @@ import Mens from "./pages/Mens";
 import Accessories from "./pages/Accessories";
 import Wishlist from "./pages/Wishlist";
 import OrderDetails from "./pages/OrderDetails";
+import Profile from "./pages/Profile";
 
 const App = () => {
   const location = useLocation();
@@ -69,6 +70,7 @@ const App = () => {
 
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/profile" element={<Profile />} />
         <Route path="/collection" element={<Collection />} />
         <Route path="/avish" element={<Avish />} />
         <Route path="/womens" element={<Womens />} />

@@ -8,10 +8,23 @@ import {
   getAllUsers,
   adminLogin,
   getUserProfile,
-  googleLogin
+  googleLogin,
+  addAddress,
+  getAddresses,
+  updateAddress,
+  deleteAddress,
+  setDefaultAddress,
+  changePassword,
+  logoutUser,
+  deleteAccount,
+  updateProfile,
+  uploadProfileImage,
+  removeProfileImage,
 } from "../controllers/userController.js";
 
 import authUser from "../middleware/auth.js";
+import upload from "../middleware/multer.js";
+
 
 const userRouter = express.Router();
 
@@ -44,5 +57,75 @@ userRouter.post("/reset-password", resetPassword);
 
 userRouter.get("/profile", authUser, getUserProfile);
 userRouter.get("/all", authUser, getAllUsers);
+
+
+userRouter.post("/address", authUser, addAddress);
+
+userRouter.get("/address", authUser, getAddresses);
+
+userRouter.put("/address/:id", authUser, updateAddress);
+
+userRouter.delete("/address/:id", authUser, deleteAddress);
+
+userRouter.patch(
+  "/address/default/:id",
+  authUser,
+  setDefaultAddress
+);
+
+/* =========================
+   USER PROFILE (PROTECTED)
+========================= */
+
+// Get Profile
+userRouter.get(
+  "/profile",
+  authUser,
+  getUserProfile
+);
+
+// Update Profile
+userRouter.put(
+  "/profile",
+  authUser,
+  updateProfile
+);
+
+// Upload Profile Image
+userRouter.put(
+  "/profile/image",
+  authUser,
+  upload.single("image"),
+  uploadProfileImage
+);
+
+// Remove Profile Image
+userRouter.delete(
+  "/profile/image",
+  authUser,
+  removeProfileImage
+);
+
+/* =========================
+   SECURITY
+========================= */
+
+userRouter.put(
+  "/change-password",
+  authUser,
+  changePassword
+);
+
+userRouter.post(
+  "/logout",
+  authUser,
+  logoutUser
+);
+
+userRouter.delete(
+  "/delete-account",
+  authUser,
+  deleteAccount
+);
 
 export default userRouter;

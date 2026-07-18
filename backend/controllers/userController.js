@@ -5,6 +5,7 @@ import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 import { OAuth2Client } from "google-auth-library";
+import { v2 as cloudinary } from "cloudinary";
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -205,7 +206,8 @@ export const loginUser = async (req, res) => {
     if (!isMatch) {
       return res.json({ success: false, message: "Invalid credentials" });
     }
-
+    user.lastLogin = new Date();
+    await user.save();
     const token = createToken(user._id);
 
     res.json({
@@ -497,20 +499,554 @@ export const getUserProfile = async (req, res) => {
   }
 };
 
-// export const getUserProfile = async (req, res) => {
-//   try {
-//     const user = await userModel
-//       .findById(req.userId)
-//       .select("-password -otp -otpExpires -resetPasswordToken -resetPasswordExpires");
+export const updateProfile = async (req, res) => {
+  try {
+    const { firstName, lastName, phone, gender } = req.body;
 
-//     res.json({
-//       success: true,
-//       user
-//     });
-//   } catch (error) {
-//     res.json({ success: false, message: error.message });
-//   }
-// };
+    if (!firstName?.trim()) {
+      return res.json({
+        success: false,
+        message: "First name is required",
+      });
+    }
+
+    if (!lastName?.trim()) {
+      return res.json({
+        success: false,
+        message: "Last name is required",
+      });
+    }
+
+    if (!phone?.trim()) {
+      return res.json({
+        success: false,
+        message: "Phone number is required",
+      });
+    }
+
+    if (!["Male", "Female", "Other"].includes(gender)) {
+      return res.json({
+        success: false,
+        message: "Invalid gender",
+      });
+    }
+
+    const user = await userModel.findById(req.userId);
+
+    if (!user) {
+      return res.json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    user.firstName = firstName.trim();
+    user.lastName = lastName.trim();
+    user.phone = phone.trim();
+    user.gender = gender;
+
+    await user.save();
+
+    res.json({
+      success: true,
+      message: "Profile updated successfully",
+      user: {
+        _id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        phone: user.phone,
+        gender: user.gender,
+        profileImage: user.profileImage,
+        loginProvider: user.loginProvider,
+        isVerified: user.isVerified,
+      },
+    });
+  } catch (error) {
+    res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const uploadProfileImage = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.json({
+        success: false,
+        message: "Please select an image",
+      });
+    }
+
+    const user = await userModel.findById(req.userId);
+
+    if (!user) {
+      return res.json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    // Delete old image (optional)
+    if (user.profileImage) {
+      try {
+        const parts = user.profileImage.split("/");
+        const fileName = parts[parts.length - 1].split(".")[0];
+
+        await cloudinary.uploader.destroy(
+          `dudedice/profile/${fileName}`
+        );
+      } catch (err) {}
+    }
+
+    const result = await cloudinary.uploader.upload(req.file.path, {
+      folder: "dudedice/profile",
+    });
+
+    user.profileImage = result.secure_url;
+
+    await user.save();
+
+    res.json({
+      success: true,
+      message: "Profile image updated successfully",
+      profileImage: result.secure_url,
+    });
+  } catch (error) {
+    res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const removeProfileImage = async (req, res) => {
+  try {
+    const user = await userModel.findById(req.userId);
+
+    if (!user) {
+      return res.json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (!user.profileImage) {
+      return res.json({
+        success: false,
+        message: "No profile image found",
+      });
+    }
+
+    try {
+      const publicId = user.profileImage
+        .split("/")
+        .pop()
+        .split(".")[0];
+
+      await cloudinary.uploader.destroy(
+        `dudedice/profile/${publicId}`
+      );
+    } catch {}
+
+    user.profileImage = "";
+
+    await user.save();
+
+    res.json({
+      success: true,
+      message: "Profile image removed successfully",
+    });
+  } catch (error) {
+    res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const addAddress = async (req, res) => {
+  try {
+    const {
+      fullName,
+      mobile,
+      alternateMobile,
+      addressLine1,
+      addressLine2,
+      landmark,
+      city,
+      state,
+      pincode,
+      country,
+      addressType,
+      isDefault,
+    } = req.body;
+
+    if (
+      !fullName ||
+      !mobile ||
+      !addressLine1 ||
+      !city ||
+      !state ||
+      !pincode
+    ) {
+      return res.json({
+        success: false,
+        message: "Please fill all required fields",
+      });
+    }
+
+    const user = await userModel.findById(req.userId);
+
+    if (!user) {
+      return res.json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (isDefault) {
+      user.addresses.forEach((address) => {
+        address.isDefault = false;
+      });
+    }
+
+    user.addresses.push({
+      fullName,
+      mobile,
+      alternateMobile,
+      addressLine1,
+      addressLine2,
+      landmark,
+      city,
+      state,
+      pincode,
+      country: country || "India",
+      addressType: addressType || "Home",
+      isDefault:
+        isDefault || user.addresses.length === 0,
+    });
+
+    await user.save();
+
+    res.json({
+      success: true,
+      message: "Address added successfully",
+      addresses: user.addresses,
+    });
+  } catch (error) {
+    res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const updateAddress = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const user = await userModel.findById(req.userId);
+
+    if (!user) {
+      return res.json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    const address = user.addresses.id(id);
+
+    if (!address) {
+      return res.json({
+        success: false,
+        message: "Address not found",
+      });
+    }
+
+    Object.assign(address, req.body);
+
+    if (req.body.isDefault) {
+      user.addresses.forEach((item) => {
+        item.isDefault = item._id.toString() === id;
+      });
+    }
+
+    await user.save();
+
+    res.json({
+      success: true,
+      message: "Address updated successfully",
+      addresses: user.addresses,
+    });
+  } catch (error) {
+    res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const deleteAddress = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const user = await userModel.findById(req.userId);
+
+    if (!user) {
+      return res.json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    const address = user.addresses.id(id);
+
+    if (!address) {
+      return res.json({
+        success: false,
+        message: "Address not found",
+      });
+    }
+
+    const wasDefault = address.isDefault;
+
+    address.deleteOne();
+
+    if (wasDefault && user.addresses.length > 0) {
+      user.addresses[0].isDefault = true;
+    }
+
+    await user.save();
+
+    res.json({
+      success: true,
+      message: "Address deleted successfully",
+      addresses: user.addresses,
+    });
+  } catch (error) {
+    res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const getAddresses = async (req, res) => {
+  try {
+    const user = await userModel
+      .findById(req.userId)
+      .select("addresses");
+
+    if (!user) {
+      return res.json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    return res.json({
+      success: true,
+      addresses: user.addresses || [],
+    });
+  } catch (error) {
+    console.log(error);
+
+    return res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const setDefaultAddress = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const user = await userModel.findById(req.userId);
+
+    if (!user) {
+      return res.json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    let found = false;
+
+    user.addresses.forEach((address) => {
+      if (address._id.toString() === id) {
+        address.isDefault = true;
+        found = true;
+      } else {
+        address.isDefault = false;
+      }
+    });
+
+    if (!found) {
+      return res.json({
+        success: false,
+        message: "Address not found",
+      });
+    }
+
+    await user.save();
+
+    res.json({
+      success: true,
+      message: "Default address updated",
+      addresses: user.addresses,
+    });
+  } catch (error) {
+    res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+
+export const changePassword = async (req, res) => {
+  try {
+    const {
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    } = req.body;
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      return res.json({
+        success: false,
+        message: "All fields are required",
+      });
+    }
+
+    if (newPassword !== confirmPassword) {
+      return res.json({
+        success: false,
+        message: "Passwords do not match",
+      });
+    }
+
+    if (newPassword.length < 6) {
+      return res.json({
+        success: false,
+        message: "Password must be at least 6 characters",
+      });
+    }
+
+    const user = await userModel.findById(req.userId);
+
+    if (!user) {
+      return res.json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (user.loginProvider === "google") {
+      return res.json({
+        success: false,
+        message:
+          "Google account users cannot change password.",
+      });
+    }
+
+    const isMatch = await bcrypt.compare(
+      currentPassword,
+      user.password
+    );
+
+    if (!isMatch) {
+      return res.json({
+        success: false,
+        message: "Current password is incorrect",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(
+      newPassword,
+      10
+    );
+
+    user.password = hashedPassword;
+
+    await user.save();
+
+    res.json({
+      success: true,
+      message: "Password changed successfully",
+    });
+  } catch (error) {
+    res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const logoutUser = async (req, res) => {
+  try {
+    res.json({
+      success: true,
+      message: "Logout successful",
+    });
+  } catch (error) {
+    res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const deleteAccount = async (req, res) => {
+  try {
+    const { password } = req.body;
+
+    const user = await userModel.findById(req.userId);
+
+    if (!user) {
+      return res.json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (user.loginProvider === "email") {
+      if (!password) {
+        return res.json({
+          success: false,
+          message: "Password is required",
+        });
+      }
+
+      const isMatch = await bcrypt.compare(
+        password,
+        user.password
+      );
+
+      if (!isMatch) {
+        return res.json({
+          success: false,
+          message: "Invalid password",
+        });
+      }
+    }
+
+    await userModel.findByIdAndDelete(req.userId);
+
+    res.json({
+      success: true,
+      message: "Account deleted successfully",
+    });
+  } catch (error) {
+    res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
 
 export const googleLogin = async (req, res) => {
   try {
@@ -570,6 +1106,8 @@ export const googleLogin = async (req, res) => {
       await user.save();
     }
 
+    user.lastLogin = new Date();
+    await user.save();
     const token = createToken(user._id);
 
     res.json({
