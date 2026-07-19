@@ -12,7 +12,7 @@
 
 // cartRouter.get('/avish-list', listProduct);
 
-// // 🔒 CART ROUTES (AUTH REQUIRED)
+
 // cartRouter.post('/avish-get', authUser, getUserCart);
 // cartRouter.post('/avish-add', authUser, addToCart);
 // cartRouter.post('/avish-update', authUser, updateCart);

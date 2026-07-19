@@ -52,9 +52,7 @@ const BuyNow = () => {
     refreshUser,
   } = useContext(UserContext);
 
-  // -----------------------------
-  // STATES
-  // -----------------------------
+ 
 
   const [loading, setLoading] = useState(false);
 

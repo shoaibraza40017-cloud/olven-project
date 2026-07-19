@@ -9,7 +9,7 @@ const Users = () => {
   
   const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
 
-  // Token directly from localStorage
+  
   const token = localStorage.getItem("token");
 
   const fetchUsers = async () => {
