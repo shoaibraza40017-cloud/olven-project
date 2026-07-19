@@ -30,7 +30,11 @@ connectClodinary();
 
 // Middlewares
 app.use(express.json());
-app.use(cors("*"));
+app.use(
+  cors({
+    origin: "*",
+  })
+);
 
 // 🔥🔥🔥 FIX (THIS WAS MISSING)
 app.use("/uploads", express.static("uploads"));
@@ -62,6 +66,6 @@ app.get("/", (req, res) => {
 });
 
 // Start server
-app.listen(port, () => console.log("Server Started on PORT: " + port));
+app.listen(port, () => console.log("✅ Server Started on PORT: " + port));
 
 export default app;

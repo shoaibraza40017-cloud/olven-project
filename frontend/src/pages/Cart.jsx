@@ -36,23 +36,70 @@ const Cart = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [cartItems, products])
 
+  // const handleCheckout = () => {
+  //   const token = localStorage.getItem('token')
+
+  //   if (!token) {
+  //     toast.error('Please login to continue checkout')
+  //     localStorage.setItem('redirectAfterLogin', '/place-order')
+  //     navigate('/login')
+  //     return
+  //   }
+
+  //   if (getCartAmount() === 0) {
+  //     toast.error('Your cart is empty')
+  //     return
+  //   }
+
+  //   navigate('/place-order')
+  // }
+
   const handleCheckout = () => {
-    const token = localStorage.getItem('token')
+  const token = localStorage.getItem("token");
 
-    if (!token) {
-      toast.error('Please login to continue checkout')
-      localStorage.setItem('redirectAfterLogin', '/place-order')
-      navigate('/login')
-      return
-    }
-
-    if (getCartAmount() === 0) {
-      toast.error('Your cart is empty')
-      return
-    }
-
-    navigate('/place-order')
+  if (!token) {
+    toast.error("Please login to continue checkout");
+    localStorage.setItem("redirectAfterLogin", "/checkout");
+    navigate("/login");
+    return;
   }
+
+  if (getCartAmount() === 0) {
+    toast.error("Your cart is empty");
+    return;
+  }
+
+  const checkoutItems = [];
+
+for (const productId in cartItems) {
+  for (const size in cartItems[productId]) {
+    if (cartItems[productId][size] > 0) {
+
+      const product = products.find(
+        (p) => p._id === productId
+      );
+
+      if (product) {
+        checkoutItems.push({
+          _id: product._id,
+          name: product.name,
+          image: product.image,
+          price: product.price,
+          quantity: cartItems[productId][size],
+          size,
+        });
+      }
+    }
+  }
+}
+
+navigate("/checkout", {
+  state: {
+    checkoutType: "cart",
+    items: checkoutItems,
+  },
+});
+};
 
   const containerVariants = {
     hidden: { opacity: 0 },

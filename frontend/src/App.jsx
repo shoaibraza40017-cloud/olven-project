@@ -19,13 +19,14 @@ import Products from "./pages/Products";
 import Cart from "./pages/Cart";
 import PlaceOrder from "./pages/PlaceOrder";
 import Orders from "./pages/Orders";
-import Avish from "./pages/Avish";
+// import Avish from "./pages/Avish";
 import Womens from "./pages/Womens";
 import Mens from "./pages/Mens";
 import Accessories from "./pages/Accessories";
 import Wishlist from "./pages/Wishlist";
 import OrderDetails from "./pages/OrderDetails";
 import Profile from "./pages/Profile";
+import Checkout from "./pages/BuyNow";
 
 const App = () => {
   const location = useLocation();
@@ -55,8 +56,13 @@ const App = () => {
     location.pathname === "/cart" ||
     location.pathname.startsWith("/cart/") ||
     location.pathname === "/place-order" ||
-    location.pathname.startsWith("/place-order/");
-
+    location.pathname.startsWith("/place-order/") ||
+    location.pathname === "/profile" ||
+    location.pathname.startsWith("/profile/") ||
+    location.pathname === "/wishlist" ||
+    location.pathname.startsWith("/wishlist/") ||
+    location.pathname === "/checkout" ||
+    location.pathname.startsWith("/checkout/");
   return (
     <div className="bg-gray-50 min-h-screen">
       <ToastContainer
@@ -72,10 +78,10 @@ const App = () => {
         <Route path="/" element={<Home />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/collection" element={<Collection />} />
-        <Route path="/avish" element={<Avish />} />
+        {/* <Route path="/avish" element={<Avish />} /> */}
         <Route path="/womens" element={<Womens />} />
         <Route path="/mens" element={<Mens />} />
-        <Route path="/avish-product" element={<Accessories />} />
+        {/* <Route path="/avish-product" element={<Accessories />} /> */}
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/product/:productId" element={<Products />} />
@@ -94,6 +100,7 @@ const App = () => {
           path="/orders/:orderId/:itemId"
           element={<OrderDetails />}
         />
+        <Route path="/checkout" element={<Checkout />} />
       </Routes>
 
       {!isAuthPage && !hideFooter && <Footer />}

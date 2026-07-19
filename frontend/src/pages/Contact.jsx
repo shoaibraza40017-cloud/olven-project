@@ -44,6 +44,8 @@ const socialLinks = [
   { icon: <Linkedin size={20} />, bg: "bg-[#0A66C2]", name: "LinkedIn", link: "https://www.linkedin.com/in/arif-qalbi-6a7812394?utm_source=share_via&utm_content=profile&utm_medium=member_android" },
 ];
 
+const backendUrl = import.meta.env.VITE_BACKEND_URL;
+
 const Contact = () => {
   const [formData, setFormData] = useState({
     name: "",
@@ -66,7 +68,7 @@ const Contact = () => {
   setIsSubmitting(true);
 
   try {
-    const res = await fetch("https://dudedice.com/api/contact/contact", {
+    const res = await fetch(`${backendUrl}/api/contact/contact`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

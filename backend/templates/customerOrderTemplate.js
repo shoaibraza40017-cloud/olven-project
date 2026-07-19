@@ -5,6 +5,20 @@ const customerOrderTemplate = ({
   invoiceUrl,
   trackUrl,
 }) => {
+
+  const FREE_DELIVERY_LIMIT = 999;
+const DELIVERY_CHARGE = 41;
+
+const subtotal = order.items.reduce(
+  (total, item) => total + item.price * item.quantity,
+  0
+);
+
+const shipping =
+  subtotal >= FREE_DELIVERY_LIMIT ? 0 : DELIVERY_CHARGE;
+
+const grandTotal = subtotal + shipping;
+
   return `
 
 <!DOCTYPE html>
@@ -397,7 +411,6 @@ ${order.address.street}<br>
 ${order.address.city}, ${order.address.state}<br>
 ${order.address.country} - ${order.address.zipcode}<br>
 Phone : ${order.address.phone}<br>
-Email : ${order.address.email}
 </div>
 </td>
 </tr>
@@ -410,14 +423,67 @@ Email : ${order.address.email}
 <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #ececec;border-radius:14px;background:#fff;">
 <tr>
 <td style="padding:30px;">
-<div style="font-size:24px;font-weight:700;color:#111;margin-bottom:25px;">Order Summary</div>
+
+<div style="font-size:24px;font-weight:700;color:#111;margin-bottom:25px;">
+Order Summary
+</div>
+
 <table width="100%">
-<tr><td style="padding:12px 0;font-size:16px;color:#666;">Subtotal</td><td align="right" style="font-size:16px;font-weight:600;">₹${order.amount-41}</td></tr>
-<tr><td style="padding:12px 0;font-size:16px;color:#666;">Shipping</td><td align="right" style="font-size:16px;font-weight:600;">₹41</td></tr>
-<tr><td style="padding:12px 0;font-size:16px;color:#666;">Payment</td><td align="right" style="font-size:16px;font-weight:600;">${order.paymentMethod}</td></tr>
-<tr><td colspan="2"><div style="height:1px;background:#ececec;margin:14px 0;"></div></td></tr>
-<tr><td style="padding-top:12px;font-size:22px;font-weight:700;color:#111;">Grand Total</td><td align="right" style="padding-top:12px;font-size:30px;font-weight:700;color:#000;">₹${order.amount}</td></tr>
+
+<tr>
+<td style="padding:12px 0;font-size:16px;color:#666;">
+Subtotal
+</td>
+
+<td align="right" style="font-size:16px;font-weight:600;">
+₹${subtotal}
+</td>
+</tr>
+
+<tr>
+<td style="padding:12px 0;font-size:16px;color:#666;">
+Shipping
+</td>
+
+<td align="right" style="font-size:16px;font-weight:600;">
+
+${
+  shipping === 0
+    ? `<span style="color:#16a34a;font-weight:700;">FREE</span>`
+    : `₹${shipping}`
+}
+
+</td>
+</tr>
+
+<tr>
+<td style="padding:12px 0;font-size:16px;color:#666;">
+Payment
+</td>
+
+<td align="right" style="font-size:16px;font-weight:600;">
+${order.paymentMethod}
+</td>
+</tr>
+
+<tr>
+<td colspan="2">
+<div style="height:1px;background:#ececec;margin:14px 0;"></div>
+</td>
+</tr>
+
+<tr>
+<td style="padding-top:12px;font-size:22px;font-weight:700;color:#111;">
+Grand Total
+</td>
+
+<td align="right" style="padding-top:12px;font-size:30px;font-weight:700;color:#000;">
+₹${grandTotal}
+</td>
+</tr>
+
 </table>
+
 </td>
 </tr>
 </table>

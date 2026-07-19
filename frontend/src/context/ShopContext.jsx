@@ -29,48 +29,53 @@ const ShopContextProvider = (props)=>{
  
  
  
-  const addToCart= async (itemId,size)=>{
- 
-    if (!token) {
+const addToCart = async (itemId, size) => {
+
+  if (!token) {
     toast.error("You need to login to use AddToCart");
- 
+
     // Save the redirect URL with productId
     localStorage.setItem("redirectAfterLogin", `/product/${itemId}`);
- 
+
     navigate("/login");
     return;
   }
-    if(!size){
-      toast.error("Please select the Product Size")
-      return
-    }
- 
-    let cartData= structuredClone(cartItems)
-    if(cartData[itemId]){
-        if(cartData[itemId][size]){
-            cartData[itemId][size]+=1
-        }
-        else{
-          cartData[itemId][size]=1;
-        }
-    }
-    else{
-      cartData[itemId]={};
-      cartData[itemId][size]=1;
-    }
-    setCartItems(cartData)
-    // toast.success("Product added to cart")
- 
-    if(token){
-      try {
-        await axios.post(backendUrl + '/api/cart/add',{itemId,size},{headers:{token}})
- 
-      } catch (error) {
-          console.log(error)
-          toast.error(error.message)
-      }
-    }
+
+  if (!size) {
+    toast.error("Please select the Product Size");
+    return;
   }
+
+  let cartData = structuredClone(cartItems);
+
+  if (cartData[itemId]) {
+    if (cartData[itemId][size]) {
+      cartData[itemId][size] += 1;
+    } else {
+      cartData[itemId][size] = 1;
+    }
+  } else {
+    cartData[itemId] = {};
+    cartData[itemId][size] = 1;
+  }
+
+  setCartItems(cartData);
+
+  try {
+    await axios.post(
+      `${backendUrl}/api/cart/add`,
+      { itemId, size },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+  } catch (error) {
+    console.log(error);
+    toast.error(error.response?.data?.message || error.message);
+  }
+};
  
  
   const getCartCount=()=>{
@@ -122,6 +127,21 @@ const ShopContextProvider = (props)=>{
       }
       return totalAmount;
   }
+
+  const FREE_DELIVERY_LIMIT = 999;
+const DELIVERY_CHARGE = 41;
+
+const getDeliveryCharge = () => {
+  const subtotal = getCartAmount();
+
+  return subtotal >= FREE_DELIVERY_LIMIT
+    ? 0
+    : DELIVERY_CHARGE;
+};
+
+const getTotalAmount = () => {
+  return getCartAmount() + getDeliveryCharge();
+};
  
   const getProductsData = async()=>{
     try {
@@ -137,17 +157,17 @@ const ShopContextProvider = (props)=>{
     }
   }
  
-  const getUserCart= async(token)=>{
-    try {
-      const response = await axios.post(backendUrl + '/api/cart/get',{},{headers:{token}})
-      if(response.data.success){
-        setCartItems(response.data.cartData)
-      }
-    } catch (error) {
-      console.log(error)
-      toast.error(error.message)
-    }
-  }
+  // const getUserCart= async(token)=>{
+  //   try {
+  //     const response = await axios.post(backendUrl + '/api/cart/get',{},{headers:{token}})
+  //     if(response.data.success){
+  //       setCartItems(response.data.cartData)
+  //     }
+  //   } catch (error) {
+  //     console.log(error)
+  //     toast.error(error.message)
+  //   }
+  // }
  
 // const getUserProfile = async (token) => {
 //   try {
@@ -172,6 +192,31 @@ const ShopContextProvider = (props)=>{
  
   // wishlist
   
+
+  const getUserCart = async (token) => {
+  try {
+    const response = await axios.post(
+      backendUrl + "/api/cart/get",
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (response.data.success) {
+      setCartItems(response.data.cartData);
+    } else {
+      toast.error(response.data.message);
+    }
+  } catch (error) {
+    console.log(error);
+    toast.error(error.response?.data?.message || error.message);
+  }
+};
+
+
   const getUserProfile = async (token) => {
   try {
     const response = await axios.get(
@@ -217,69 +262,116 @@ const getProfileImage = () => {
   return assets.default_avatar;
 };
   
-  const getUserWishlist = async (token) => {
-    try {
-      const response = await axios.post(backendUrl + '/api/wishlist/get', {}, { headers: { Authorization: `Bearer ${token}` } })
-      if (response.data.success) {
-        setWishlistItems(response.data.wishlist)
+ // =========================
+// GET USER WISHLIST
+// =========================
+const getUserWishlist = async (token) => {
+  if (!token) return;
+
+  try {
+    const response = await axios.post(
+      `${backendUrl}/api/wishlist/get`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       }
-    } catch (error) {
-      console.log(error)
-      toast.error(error.message)
+    );
+
+    if (response.data.success) {
+      setWishlistItems(response.data.wishlist);
+    } else {
+      toast.error(response.data.message);
     }
+  } catch (error) {
+    console.error(error);
+    toast.error(error.response?.data?.message || error.message);
   }
- 
-  const addToWishlist = async (productId) => {
-    if (!token) {
-      toast.error("You need to login to use Wishlist")
-      return false
-    }
- 
-    try {
-      const response = await axios.post(backendUrl + '/api/wishlist/add', { productId }, { headers: { Authorization: `Bearer ${token}` } })
-      if (response.data.success) {
-        toast.success("Added to Wishlist")
-        getUserWishlist(token)  // refresh
-        return true
-      } else {
-        toast.error(response.data.message)
-        return false
+};
+
+// =========================
+// ADD TO WISHLIST
+// =========================
+const addToWishlist = async (productId) => {
+  if (!token) {
+    toast.error("You need to login to use Wishlist");
+    return false;
+  }
+
+  try {
+    const response = await axios.post(
+      `${backendUrl}/api/wishlist/add`,
+      { productId },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       }
-    } catch (error) {
-      console.log(error)
-      toast.error(error.message)
-      return false
+    );
+
+    if (response.data.success) {
+      toast.success("Added to Wishlist");
+      await getUserWishlist(token);
+      return true;
+    } else {
+      toast.error(response.data.message);
+      return false;
     }
+  } catch (error) {
+    console.error(error);
+    toast.error(error.response?.data?.message || error.message);
+    return false;
   }
- 
-  const updateUserWishlist = async (productId) => {
-    if (!token) {
-      toast.error("You need to login to update Wishlist")
-      return
-    }
- 
-    try {
-      const response = await axios.post(backendUrl + '/api/wishlist/update', { productId }, { headers: { token } })
-      if (response.data.success) {
-        toast.success("Removed from Wishlist")
-        getUserWishlist(token)  // refresh list
-        return true
-      } else {
-        toast.error(response.data.message)
-        return false
+};
+
+// =========================
+// REMOVE FROM WISHLIST
+// =========================
+const updateUserWishlist = async (productId) => {
+  if (!token) {
+    toast.error("You need to login to update Wishlist");
+    return false;
+  }
+
+  try {
+    const response = await axios.post(
+      `${backendUrl}/api/wishlist/update`,
+      { productId },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       }
-    } catch (error) {
-      console.log(error)
-      toast.error(error.message)
-      return false
+    );
+
+    if (response.data.success) {
+      toast.success("Removed from Wishlist");
+      await getUserWishlist(token);
+      return true;
+    } else {
+      toast.error(response.data.message);
+      return false;
     }
+  } catch (error) {
+    console.error(error);
+    toast.error(error.response?.data?.message || error.message);
+    return false;
   }
+};
  
  
   // wishlist
 const [token, setToken] = useState(
   localStorage.getItem("token") || ""
 );
+
+
+const clearCart = () => {
+  setCartItems({});
+  localStorage.removeItem("cart");
+};
+
 
 useEffect(() => {
   if (token) {
@@ -305,8 +397,8 @@ useEffect(() => {
   const value={
       products,getProductsData,currency,delivery_fee,navigate,
       search,setSearch,showSearch,setShowSearch,
-      cartItems,addToCart,setCartItems,
-      getCartCount,updateQuantity,getCartAmount,
+      cartItems,setCartItems,clearCart,addToCart,setCartItems,
+      getCartCount,updateQuantity,getCartAmount, getDeliveryCharge, getTotalAmount, 
       backendUrl,token,setToken,user, setUser,  getProfileImage,
       wishlistItems, addToWishlist, getUserWishlist, setWishlistItems, updateUserWishlist,
       appliedCoupon, setAppliedCoupon

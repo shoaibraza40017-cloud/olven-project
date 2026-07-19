@@ -100,36 +100,56 @@ const generateOrderTable = (items) => {
 //     const userId = req.user._id;
 //     const { items, amount, address, orderFrom } = req.body;
 
+//     console.log("\n================ PLACE ORDER START ================");
+//     console.log("User ID:", userId);
+//     console.log("Items Received:", items);
+
 //     const fixedItems = [];
 //     let hasAccessoriesProduct = false;
 
+//     // ==========================
+//     // Validate Products & Update Stock
+//     // ==========================
 //     for (const item of items) {
+
+//       console.log("\n--------------------------------------");
+//       console.log("Processing Product:", item._id);
 
 //       const product = await productModel.findById(item._id);
 
-//       if (!product) continue;
+//       if (!product) {
+//         console.log("❌ Product Not Found:", item._id);
+//         continue;
+//       }
 
-//       // ==========================
-//       // Stock Check
-//       // ==========================
+//       console.log("Product Name:", product.name);
+//       console.log("Stock Before:", product.availableQuantity);
+//       console.log("Order Quantity:", item.quantity);
+
 //       if (product.availableQuantity < item.quantity) {
+
+//         console.log("❌ Out Of Stock");
+
 //         return res.json({
 //           success: false,
 //           message: `${product.name} is out of stock`
 //         });
+
 //       }
 
-//       // ==========================
-//       // Reduce Stock
-//       // ==========================
-//       await productModel.findByIdAndUpdate(
+//       const updatedProduct = await productModel.findByIdAndUpdate(
 //         item._id,
 //         {
 //           $inc: {
 //             availableQuantity: -item.quantity
 //           }
+//         },
+//         {
+//           new: true
 //         }
 //       );
+
+//       console.log("✅ Stock After:", updatedProduct.availableQuantity);
 
 //       if (product.accessories === "Accessories") {
 //         hasAccessoriesProduct = true;
@@ -151,6 +171,12 @@ const generateOrderTable = (items) => {
 
 //     }
 
+//     console.log("\nItems Saved In Order:");
+//     console.log(fixedItems);
+
+//     // ==========================
+//     // Save Order
+//     // ==========================
 //     const newOrder = new orderModel({
 //       userId,
 //       items: fixedItems,
@@ -163,6 +189,9 @@ const generateOrderTable = (items) => {
 //     });
 
 //     await newOrder.save();
+
+//     console.log("✅ Order Saved");
+//     console.log("Order ID:", newOrder._id);
 
 //     // ==========================
 //     // Clear Redis Cache
@@ -170,261 +199,86 @@ const generateOrderTable = (items) => {
 //     await redisClient.del("products:list");
 
 //     for (const item of fixedItems) {
+
 //       await redisClient.del(`product:${item.productId}`);
-//     }
-
-//     const user = await userModel.findById(userId);
-
-//     let internalEmails = [process.env.ADMIN_EMAIL];
-
-//     if (hasAccessoriesProduct && process.env.PARTNER_EMAIL) {
-//       internalEmails.push(process.env.PARTNER_EMAIL);
-//     }
-
-//     try {
-
-//       await sendOrderEmails({
-//         order: newOrder,
-//         user,
-//         adminEmails: internalEmails,
-//         trackUrl: `${process.env.FRONTEND_URL}/orders`
-//       });
-
-//       console.log("✅ Order emails sent successfully");
-
-//     } catch (emailError) {
-
-//       console.log("Email Service Error:", emailError.message);
 
 //     }
 
-//     await userModel.findByIdAndUpdate(userId, {
-//       cartData: {}
-//     });
+//     console.log("✅ Redis Cache Cleared");
 
-//     return res.json({
+//     // ==========================
+//     // Clear User Cart
+//     // ==========================
+//     await userModel.findByIdAndUpdate(
+//       userId,
+//       {
+//         cartData: {}
+//       }
+//     );
+
+//     console.log("✅ Cart Cleared");
+
+//     // ==========================
+//     // Send Response Immediately
+//     // ==========================
+//     res.json({
 //       success: true,
 //       message: "Order placed successfully"
 //     });
 
-//   } catch (error) {
+//     console.log("✅ Response Sent");
 
-//     console.log("Place Order Error:", error);
+//     // ==========================
+//     // Background Email
+//     // ==========================
+//     setImmediate(async () => {
 
-//     return res.status(500).json({
-//       success: false,
-//       message: error.message || "Something went wrong while placing the order."
-//     });
+//       try {
 
-//   }
+//         console.log("\n========== EMAIL START ==========");
 
-// };
+//         const user = await userModel.findById(userId);
 
-// export const placeOrder = async (req, res) => {
+//         let internalEmails = [
+//           process.env.ADMIN_EMAIL
+//         ];
 
-//   try {
+//         if (
+//           hasAccessoriesProduct &&
+//           process.env.PARTNER_EMAIL
+//         ) {
+//           internalEmails.push(
+//             process.env.PARTNER_EMAIL
+//           );
+//         }
 
-//     const userId = req.user._id;
-//     const { items, amount, address, orderFrom } = req.body;
+//         console.log("Emails:", internalEmails);
 
-//     const fixedItems = [];
-//     let hasAccessoriesProduct = false;
+//         await sendOrderEmails({
+//           order: newOrder,
+//           user,
+//           adminEmails: internalEmails,
+//           trackUrl: `${process.env.FRONTEND_URL}/orders`
+//         });
 
-//     for (const item of items) {
+//         console.log("✅ Emails Sent Successfully");
 
-//       const product = await productModel.findById(item._id);
+//       } catch (error) {
 
-//       if (!product) continue;
+//         console.log("❌ Email Error");
+//         console.log(error);
 
-//       if (product.accessories === "Accessories") {
-//         hasAccessoriesProduct = true;
 //       }
 
-//       fixedItems.push({
-//         productId: product._id,
-//         name: product.name,
-//         price: product.price,
-//         quantity: item.quantity,
-//         size: item.size || "",
-//         image: product.image,
-
-//         category: product.category,
-//         subCategory: product.subCategory,
-//         accessories: product.accessories,   // ⭐ important
-
-//         status: "OrderPlaced",
-//         cancelledBy: null
-//       });
-
-//     }
-
-//     const newOrder = new orderModel({
-//       userId,
-//       items: fixedItems,
-//       amount,
-//       address,
-//       paymentMethod: "COD",
-//       payment: false,
-//       orderFrom,
-//       date: Date.now()
 //     });
 
-//     await newOrder.save();
-
-//     const user = await userModel.findById(userId);
-
-//     const orderTable = generateOrderTable(fixedItems);
-
-//     let internalEmails = [process.env.ADMIN_EMAIL];
-
-//     if (hasAccessoriesProduct) {
-//       internalEmails.push(process.env.PARTNER_EMAIL);
-//     }
-
-//     // ================= ADMIN + PARTNER EMAIL =================
-
-//     try {
-//   await sendEmail({
-//     to: internalEmails,
-//     subject: `🛒 New Order Received - ${newOrder._id}`,
-//     html: `
-//       <h2>New Order Received</h2>
-
-//       <p><b>Order ID:</b> ${newOrder._id}</p>
-//       <p><b>Payment:</b> COD</p>
-//       <p><b>Total:</b> ₹${amount}</p>
-
-//       <h3>Customer Details</h3>
-
-//       <p>
-//       ${user.firstName} ${user.lastName}<br/>
-//       ${user.email}<br/>
-//       ${address.phone}
-//       </p>
-
-//       <h3>Shipping Address</h3>
-
-//       <p>
-//       ${address.street}<br/>
-//       ${address.city}, ${address.state}<br/>
-//       ${address.country} - ${address.zipcode}
-//       </p>
-
-//       <h3>Order Items</h3>
-
-//       ${orderTable}
-//     `
-//   });
-// } catch (err) {
-//   console.log("Admin Email Error:", err.message);
-// }
-
-//     await userModel.findByIdAndUpdate(userId,{cartData:{}});
-
-//     return res.json({
-//       success:true,
-//       message:"Order placed successfully"
-//     });
+//     console.log("================ PLACE ORDER END ================\n");
 
 //   } catch (error) {
 
+//     console.log("\n❌ PLACE ORDER ERROR");
 //     console.log(error);
 
-//     res.json({
-//       success:false,
-//       message:error.message
-//     });
-
-//   }
-
-// };
-
-// export const placeOrder = async (req, res) => {
-
-//   try {
-
-//     const userId = req.user._id;
-//     const { items, amount, address, orderFrom } = req.body;
-
-//     const fixedItems = [];
-//     let hasAccessoriesProduct = false;
-
-//     for (const item of items) {
-
-//       const product = await productModel.findById(item._id);
-
-//       if (!product) continue;
-
-//       if (product.accessories === "Accessories") {
-//         hasAccessoriesProduct = true;
-//       }
-
-//       fixedItems.push({
-//         productId: product._id,
-//         name: product.name,
-//         price: product.price,
-//         quantity: item.quantity,
-//         size: item.size || "",
-//         image: product.image,
-//         category: product.category,
-//         subCategory: product.subCategory,
-//         accessories: product.accessories,
-//         status: "OrderPlaced",
-//         cancelledBy: null
-//       });
-
-//     }
-
-//     const newOrder = new orderModel({
-//       userId,
-//       items: fixedItems,
-//       amount,
-//       address,
-//       paymentMethod: "COD",
-//       payment: false,
-//       orderFrom,
-//       date: Date.now()
-//     });
-
-//     await newOrder.save();
-
-//     const user = await userModel.findById(userId);
-
-//     let internalEmails = [process.env.ADMIN_EMAIL];
-
-//     if (hasAccessoriesProduct && process.env.PARTNER_EMAIL) {
-//       internalEmails.push(process.env.PARTNER_EMAIL);
-//     }
-
-//     try {
-
-//       await sendOrderEmails({
-//         order: newOrder,
-//         user,
-//         adminEmails: internalEmails,
-//         trackUrl: `${process.env.FRONTEND_URL}/orders`
-//       });
-
-//       console.log("✅ Order emails sent successfully");
-
-//     } catch (emailError) {
-
-//       console.log("Email Service Error:", emailError.message);
-
-//     }
-//         await userModel.findByIdAndUpdate(userId, {
-//       cartData: {}
-//     });
-
-//     return res.json({
-//       success: true,
-//       message: "Order placed successfully"
-//     });
-
-//   } catch (error) {
-
-//     console.log("Place Order Error:", error);
-
 //     return res.status(500).json({
 //       success: false,
 //       message: error.message || "Something went wrong while placing the order."
@@ -433,7 +287,6 @@ const generateOrderTable = (items) => {
 //   }
 
 // };
-
 
 export const placeOrder = async (req, res) => {
 
@@ -517,13 +370,91 @@ export const placeOrder = async (req, res) => {
     console.log(fixedItems);
 
     // ==========================
+    // Normalize Address
+    // (Supports Old Checkout + New Address System)
+    // ==========================
+    const orderAddress = {
+
+      firstName:
+        address.firstName ||
+        address.fullName?.split(" ")[0] ||
+        "",
+
+      lastName:
+        address.lastName ||
+        address.fullName?.split(" ").slice(1).join(" ") ||
+        "",
+
+      email:
+        address.email || "",
+
+      street:
+        address.street ||
+        [
+          address.addressLine1,
+          address.addressLine2,
+          address.landmark
+        ]
+          .filter(Boolean)
+          .join(", "),
+
+      city:
+        address.city || "",
+
+      state:
+        address.state || "",
+
+      zipcode:
+        address.zipcode ||
+        address.pincode ||
+        "",
+
+      country:
+        address.country || "India",
+
+      phone:
+        address.phone ||
+        address.mobile ||
+        "",
+
+      // Optional: Preserve new fields also
+      fullName:
+        address.fullName || "",
+
+      mobile:
+        address.mobile || "",
+
+      alternateMobile:
+        address.alternateMobile || "",
+
+      addressLine1:
+        address.addressLine1 || "",
+
+      addressLine2:
+        address.addressLine2 || "",
+
+      landmark:
+        address.landmark || "",
+
+      pincode:
+        address.pincode || "",
+
+      addressType:
+        address.addressType || "Home",
+
+      isDefault:
+        address.isDefault || false
+
+    };
+
+    // ==========================
     // Save Order
     // ==========================
-    const newOrder = new orderModel({
+        const newOrder = new orderModel({
       userId,
       items: fixedItems,
       amount,
-      address,
+      address: orderAddress,
       paymentMethod: "COD",
       payment: false,
       orderFrom,

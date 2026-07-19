@@ -230,7 +230,7 @@ const Collection = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen mt-20 bg-gray-50">
       {/* HERO SECTION with Smooth Scroll Carousel */}
 {/* HERO SECTION */}
 <div className="relative w-full overflow-hidden bg-black mb-4 md:mb-6 h-[65vh] sm:h-[70vh]">

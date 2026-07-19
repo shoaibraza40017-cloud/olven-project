@@ -1,5 +1,20 @@
 const invoiceTemplate=({order,invoiceNumber,invoiceDate,qrCode})=>{
 
+  const FREE_DELIVERY_LIMIT = 999;
+const DELIVERY_CHARGE = 41;
+
+const subtotal = order.items.reduce(
+  (total, item) => total + item.price * item.quantity,
+  0
+);
+
+const shipping =
+  subtotal >= FREE_DELIVERY_LIMIT
+    ? 0
+    : DELIVERY_CHARGE;
+
+const grandTotal = subtotal + shipping;
+
 return `
 
 <!DOCTYPE html>
@@ -124,17 +139,53 @@ Website : www.dudedice.com
 
     <p style="line-height:22px;word-break:break-word;white-space:normal;">
 
-      <b>${order.address.firstName} ${order.address.lastName}</b><br>
+      <b>
+${
+  order.address.fullName ||
+  `${order.address.firstName || ""} ${order.address.lastName || ""}`.trim()
+}
+</b><br>
 
-      ${order.address.street},
-      ${order.address.city},
-      ${order.address.state},
-      ${order.address.country} -
-      ${order.address.zipcode}<br>
+${
+  order.address.addressLine1 ||
+  order.address.street ||
+  ""
+}
+${
+  order.address.addressLine2
+    ? ", " + order.address.addressLine2
+    : ""
+}
+${
+  order.address.landmark
+    ? ", " + order.address.landmark
+    : ""
+}
+<br>
 
-      Phone : ${order.address.phone}<br>
+${order.address.city || ""}, ${order.address.state || ""}<br>
 
-      Email : ${order.address.email}
+${order.address.country || "India"} -
+${
+  order.address.pincode ||
+  order.address.zipcode ||
+  ""
+}
+<br>
+
+Phone :
+${
+  order.address.mobile ||
+  order.address.phone ||
+  ""
+}
+<br>
+
+${
+  order.address.email
+    ? `Email : ${order.address.email}`
+    : ""
+}
 
     </p>
 
@@ -229,17 +280,59 @@ ${item.quantity}
 
 <table class="total">
 
-<tr><td>Subtotal</td><td class="right">₹${(order.amount-41).toFixed(2)}</td></tr>
+<tr>
+<td>Subtotal</td>
+<td class="right">
+₹${subtotal.toFixed(2)}
+</td>
+</tr>
 
-<tr><td>Shipping</td><td class="right">₹41.00</td></tr>
+<tr>
+<td>Shipping</td>
 
-<tr><td>Discount</td><td class="right">₹0.00</td></tr>
+<td
+class="right"
+style="font-weight:700;color:${shipping === 0 ? "#16a34a" : "#111"};"
+>
+${shipping === 0 ? "FREE" : `₹${shipping.toFixed(2)}`}
+</td>
 
-<tr><td>Payment</td><td class="right">${order.paymentMethod}</td></tr>
+</tr>
 
-<tr><td>Status</td><td class="right" style="color:${order.payment?"#16a34a":"#dc2626"};"><b>${order.payment?"PAID":"PENDING"}</b></td></tr>
+<tr>
+<td>Discount</td>
+<td class="right">
+₹0.00
+</td>
+</tr>
 
-<tr><td>Grand Total</td><td class="right">₹${Number(order.amount).toFixed(2)}</td></tr>
+<tr>
+<td>Payment</td>
+<td class="right">
+${order.paymentMethod}
+</td>
+</tr>
+
+<tr>
+<td>Status</td>
+
+<td
+class="right"
+style="color:${order.payment ? "#16a34a" : "#dc2626"};"
+>
+<b>${order.payment ? "PAID" : "PENDING"}</b>
+</td>
+
+</tr>
+
+<tr>
+<td><b>Grand Total</b></td>
+
+<td class="right">
+<b>₹${grandTotal.toFixed(2)}</b>
+</td>
+
+</tr>
 
 </table>
 

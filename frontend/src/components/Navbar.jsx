@@ -56,7 +56,7 @@ const Navbar = () => {
     { name: 'Collection', to: '/collection' },
     { name: 'About Us', to: '/about' },
     { name: 'Contact', to: '/contact' },
-    { name: 'Avish Product', to: '/avish-product' },
+    // { name: 'Avish Product', to: '/avish-product' },
   ];
 
   // Animation variants
@@ -264,6 +264,15 @@ const Navbar = () => {
                           <p className="text-sm font-semibold text-white">My Account</p>
                         </div>
                         <div className="py-2">
+
+                          <button
+                            onClick={() => navigate("/profile")}
+                            className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 hover:bg-white/40 transition-colors"
+                          >
+                            <FaUser size={14} className="text-gray-600" />
+                            <span>Profile</span>
+                          </button>
+
                           <button
                             onClick={() => navigate("/orders")}
                             className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 hover:bg-white/40 transition-colors"

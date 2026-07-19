@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react'
-import { Link, useParams, useNavigate } from 'react-router-dom'
+import { Link, useParams, useLocation, useNavigate} from 'react-router-dom'
 import { ShopContext } from '../context/ShopContext'
 import { assets } from '../assets/assets'
 import RelatedProducts from '../components/RelatedProducts'
@@ -25,7 +25,7 @@ const Products = () => {
   const [isImageZoomed, setIsImageZoomed] = useState(false)
   const [touchStart, setTouchStart] = useState(null)
   const [touchEnd, setTouchEnd] = useState(null)
-  
+  // const navigate = useNavigate();
 
   const navigateBack = useNavigate()
   const shareUrl = typeof window !== 'undefined' ? window.location.href : ''
@@ -116,6 +116,38 @@ const Products = () => {
     setTimeout(() => setShowAddToCartPopup(false), 3000)
   }
 
+
+  const handleBuyNow = () => {
+
+  if (!productData) return;
+
+  if (productData.availableQuantity <= 0) {
+    toast.error("Out of Stock");
+    return;
+  }
+
+  if (!size) {
+    toast.warning("Please select a size");
+    return;
+  }
+
+  navigate("/checkout", {
+    state: {
+      checkoutType: "buyNow",
+
+      item: {
+        _id: productData._id,
+        name: productData.name,
+        image: productData.image[0],
+        price: productData.price,
+        quantity: 1,
+        size: size,
+      },
+    },
+  });
+};
+
+
   const nextImage = () => {
     if (productData && productData.image && productData.image.length > 0) {
       const currentIndex = productData.image.indexOf(image)
@@ -158,7 +190,7 @@ const Products = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen mt-16 flex items-center justify-center bg-gradient-to-b from-gray-50 to-white">
+      <div className="min-h-screen mt-24 flex items-center justify-center bg-gradient-to-b from-gray-50 to-white">
         <div className="text-center">
           <motion.div
             animate={{
@@ -228,7 +260,7 @@ const Products = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="min-h-screen bg-gradient-to-b from-gray-50 to-white pb-10"
+      className="min-h-screen mt-16 bg-gradient-to-b from-gray-50 to-white pb-10"
     >
       {/* Mobile Header */}
       <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-gray-100 px-4 py-3 flex items-center justify-between lg:hidden">
@@ -452,22 +484,33 @@ const Products = () => {
 
             {/* Add to Cart Button */}
             <motion.div variants={itemVariants} className='pt-2'>
-              <motion.button
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={handleAddToCart}
-                disabled={productData.availableQuantity <= 0}
-                className={`w-full py-4 rounded-xl text-sm font-semibold tracking-wider transition-all duration-300 flex items-center justify-center gap-2 ${
-                  productData.availableQuantity <= 0
-                    ? 'bg-gray-300 cursor-not-allowed'
-                    : 'bg-black text-white hover:bg-gray-800 shadow-lg hover:shadow-xl'
-                }`}
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                </svg>
-                ADD TO CART
-              </motion.button>
+              <div className="pt-2 space-y-3">
+
+  <motion.button
+    whileHover={{ scale: 1.01 }}
+    whileTap={{ scale: 0.98 }}
+    onClick={handleAddToCart}
+    disabled={productData.availableQuantity <= 0}
+    className={`w-full py-4 rounded-xl text-sm font-semibold tracking-wider flex items-center justify-center gap-2 ${
+      productData.availableQuantity <= 0
+        ? "bg-gray-300 cursor-not-allowed"
+        : "bg-black text-white hover:bg-gray-800"
+    }`}
+  >
+    ADD TO CART
+  </motion.button>
+
+  <motion.button
+    whileHover={{ scale: 1.01 }}
+    whileTap={{ scale: 0.98 }}
+    onClick={handleBuyNow}
+    disabled={productData.availableQuantity <= 0}
+    className="w-full py-4 rounded-xl border-2 border-black bg-white text-black font-semibold hover:bg-black hover:text-white transition-all"
+  >
+    BUY NOW
+  </motion.button>
+
+</div>
             </motion.div>
 
             {/* Share Section */}

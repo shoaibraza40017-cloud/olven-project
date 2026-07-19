@@ -9,14 +9,17 @@ const EditAddressModal = ({
   open,
   onClose,
   address,
+   onSuccess,
 }) => {
   const { setUser } = useUser();
 
   const [loading, setLoading] = useState(false);
+  const [checkingPincode, setCheckingPincode] = useState(false);
+const [deliveryStatus, setDeliveryStatus] = useState(null);
 
   const [formData, setFormData] = useState({
     fullName: "",
-    phone: "",
+    mobile: "",
     pincode: "",
     addressLine1: "",
     addressLine2: "",
@@ -32,7 +35,7 @@ const EditAddressModal = ({
 
     setFormData({
       fullName: address.fullName || "",
-      phone: address.phone || "",
+      mobile: address.mobile || "",
       pincode: address.pincode || "",
       addressLine1: address.addressLine1 || "",
       addressLine2: address.addressLine2 || "",
@@ -43,6 +46,12 @@ const EditAddressModal = ({
       isDefault: address.isDefault || false,
     });
   }, [address]);
+
+  useEffect(() => {
+  if (address?.pincode?.length === 6) {
+    verifyPincode(address.pincode);
+  }
+}, [address]);
 
   if (!open) return null;
 
@@ -78,6 +87,7 @@ const EditAddressModal = ({
         }));
 
         toast.success(data.message);
+        await onSuccess?.(data.addresses);
         onClose();
       } else {
         toast.error(data.message);
@@ -94,6 +104,68 @@ const EditAddressModal = ({
       setLoading(false);
     }
   };
+
+
+
+  const verifyPincode = async (pincode) => {
+  if (pincode.length !== 6) {
+    setDeliveryStatus(null);
+    return;
+  }
+
+  try {
+    setCheckingPincode(true);
+
+    const response = await fetch(
+      `https://api.postalpincode.in/pincode/${pincode}`
+    );
+
+    const data = await response.json();
+
+    if (
+      data[0].Status === "Success" &&
+      data[0].PostOffice?.length
+    ) {
+      const office = data[0].PostOffice[0];
+
+      if (
+        office.State.toLowerCase() === "maharashtra" &&
+        office.District.toLowerCase() === "mumbai"
+      ) {
+        setFormData((prev) => ({
+          ...prev,
+          city: office.District,
+          state: office.State,
+        }));
+
+        setDeliveryStatus({
+          success: true,
+          message:
+            "✅ Delivery available in Mumbai, Maharashtra.",
+        });
+      } else {
+        setDeliveryStatus({
+          success: false,
+          message:
+            "❌ Delivery is not available at this address. We currently deliver only within Mumbai, Maharashtra.",
+        });
+      }
+    } else {
+      setDeliveryStatus({
+        success: false,
+        message: "Invalid pincode.",
+      });
+    }
+  } catch (err) {
+    setDeliveryStatus({
+      success: false,
+      message: "Unable to verify pincode.",
+    });
+  } finally {
+    setCheckingPincode(false);
+  }
+};
+
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-end md:items-center justify-center">
@@ -127,23 +199,63 @@ const EditAddressModal = ({
 
             <input
               type="text"
-              name="phone"
+              name="mobile"
               placeholder="Phone Number"
-              value={formData.phone}
+              value={formData.mobile}
               onChange={changeHandler}
               required
               className="border rounded-lg px-4 py-3"
             />
 
-            <input
-              type="text"
-              name="pincode"
-              placeholder="Pincode"
-              value={formData.pincode}
-              onChange={changeHandler}
-              required
-              className="border rounded-lg px-4 py-3"
-            />
+            <div className="flex flex-col">
+  <input
+    type="text"
+    name="pincode"
+    placeholder="Pincode"
+    value={formData.pincode}
+    maxLength={6}
+    required
+    inputMode="numeric"
+    pattern="[0-9]{6}"
+    className="border rounded-lg px-4 py-3"
+    onChange={(e) => {
+      // Allow only numbers
+      const value = e.target.value.replace(/\D/g, "");
+
+      setFormData((prev) => ({
+        ...prev,
+        pincode: value,
+      }));
+
+      if (value.length === 6) {
+        verifyPincode(value);
+      } else {
+        setDeliveryStatus(null);
+      }
+    }}
+  />
+
+  {/* Checking Loader */}
+  {checkingPincode && (
+    <p className="mt-2 text-sm text-gray-500 flex items-center gap-2">
+      <Loader2 size={14} className="animate-spin" />
+      Checking delivery availability...
+    </p>
+  )}
+
+  {/* Delivery Status */}
+  {deliveryStatus && (
+    <div
+      className={`mt-2 rounded-lg border px-3 py-2 text-sm font-medium ${
+        deliveryStatus.success
+          ? "border-green-200 bg-green-50 text-green-700"
+          : "border-red-200 bg-red-50 text-red-700"
+      }`}
+    >
+      {deliveryStatus.message}
+    </div>
+  )}
+</div>
 
             <select
               name="addressType"
@@ -189,24 +301,18 @@ const EditAddressModal = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
             <input
-              type="text"
-              name="city"
-              placeholder="City"
-              value={formData.city}
-              onChange={changeHandler}
-              required
-              className="border rounded-lg px-4 py-3"
-            />
+    name="city"
+    value={formData.city}
+    readOnly
+    className="border rounded-lg px-4 py-3 bg-gray-100"
+/>
 
-            <input
-              type="text"
-              name="state"
-              placeholder="State"
-              value={formData.state}
-              onChange={changeHandler}
-              required
-              className="border rounded-lg px-4 py-3"
-            />
+<input
+    name="state"
+    value={formData.state}
+    readOnly
+    className="border rounded-lg px-4 py-3 bg-gray-100"
+/>
 
           </div>
 

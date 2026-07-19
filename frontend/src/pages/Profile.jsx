@@ -56,7 +56,7 @@ const Profile = () => {
   }
 
   return (
-    <section className="bg-gray-50 min-h-screen py-6">
+    <section className="bg-gray-50 mt-16 min-h-screen py-6">
 
       <div className="max-w-7xl mx-auto px-4">
 

@@ -6,6 +6,7 @@ import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 import { OAuth2Client } from "google-auth-library";
 import { v2 as cloudinary } from "cloudinary";
+import { verifyMaharashtraPincode } from "../utils/pincodeValidator.js";
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -571,56 +572,118 @@ export const updateProfile = async (req, res) => {
   }
 };
 
+
 export const uploadProfileImage = async (req, res) => {
   try {
     if (!req.file) {
-      return res.json({
+      return res.status(400).json({
         success: false,
         message: "Please select an image",
       });
     }
 
-    const user = await userModel.findById(req.userId);
+    const user = await userModel.findById(req.userId).select("profileImage");
 
     if (!user) {
-      return res.json({
+      return res.status(404).json({
         success: false,
         message: "User not found",
       });
     }
 
-    // Delete old image (optional)
-    if (user.profileImage) {
-      try {
-        const parts = user.profileImage.split("/");
-        const fileName = parts[parts.length - 1].split(".")[0];
+    // Upload new image first
+    const uploadResult = await cloudinary.uploader.upload(req.file.path, {
+      folder: "dudedice/profile",
+      resource_type: "image",
+    });
 
-        await cloudinary.uploader.destroy(
-          `dudedice/profile/${fileName}`
-        );
-      } catch (err) {}
+    const oldImage = user.profileImage;
+
+    // Update DB
+    await userModel.findByIdAndUpdate(req.userId, {
+      profileImage: uploadResult.secure_url,
+    });
+
+    // Delete old image in background (don't wait)
+    if (oldImage) {
+      setImmediate(async () => {
+        try {
+          const publicId = oldImage
+            .split("/")
+            .slice(-2)
+            .join("/")
+            .replace(/\.[^/.]+$/, "");
+
+          await cloudinary.uploader.destroy(publicId);
+        } catch (err) {
+          console.log("Old image delete failed:", err.message);
+        }
+      });
     }
 
-    const result = await cloudinary.uploader.upload(req.file.path, {
-      folder: "dudedice/profile",
-    });
-
-    user.profileImage = result.secure_url;
-
-    await user.save();
-
-    res.json({
+    return res.json({
       success: true,
       message: "Profile image updated successfully",
-      profileImage: result.secure_url,
+      profileImage: uploadResult.secure_url,
     });
   } catch (error) {
-    res.json({
+    return res.status(500).json({
       success: false,
       message: error.message,
     });
   }
 };
+
+// export const uploadProfileImage = async (req, res) => {
+//   try {
+//     if (!req.file) {
+//       return res.json({
+//         success: false,
+//         message: "Please select an image",
+//       });
+//     }
+
+//     const user = await userModel.findById(req.userId);
+
+//     if (!user) {
+//       return res.json({
+//         success: false,
+//         message: "User not found",
+//       });
+//     }
+
+//     // Delete old image (optional)
+//     if (user.profileImage) {
+//       try {
+//         const parts = user.profileImage.split("/");
+//         const fileName = parts[parts.length - 1].split(".")[0];
+
+//         await cloudinary.uploader.destroy(
+//           `dudedice/profile/${fileName}`
+//         );
+//       } catch (err) {}
+//     }
+
+//     const result = await cloudinary.uploader.upload(req.file.path, {
+//       folder: "dudedice/profile",
+//     });
+
+//     user.profileImage = result.secure_url;
+
+//     await user.save();
+
+//     res.json({
+//       success: true,
+//       message: "Profile image updated successfully",
+//       profileImage: result.secure_url,
+//     });
+//   } catch (error) {
+//     res.json({
+//       success: false,
+//       message: error.message,
+//     });
+//   }
+// };
 
 export const removeProfileImage = async (req, res) => {
   try {
@@ -667,6 +730,84 @@ export const removeProfileImage = async (req, res) => {
   }
 };
 
+// export const addAddress = async (req, res) => {
+//   try {
+//     const {
+//       fullName,
+//       mobile,
+//       alternateMobile,
+//       addressLine1,
+//       addressLine2,
+//       landmark,
+//       city,
+//       state,
+//       pincode,
+//       country,
+//       addressType,
+//       isDefault,
+//     } = req.body;
+
+//     if (
+//       !fullName ||
+//       !mobile ||
+//       !addressLine1 ||
+//       !city ||
+//       !state ||
+//       !pincode
+//     ) {
+//       return res.json({
+//         success: false,
+//         message: "Please fill all required fields",
+//       });
+//     }
+
+//     const user = await userModel.findById(req.userId);
+
+//     if (!user) {
+//       return res.json({
+//         success: false,
+//         message: "User not found",
+//       });
+//     }
+
+//     if (isDefault) {
+//       user.addresses.forEach((address) => {
+//         address.isDefault = false;
+//       });
+//     }
+
+//     user.addresses.push({
+//       fullName,
+//       mobile,
+//       alternateMobile,
+//       addressLine1,
+//       addressLine2,
+//       landmark,
+//       city,
+//       state,
+//       pincode,
+//       country: country || "India",
+//       addressType: addressType || "Home",
+//       isDefault:
+//         isDefault || user.addresses.length === 0,
+//     });
+
+//     await user.save();
+
+//     res.json({
+//       success: true,
+//       message: "Address added successfully",
+//       addresses: user.addresses,
+//     });
+//   } catch (error) {
+//     res.json({
+//       success: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+
 export const addAddress = async (req, res) => {
   try {
     const {
@@ -676,8 +817,6 @@ export const addAddress = async (req, res) => {
       addressLine1,
       addressLine2,
       landmark,
-      city,
-      state,
       pincode,
       country,
       addressType,
@@ -688,13 +827,22 @@ export const addAddress = async (req, res) => {
       !fullName ||
       !mobile ||
       !addressLine1 ||
-      !city ||
-      !state ||
       !pincode
     ) {
       return res.json({
         success: false,
         message: "Please fill all required fields",
+      });
+    }
+
+    // Verify Pincode
+    const verification =
+      await verifyMaharashtraPincode(pincode);
+
+    if (!verification.success) {
+      return res.json({
+        success: false,
+        message: verification.message,
       });
     }
 
@@ -720,24 +868,25 @@ export const addAddress = async (req, res) => {
       addressLine1,
       addressLine2,
       landmark,
-      city,
-      state,
+      city: verification.city,
+      state: verification.state,
       pincode,
       country: country || "India",
       addressType: addressType || "Home",
       isDefault:
         isDefault || user.addresses.length === 0,
+      deliveryAvailable: true,
     });
 
     await user.save();
 
-    res.json({
+    return res.json({
       success: true,
       message: "Address added successfully",
       addresses: user.addresses,
     });
   } catch (error) {
-    res.json({
+    return res.json({
       success: false,
       message: error.message,
     });
@@ -766,28 +915,93 @@ export const updateAddress = async (req, res) => {
       });
     }
 
+    // Verify pincode if changed
+    if (req.body.pincode) {
+      const verification =
+        await verifyMaharashtraPincode(
+          req.body.pincode
+        );
+
+      if (!verification.success) {
+        return res.json({
+          success: false,
+          message: verification.message,
+        });
+      }
+
+      req.body.city = verification.city;
+      req.body.state = verification.state;
+      req.body.deliveryAvailable = true;
+    }
+
     Object.assign(address, req.body);
 
     if (req.body.isDefault) {
       user.addresses.forEach((item) => {
-        item.isDefault = item._id.toString() === id;
+        item.isDefault =
+          item._id.toString() === id;
       });
     }
 
     await user.save();
 
-    res.json({
+    return res.json({
       success: true,
       message: "Address updated successfully",
       addresses: user.addresses,
     });
   } catch (error) {
-    res.json({
+    return res.json({
       success: false,
       message: error.message,
     });
   }
 };
+
+// export const updateAddress = async (req, res) => {
+//   try {
+//     const { id } = req.params;
+
+//     const user = await userModel.findById(req.userId);
+
+//     if (!user) {
+//       return res.json({
+//         success: false,
+//         message: "User not found",
+//       });
+//     }
+
+//     const address = user.addresses.id(id);
+
+//     if (!address) {
+//       return res.json({
+//         success: false,
+//         message: "Address not found",
+//       });
+//     }
+
+//     Object.assign(address, req.body);
+
+//     if (req.body.isDefault) {
+//       user.addresses.forEach((item) => {
+//         item.isDefault = item._id.toString() === id;
+//       });
+//     }
+
+//     await user.save();
+
+//     res.json({
+//       success: true,
+//       message: "Address updated successfully",
+//       addresses: user.addresses,
+//     });
+//   } catch (error) {
+//     res.json({
+//       success: false,
+//       message: error.message,
+//     });
+//   }
+// };
 
 export const deleteAddress = async (req, res) => {
   try {
