@@ -1,11 +1,9 @@
 import { createContext, useEffect, useState } from "react";
-import axios from "axios";
+import { getProfile } from "../services/userService";
 
 export const UserContext = createContext();
 
 const UserContextProvider = ({ children }) => {
-  const backendUrl = import.meta.env.VITE_BACKEND_URL;
-
   const [user, setUser] = useState(null);
 
   const [loading, setLoading] = useState(true);
@@ -19,14 +17,7 @@ const UserContextProvider = ({ children }) => {
         return;
       }
 
-      const { data } = await axios.get(
-        backendUrl + "/api/user/profile",
-        {
-          headers: {
-            token,
-          },
-        }
-      );
+      const data = await getProfile();
 
       if (data.success) {
         setUser(data.user);
@@ -34,7 +25,8 @@ const UserContextProvider = ({ children }) => {
         setUser(null);
       }
     } catch (error) {
-      console.log(error);
+      console.log("Profile Error:", error);
+
       setUser(null);
     } finally {
       setLoading(false);
@@ -45,6 +37,10 @@ const UserContextProvider = ({ children }) => {
     getUserProfile();
   }, [token]);
 
+  const refreshUser = () => {
+    getUserProfile();
+  };
+
   const value = {
     user,
     setUser,
@@ -52,6 +48,7 @@ const UserContextProvider = ({ children }) => {
     loading,
     setLoading,
 
+    refreshUser,
     getUserProfile,
   };
 

@@ -487,7 +487,8 @@ export const getUserProfile = async (req, res) => {
         loginProvider: user.loginProvider,
         cartData: user.cartData,
         createdAt: user.createdAt,
-        updatedAt: user.updatedAt
+        updatedAt: user.updatedAt,
+        addresses: user.addresses,
       }
     });
 

@@ -2,9 +2,12 @@ import axios from "axios";
 
 const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
-const authHeader = () => ({
+const authHeader = (isMultipart = false) => ({
   headers: {
     Authorization: `Bearer ${localStorage.getItem("token")}`,
+    ...(isMultipart && {
+      "Content-Type": "multipart/form-data",
+    }),
   },
 });
 
@@ -31,12 +34,7 @@ export const uploadProfileImage = async (formData) => {
   const { data } = await axios.put(
     `${backendUrl}/api/user/profile/image`,
     formData,
-    {
-      headers: {
-        token: localStorage.getItem("token"),
-        "Content-Type": "multipart/form-data",
-      },
-    }
+    authHeader(true)
   );
 
   return data;

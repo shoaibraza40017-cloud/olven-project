@@ -1,48 +1,29 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Loader2, X } from "lucide-react";
 import { toast } from "react-toastify";
 
 import useUser from "../../hooks/useUser";
-import { updateAddress } from "../../services/userService";
+import { addAddress } from "../../services/userService";
 
-const EditAddressModal = ({
-  open,
-  onClose,
-  address,
-}) => {
+const AddAddressModal = ({ open, onClose }) => {
   const { setUser } = useUser();
 
   const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
-    fullName: "",
-    phone: "",
-    pincode: "",
-    addressLine1: "",
-    addressLine2: "",
-    landmark: "",
-    city: "",
-    state: "",
-    addressType: "Home",
-    isDefault: false,
-  });
-
-  useEffect(() => {
-    if (!address) return;
-
-    setFormData({
-      fullName: address.fullName || "",
-      phone: address.phone || "",
-      pincode: address.pincode || "",
-      addressLine1: address.addressLine1 || "",
-      addressLine2: address.addressLine2 || "",
-      landmark: address.landmark || "",
-      city: address.city || "",
-      state: address.state || "",
-      addressType: address.addressType || "Home",
-      isDefault: address.isDefault || false,
-    });
-  }, [address]);
+  fullName: "",
+  mobile: "",
+  alternateMobile: "",
+  addressLine1: "",
+  addressLine2: "",
+  landmark: "",
+  city: "",
+  state: "",
+  pincode: "",
+  country: "India",
+  addressType: "Home",
+  isDefault: false,
+});
 
   if (!open) return null;
 
@@ -61,10 +42,7 @@ const EditAddressModal = ({
     try {
       setLoading(true);
 
-      const data = await updateAddress(
-        address._id,
-        formData
-      );
+      const data = await addAddress(formData);
 
       if (data.success) {
         setUser((prev) => ({
@@ -74,26 +52,48 @@ const EditAddressModal = ({
 
         toast.success(data.message);
 
+       setFormData({
+        fullName: "",
+        mobile: "",
+        alternateMobile: "",
+        addressLine1: "",
+        addressLine2: "",
+        landmark: "",
+        city: "",
+        state: "",
+        pincode: "",
+        country: "India",
+        addressType: "Home",
+        isDefault: false,
+        });
+
         onClose();
       } else {
         toast.error(data.message);
       }
     } catch (error) {
-      toast.error(error.message);
+      console.error(error);
+
+      toast.error(
+        error.response?.data?.message ||
+          error.message ||
+          "Something went wrong."
+      );
     } finally {
       setLoading(false);
     }
   };
-
-  return (
+    return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-end md:items-center justify-center">
 
       <div className="bg-white w-full md:max-w-2xl rounded-t-3xl md:rounded-2xl p-5 max-h-[95vh] overflow-y-auto">
 
+        {/* Header */}
+
         <div className="flex items-center justify-between mb-6">
 
           <h2 className="text-xl font-semibold">
-            Edit Address
+            Add Address
           </h2>
 
           <button onClick={onClose}>
@@ -101,6 +101,8 @@ const EditAddressModal = ({
           </button>
 
         </div>
+
+        {/* Form */}
 
         <form
           onSubmit={submitHandler}
@@ -110,6 +112,7 @@ const EditAddressModal = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
             <input
+              type="text"
               name="fullName"
               placeholder="Full Name"
               value={formData.fullName}
@@ -119,15 +122,17 @@ const EditAddressModal = ({
             />
 
             <input
-              name="phone"
-              placeholder="Phone Number"
-              value={formData.phone}
+              type="text"
+              name="mobile"
+              placeholder="mobile Number"
+              value={formData.mobile}
               onChange={changeHandler}
               required
               className="border rounded-lg px-4 py-3"
             />
 
             <input
+              type="text"
               name="pincode"
               placeholder="Pincode"
               value={formData.pincode}
@@ -142,14 +147,15 @@ const EditAddressModal = ({
               onChange={changeHandler}
               className="border rounded-lg px-4 py-3"
             >
-              <option>Home</option>
-              <option>Work</option>
-              <option>Other</option>
+              <option value="Home">Home</option>
+              <option value="Work">Work</option>
+              <option value="Other">Other</option>
             </select>
 
           </div>
 
           <input
+            type="text"
             name="addressLine1"
             placeholder="House No., Building Name"
             value={formData.addressLine1}
@@ -159,6 +165,7 @@ const EditAddressModal = ({
           />
 
           <input
+            type="text"
             name="addressLine2"
             placeholder="Area, Street"
             value={formData.addressLine2}
@@ -167,6 +174,7 @@ const EditAddressModal = ({
           />
 
           <input
+            type="text"
             name="landmark"
             placeholder="Landmark"
             value={formData.landmark}
@@ -177,6 +185,7 @@ const EditAddressModal = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
             <input
+              type="text"
               name="city"
               placeholder="City"
               value={formData.city}
@@ -186,6 +195,7 @@ const EditAddressModal = ({
             />
 
             <input
+              type="text"
               name="state"
               placeholder="State"
               value={formData.state}
@@ -210,8 +220,9 @@ const EditAddressModal = ({
           </label>
 
           <button
+            type="submit"
             disabled={loading}
-            className="w-full bg-black text-white rounded-lg py-3"
+            className="w-full bg-black text-white rounded-lg py-3 hover:bg-gray-900 disabled:opacity-60"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">
@@ -219,10 +230,10 @@ const EditAddressModal = ({
                   size={18}
                   className="animate-spin"
                 />
-                Updating...
+                Saving...
               </span>
             ) : (
-              "Update Address"
+              "Save Address"
             )}
           </button>
 
@@ -232,6 +243,6 @@ const EditAddressModal = ({
 
     </div>
   );
-};
+  };
 
-export default EditAddressModal;
+export default AddAddressModal;
