@@ -8,9 +8,7 @@ import { v2 as cloudinary } from "cloudinary";
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
 
-/* =============================
-   POST - Upload / Update Hero
-============================= */
+
 router.post("/hero", upload.single("image"), async (req, res) => {
   try {
     const { title, subtitle, sequence } = req.body;

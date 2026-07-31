@@ -30,7 +30,7 @@ import Checkout from "./pages/BuyNow";
 
 const App = () => {
   const location = useLocation();
-
+//test
   useEffect(() => {
     AOS.init({
       duration: 1000,
