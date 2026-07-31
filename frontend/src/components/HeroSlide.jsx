@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 
 export default function HeroSlide({
   image,
@@ -8,23 +8,6 @@ export default function HeroSlide({
   buttonLink,
   index,
 }) {
-  /* ==========================================
-      DEBUG
-  ========================================== */
-
-  useEffect(() => {
-    console.log("=======================================");
-    console.log("HeroSlide Mounted");
-    console.log("Index :", index);
-    console.log("Title :", title);
-    console.log("Image :", image);
-    console.log(
-      "Device :",
-      window.innerWidth <= 768 ? "Mobile" : "Desktop"
-    );
-    console.log("=======================================");
-  }, [image, title, index]);
-
   return (
     <div
       className="
@@ -43,8 +26,6 @@ export default function HeroSlide({
         snap-start
       "
     >
-      {/* ================= IMAGE ================= */}
-
       <img
         src={image}
         alt="Hero Banner"
@@ -70,20 +51,10 @@ export default function HeroSlide({
         style={{
           WebkitTransform: "translateZ(0)",
         }}
-        onLoad={() => {
-          console.log("✅ Image Loaded");
-          console.log(image);
-        }}
         onError={(e) => {
-          console.log("❌ Image Failed");
-
-          console.log(image);
-
           e.currentTarget.src = "/placeholder.jpg";
         }}
       />
-
-      {/* ================= Overlay ================= */}
 
       <div
         className="

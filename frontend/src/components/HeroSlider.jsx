@@ -11,50 +11,22 @@ const AUTO_PLAY_TIME = 5000;
 
 export default function HeroSlider({ banners = [] }) {
   const sliderRef = useRef(null);
-
   const intervalRef = useRef(null);
 
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const totalSlides = banners.length;
 
-  /* =====================================
-        DEBUG
-  ===================================== */
+  const goToSlide = useCallback((index) => {
+    if (!sliderRef.current) return;
 
-  useEffect(() => {
-  console.log("HeroSlider Props");
-  console.log("Length:", banners.length);
-  console.table(
-    banners.map((b) => ({
-      id: b._id,
-      title: b.title,
-    }))
-  );
-}, [banners]);
-  /* =====================================
-        MOVE SLIDE
-  ===================================== */
+    sliderRef.current.scrollTo({
+      left: sliderRef.current.clientWidth * index,
+      behavior: "smooth",
+    });
 
-  const goToSlide = useCallback(
-    (index) => {
-      if (!sliderRef.current) return;
-
-      sliderRef.current.scrollTo({
-        left: sliderRef.current.clientWidth * index,
-        behavior: "smooth",
-      });
-
-      setCurrentIndex(index);
-
-      console.log("Move To :", index);
-    },
-    []
-  );
-
-  /* =====================================
-        AUTO PLAY
-  ===================================== */
+    setCurrentIndex(index);
+  }, []);
 
   useEffect(() => {
     if (totalSlides <= 1) return;
@@ -68,8 +40,6 @@ export default function HeroSlider({ banners = [] }) {
           behavior: "smooth",
         });
 
-        console.log("Auto Play :", next);
-
         return next;
       });
     }, AUTO_PLAY_TIME);
@@ -77,65 +47,33 @@ export default function HeroSlider({ banners = [] }) {
     return () => clearInterval(intervalRef.current);
   }, [totalSlides]);
 
-  /* =====================================
-        SCROLL SYNC
-  ===================================== */
-
   const handleScroll = () => {
     if (!sliderRef.current) return;
 
     const width = sliderRef.current.clientWidth;
-
-    const index = Math.round(
-      sliderRef.current.scrollLeft / width
-    );
+    const index = Math.round(sliderRef.current.scrollLeft / width);
 
     if (index !== currentIndex) {
       setCurrentIndex(index);
-
-      console.log("Scroll Index :", index);
     }
   };
-
-  /* =====================================
-        WINDOW RESIZE
-  ===================================== */
 
   useEffect(() => {
     const resize = () => {
       if (!sliderRef.current) return;
 
       sliderRef.current.scrollTo({
-        left:
-          currentIndex *
-          sliderRef.current.clientWidth,
+        left: currentIndex * sliderRef.current.clientWidth,
         behavior: "auto",
       });
-
-      console.log(
-        "Resize Width :",
-        sliderRef.current.clientWidth
-      );
     };
 
     window.addEventListener("resize", resize);
 
-    return () =>
-      window.removeEventListener(
-        "resize",
-        resize
-      );
+    return () => window.removeEventListener("resize", resize);
   }, [currentIndex]);
 
-  /* =====================================
-        NO DATA
-  ===================================== */
-
-  if (!totalSlides) {
-    console.log("No Hero Banner");
-
-    return null;
-  }
+  if (!totalSlides) return null;
 
   return (
     <section
@@ -152,8 +90,6 @@ export default function HeroSlider({ banners = [] }) {
       overflow-hidden
     "
     >
-      {/* ================= Slider ================= */}
-
       <div
         ref={sliderRef}
         onScroll={handleScroll}
@@ -181,15 +117,10 @@ export default function HeroSlider({ banners = [] }) {
         ))}
       </div>
 
-      {/* ================= LEFT ================= */}
-
       {totalSlides > 1 && (
         <button
           onClick={() =>
-            goToSlide(
-              (currentIndex - 1 + totalSlides) %
-                totalSlides
-            )
+            goToSlide((currentIndex - 1 + totalSlides) % totalSlides)
           }
           className="
             hidden
@@ -222,16 +153,9 @@ export default function HeroSlider({ banners = [] }) {
         </button>
       )}
 
-      {/* ================= RIGHT ================= */}
-
       {totalSlides > 1 && (
         <button
-          onClick={() =>
-            goToSlide(
-              (currentIndex + 1) %
-                totalSlides
-            )
-          }
+          onClick={() => goToSlide((currentIndex + 1) % totalSlides)}
           className="
             hidden
             lg:flex
@@ -263,8 +187,6 @@ export default function HeroSlider({ banners = [] }) {
         </button>
       )}
 
-      {/* ================= DOTS ================= */}
-
       {totalSlides > 1 && (
         <div
           className="
@@ -285,9 +207,7 @@ export default function HeroSlider({ banners = [] }) {
           {banners.map((_, index) => (
             <button
               key={index}
-              onClick={() =>
-                goToSlide(index)
-              }
+              onClick={() => goToSlide(index)}
               className={`
                 rounded-full
                 transition-all
