@@ -11,7 +11,7 @@ const Orders = ({ token }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortOrder, setSortOrder] = useState('newest');
 
-  // Fetch orders from the backend
+  
   const fetchAllOrders = async () => {
     if (!token) {
       return null;

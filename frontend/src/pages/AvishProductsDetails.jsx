@@ -17,9 +17,7 @@ export default function AvishProductsDetails() {
   const [selectedSize, setSelectedSize] = useState("");
   const [qty, setQty] = useState(1);
 
-  /* ===============================
-     FETCH SINGLE PRODUCT
-  =============================== */
+  
   useEffect(() => {
     const fetchProduct = async () => {
       const res = await axios.get(
