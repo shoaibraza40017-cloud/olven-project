@@ -23,7 +23,7 @@ const Footer = () => {
             <a href="https://www.facebook.com/share/18kyo7SDsr/" className="p-2 text-black bg-white rounded-full"><FaFacebookF /></a>
             <a href="https://x.com/Arifqalbi" className="p-2 text-black bg-white rounded-full"><FaTwitter /></a>
             <a href="https://www.linkedin.com/in/arif-qalbi-6a7812394?utm_source=share_via&utm_content=profile&utm_medium=member_android" className="p-2 text-black bg-white rounded-full"><FaLinkedinIn /></a>
-            <a href="https://www.instagram.com/dudedice_official?igsh=Nmgwd3h4eXR4eWc2" className="p-2 text-black bg-white rounded-full"><FaInstagram /></a>
+            <a href="https://www.instagram.com/dudedice_com?igsh=MXA5YTE2bHVvZTJldg==" className="p-2 text-black bg-white rounded-full"><FaInstagram /></a>
           </div>
         </div>
 
