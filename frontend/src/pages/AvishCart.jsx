@@ -17,7 +17,6 @@ const AvishCart = () => {
 
   const [cartData, setCartData] = useState([]);
 
-  // ✅ Convert cartItems object → flat array
   useEffect(() => {
     const temp = [];
 

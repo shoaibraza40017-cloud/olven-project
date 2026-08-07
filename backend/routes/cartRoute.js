@@ -3,7 +3,7 @@ import { addToCart,updateCart,getUserCart } from '../controllers/cartController.
 import authUser from '../middleware/auth.js'
 
 const cartRouter = express.Router()
-
+//route
 cartRouter.post('/get',authUser,getUserCart)
 cartRouter.post('/add',authUser,addToCart)
 cartRouter.post('/update',authUser,updateCart)

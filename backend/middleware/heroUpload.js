@@ -1,6 +1,5 @@
 import multer from "multer";
 
-// ✅ MEMORY STORAGE (VERCEL SAFE)
 const storage = multer.memoryStorage();
 
 const upload = multer({

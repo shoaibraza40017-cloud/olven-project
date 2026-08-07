@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 const useScreenSize = () => {
   const [screenSize, setScreenSize] = useState("sm");
-
+//screen
   useEffect(() => {
     const checkSize = () => {
       const width = window.innerWidth;
