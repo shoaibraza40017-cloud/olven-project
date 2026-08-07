@@ -63,21 +63,21 @@ export default function CollectionSection() {
           <div className="w-24 h-1 bg-black rounded-full mx-auto mt-5"></div>
         </div>
 
-        {/* Grid */}
+        {/* Grid - same structure on mobile and desktop, only sizes/gaps scale */}
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <div className="grid grid-cols-5 gap-2 sm:gap-5">
 
           {/* Left Large Card */}
 
-          <div className="lg:col-span-2 lg:row-span-2">
+          <div className="col-span-2 row-span-2">
             <CollectionCard {...collections[0]} navigate={navigate} />
           </div>
 
           {/* Right */}
 
-          <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="col-span-3 grid grid-cols-3 gap-2 sm:gap-5">
 
-            <div className="sm:col-span-2">
+            <div className="col-span-2">
               <CollectionCard {...collections[1]} navigate={navigate} />
             </div>
 
@@ -104,8 +104,8 @@ function CollectionCard({
 }) {
   return (
     <div
-      className={`group relative overflow-hidden rounded-[18px] ${
-        large ? "h-[620px]" : "h-[300px]"
+      className={`group relative overflow-hidden rounded-[10px] sm:rounded-[18px] ${
+        large ? "h-[260px] sm:h-[620px]" : "h-[130px] sm:h-[300px]"
       }`}
     >
       <img
@@ -135,19 +135,19 @@ function CollectionCard({
 
       <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-black/5 to-transparent" />
 
-      <div className="absolute inset-0 flex flex-col justify-end p-8 text-white">
-        <div className="max-w-[260px]">
+      <div className="absolute inset-0 flex flex-col justify-end p-2.5 sm:p-8 text-white">
+        <div className="max-w-[150px] sm:max-w-[260px]">
           <h3
             className={`uppercase font-black leading-tight ${
-              large ? "text-3xl" : "text-xl"
+              large ? "text-sm sm:text-3xl" : "text-[10px] sm:text-xl"
             }`}
           >
             {title}
           </h3>
 
           <p
-            className={`mt-4 text-white/90 ${
-              large ? "text-lg" : "text-sm"
+            className={`mt-1 sm:mt-4 text-white/90 ${
+              large ? "text-[10px] sm:text-lg" : "hidden sm:block text-sm"
             }`}
           >
             {desc}
@@ -156,17 +156,19 @@ function CollectionCard({
           {button ? (
             <button
                 onClick={() => navigate("/collection")}
-                className="mt-8 bg-white text-black rounded-full px-8 py-4 font-semibold flex items-center gap-3 hover:gap-5 transition-all"
+                className="mt-2 sm:mt-8 bg-white text-black rounded-full px-3 py-1.5 sm:px-8 sm:py-4 text-[10px] sm:text-base font-semibold flex items-center gap-1.5 sm:gap-3 hover:gap-5 transition-all"
             >
               Shop Now
-              <ArrowRight size={18} />
+              <ArrowRight size={12} className="sm:hidden" />
+              <ArrowRight size={18} className="hidden sm:block" />
             </button>
           ) : (
             <button
                 onClick={() => navigate("/collection")}
-                className="mt-8 w-14 h-14 rounded-full bg-white text-black flex items-center justify-center hover:scale-105 transition"
+                className="mt-2 sm:mt-8 w-7 h-7 sm:w-14 sm:h-14 rounded-full bg-white text-black flex items-center justify-center hover:scale-105 transition"
             >
-              <ArrowRight size={18} />
+              <ArrowRight size={12} className="sm:hidden" />
+              <ArrowRight size={18} className="hidden sm:block" />
             </button>
           )}
         </div>

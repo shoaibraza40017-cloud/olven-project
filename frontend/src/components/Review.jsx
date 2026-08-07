@@ -55,7 +55,7 @@ export default function VideoUI() {
               ? Array.from({ length: 6 }).map((_, i) => (
                   <div
                     key={i}
-                    className="shrink-0 w-[160px] h-[240px] sm:w-[210px] sm:h-[300px] md:w-[250px] md:h-[360px] lg:w-[280px] lg:h-[400px] rounded-2xl bg-neutral-200 animate-pulse"
+                    className="shrink-0 w-[180px] h-[280px] sm:w-[210px] sm:h-[300px] md:w-[250px] md:h-[360px] lg:w-[280px] lg:h-[400px] rounded-2xl bg-neutral-200 animate-pulse"
                   />
                 ))
               : [...videos, ...videos].map((item, index) => (
@@ -127,10 +127,10 @@ function VideoCard({ item, onClick }) {
       onClick={() => onClick(videoUrl)}
       className="
         group relative shrink-0 cursor-pointer overflow-hidden rounded-2xl
-        w-[160px] h-[240px]
-        sm:w-[210px] sm:h-[300px]
-        md:w-[250px] md:h-[360px]
-        lg:w-[280px] lg:h-[400px]
+        w-[210px] h-[330px]
+        sm:w-[240px] sm:h-[350px]
+        md:w-[280px] md:h-[410px]
+        lg:w-[310px] lg:h-[450px]
       "
       style={{ transform: "translateZ(0)", backfaceVisibility: "hidden" }}
     >
