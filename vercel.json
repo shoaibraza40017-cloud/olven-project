@@ -1,12 +1,19 @@
 {
-  "rewrites": [
+  "version": 2,
+  "builds": [
     {
-      "source": "/sitemap.xml",
-      "destination": "https://api.dudedice.com/sitemap.xml"
+      "src": "backend/server.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "backend/server.js"
     },
     {
-      "source": "/robots.txt",
-      "destination": "https://api.dudedice.com/robots.txt"
+      "src": "/(.*)",
+      "dest": "backend/server.js"
     }
   ]
 }
