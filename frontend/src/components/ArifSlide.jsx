@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 export default function HeroSlide({ image, title, subtitle, isActive }) {
   const [imageError, setImageError] = useState(false);
-
+//test
   return (
     <div className="w-full flex-shrink-0 snap-start relative overflow-hidden">
       <div className="relative w-full h-full">
