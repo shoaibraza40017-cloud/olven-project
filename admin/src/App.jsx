@@ -23,7 +23,6 @@ export const backendUrl =
 const App = () => {
   const [token, setToken] = useState("");
 
-  // Load token on app start
   useEffect(() => {
     const savedToken = localStorage.getItem("token");
     if (savedToken) {
