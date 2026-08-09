@@ -10,6 +10,10 @@ const Add = ({token}) => {
   const [image2,setImage2]=useState(false)
   const [image3,setImage3]=useState(false)
   const [image4,setImage4]=useState(false)
+  const [image5,setImage5]=useState(false)
+  const [image6,setImage6]=useState(false)
+  const [image7,setImage7]=useState(false)
+  const [image8,setImage8]=useState(false)
 
   const [sizeimage1,setSizeimage1]=useState(false)
   const [sizeimage2,setSizeimage2]=useState(false)
@@ -85,6 +89,10 @@ const Add = ({token}) => {
         image2 && formData.append("image2",image2)
         image3 && formData.append("image3",image3)
         image4 && formData.append("image4",image4)
+        image5 && formData.append("image5",image5)
+        image6 && formData.append("image6",image6)
+        image7 && formData.append("image7",image7)
+        image8 && formData.append("image8",image8)
 
         sizeimage1 && formData.append("sizeimage1",sizeimage1)
         sizeimage2 && formData.append("sizeimage2",sizeimage2)
@@ -115,6 +123,10 @@ const Add = ({token}) => {
           setImage2('')
           setImage3('')
           setImage4('')
+          setImage5('')
+          setImage6('')
+          setImage7('')
+          setImage8('')
           setSizeimage1('')
           setSizeimage2('')
           setShowCustomColor(false) // NEW: reset custom color toggle after successful add
@@ -231,16 +243,16 @@ const Add = ({token}) => {
         {/* Form */}
         <form onSubmit={handleSubmitWithConfirmation} className="space-y-6 sm:space-y-8">
           {/* Image Upload Section - Medium size */}
-          <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6">
+          <div className="bg-white rounded-xl shadow-sm p-2 sm:p-6">
             <h2 className="text-base sm:text-lg font-semibold text-gray-900 mb-2 sm:mb-4">Product Images</h2>
-            <p className="text-xs sm:text-sm text-gray-500 mb-3 sm:mb-4">Upload up to 4 product images</p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-              {[1, 2, 3, 4].map((num) => {
+            <p className="text-xs sm:text-sm text-gray-500 mb-3 sm:mb-4">Upload up to 8 product images</p>
+            <div className="grid grid-cols-2 sm:grid-cols-8 gap-2">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => {
                 const imageState = eval(`image${num}`);
                 const setImage = eval(`setImage${num}`);
                 return (
                   <label key={num} htmlFor={`image${num}`} className="cursor-pointer group">
-                    <div className="relative aspect-square rounded-lg border-2 border-dashed border-gray-300 hover:border-blue-400 transition-colors overflow-hidden bg-gray-50">
+                    <div className="relative w-25 h-25 sm:w-27 sm:h-27 rounded-lg border-2 border-dashed border-gray-300 hover:border-blue-400 transition-colors overflow-hidden bg-gray-50">
                       <img 
                         className="w-full h-full object-cover" 
                         src={!imageState ? assets.upload_area : URL.createObjectURL(imageState)}
