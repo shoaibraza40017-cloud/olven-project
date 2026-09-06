@@ -1,49 +1,48 @@
 import {ArrowRight} from "lucide-react";
+import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import t1 from "../assets/home/t1.jpeg";
-import t2 from "../assets/home/t2.jpeg";
-import t3 from "../assets/home/t3.jpeg";
-import t4 from "../assets/home/t4.jpeg";
-import t5 from "../assets/home/t5.jpeg";
-import t6 from "../assets/home/t6.jpeg";
+import { ShopContext } from "../context/ShopContext";
 
 const collections = [
   {
     title: "Summer Collection",
     desc: "Light. Cool. Effortless.",
-    image: t1,
     large: true,
     button: true,
   },
   {
     title: "Essentials Collection",
     desc: "Timeless pieces. Everyday comfort.",
-    image: t2,
   },
   {
     title: "Hoodies Collection",
     desc: "Layer up. Stay effortlessly cool.",
-    image: t3,
   },
   {
     title: "Graphic Collection",
     desc: "Bold prints. Bolder statements.",
-    image: t4,
   },
   {
     title: "Cargo Collection",
     desc: "Utility meets street style.",
-    image: t5,
   },
   {
     title: "Oversized Collection",
     desc: "Relaxed fits. Maximum vibe.",
-    image: t6,
   },
 ];
 
 export default function CollectionSection() {
     const navigate = useNavigate();
+    const { media } = useContext(ShopContext);
+    const collectionMedia = media.filter((item) => item.section === "collections");
+
+    const visibleCollections = collectionMedia.slice(0, 6).map((item, index) => ({
+          ...collections[index],
+          image: item.url,
+          title: item.title || collections[index].title,
+        }));
+    const hasCollections = visibleCollections.length > 0;
   return (
     <section className="py-4 px-3 sm:px-4">
       <div className="max-w-8xl mx-auto">
@@ -65,12 +64,13 @@ export default function CollectionSection() {
 
         {/* Grid - same structure on mobile and desktop, only sizes/gaps scale */}
 
+        {hasCollections ? (
         <div className="grid grid-cols-5 gap-2 sm:gap-5">
 
           {/* Left Large Card */}
 
           <div className="col-span-2 row-span-2">
-            <CollectionCard {...collections[0]} navigate={navigate} />
+            {visibleCollections.slice(0, 1).map((collection) => <CollectionCard key={collection.title} {...collection} navigate={navigate} />)}
           </div>
 
           {/* Right */}
@@ -78,17 +78,17 @@ export default function CollectionSection() {
           <div className="col-span-3 grid grid-cols-3 gap-2 sm:gap-5">
 
             <div className="col-span-2">
-              <CollectionCard {...collections[1]} navigate={navigate} />
+              {visibleCollections.slice(1, 2).map((collection) => <CollectionCard key={collection.title} {...collection} navigate={navigate} />)}
             </div>
 
-            <CollectionCard {...collections[2]} navigate={navigate} />
-            <CollectionCard {...collections[3]} navigate={navigate} />
-            <CollectionCard {...collections[4]} navigate={navigate} />
-            <CollectionCard {...collections[5]} navigate={navigate} />
+            {visibleCollections.slice(2, 6).map((collection) => <CollectionCard key={collection.title} {...collection} navigate={navigate} />)}
 
           </div>
 
         </div>
+        ) : (
+          <p className="py-16 text-center text-gray-500">No collection images available.</p>
+        )}
       </div>
     </section>
   );

@@ -1,44 +1,14 @@
-import { createContext, useEffect, useState } from "react";
-import { getProfile } from "../services/userService";
+import { createContext, useContext, useState } from "react";
+import { ShopContext } from "./ShopContext";
 
 export const UserContext = createContext();
 
 const UserContextProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-
-  const [loading, setLoading] = useState(true);
-
-  const token = localStorage.getItem("token");
-
-  const getUserProfile = async () => {
-    try {
-      if (!token) {
-        setUser(null);
-        return;
-      }
-
-      const data = await getProfile();
-
-      if (data.success) {
-        setUser(data.user);
-      } else {
-        setUser(null);
-      }
-    } catch (error) {
-      console.log("Profile Error:", error);
-
-      setUser(null);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    getUserProfile();
-  }, [token]);
+  const { user, setUser, getUserProfile } = useContext(ShopContext);
+  const [loading, setLoading] = useState(false);
 
   const refreshUser = () => {
-    getUserProfile();
+    getUserProfile(localStorage.getItem("token"));
   };
 
   const value = {

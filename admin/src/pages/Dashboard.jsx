@@ -25,7 +25,7 @@ ChartJS.register(
 )
 
 // 🔥 CHANGE THIS IF NEEDED
-const backend = "https://dudedice-new-backend.vercel.app"
+const backend = "http://localhost:5000"
 
 // 🔥 CHANGE THIS IF your dashboard stats route is different.
 // This assumes it's mounted as: router.get("/dashboard-stats", adminAuth, dashboardStats)

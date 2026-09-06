@@ -26,6 +26,7 @@ import mediaRoutes from "./routes/mediaRoutes.js";
 import shipyaariRoutes from "./routes/shipyaariRoutes.js";
 import subscribe from "./routes/subscribe.js";
 import seoRouter from "./routes/seoRoute.js";
+import customOrderRouter from "./routes/customOrderRoute.js";
 
 import "./jobs/trackingJob.js";
 import "./jobs/pendingBookingJob.js";
@@ -127,6 +128,7 @@ app.use("/api/coupons", couponRouter);
 app.use("/api/arif", adminHeroArifBanner);
 app.use("/api/media", mediaRoutes);
 app.use("/api/shipyaari", shipyaariRoutes);
+app.use("/api/custom-orders", customOrderRouter);
 app.use("/api", subscribe);
 app.use("/", seoRouter);
 

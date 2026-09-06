@@ -17,6 +17,8 @@ const Orders = () => {
   const { token, backendUrl, currency } = useContext(ShopContext);
 
   const [orders, setOrders] = useState([]);
+  const [customOrders, setCustomOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
 
@@ -62,9 +64,14 @@ const Orders = () => {
 
   const loadOrderData = async () => {
     try {
-      if (!token) return;
+      setLoading(true);
+      if (!token) {
+        setLoading(false);
+        return;
+      }
 
-      const res = await axios.post(
+      const [resResult, customResult] = await Promise.allSettled([
+        axios.post(
         backendUrl + "/api/order/userorders",
         {},
         {
@@ -72,20 +79,56 @@ const Orders = () => {
             Authorization: `Bearer ${token}`,
           },
         }
-      );
+        ),
+        axios.get(backendUrl + "/api/custom-orders/my-orders", {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+      ]);
 
-      if (res.data.success) {
-        setOrders(res.data.orders.reverse());
+      if (resResult.status === "fulfilled" && resResult.value.data.success) {
+        setOrders(resResult.value.data.orders.reverse());
+      }
+      if (customResult.status === "fulfilled" && customResult.value.data.success) {
+        setCustomOrders(customResult.value.data.orders);
       }
     } catch (err) {
       console.log(err);
       toast.error("Failed to load orders");
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
     loadOrderData();
   }, [token]);
+
+  const allOrders = useMemo(() => [
+    ...orders,
+    ...customOrders.map((order) => ({
+      ...order,
+      date: new Date(order.createdAt).getTime(),
+      isCustomOrder: true,
+      items: [{
+        _id: `${order._id}-custom`,
+        name: `${order.productName} (Custom)` ,
+        image: order.designImages || [],
+        price: order.amount,
+        quantity: 1,
+        size: order.size,
+        status: {
+          PROCESSING: "Packing",
+          SHIPPED: "Shipped",
+          DELIVERED: "Delivered",
+          CANCELLED: "Cancelled",
+        }[order.orderStatus] || "OrderPlaced",
+      }],
+      shipyaari: {
+        ...(order.shipyaari || {}),
+        trackingStatus: order.shipyaari?.trackingStatus || order.orderStatus,
+      },
+    })),
+  ], [orders, customOrders]);
 
 //   useEffect(() => {
 //   const fetchTracking = async () => {
@@ -145,7 +188,7 @@ const Orders = () => {
       } else {
         toast.error(res.data.message);
       }
-    } catch (err) {
+    } catch {
       toast.error("Cancel Failed");
     } finally {
       setShowModal(false);
@@ -154,7 +197,7 @@ const Orders = () => {
   };
 
   const filteredOrders = useMemo(() => {
-    return orders
+    return allOrders
       .map((order) => ({
         ...order,
         items: order.items.filter((item) => {
@@ -163,13 +206,35 @@ const Orders = () => {
             order._id.toLowerCase().includes(search.toLowerCase());
 
           const matchesFilter =
-            filter === "All" || currentStatus === filter;
+            filter === "All" || item.status === filter;
 
           return matchesSearch && matchesFilter;
         }),
       }))
       .filter((o) => o.items.length > 0);
-  }, [orders, search, filter]);
+  }, [allOrders, search, filter]);
+
+  const activeOrderCount = allOrders.filter((order) => order.orderStatus !== "DELIVERED" && order.orderStatus !== "CANCELLED").length;
+  const deliveredOrderCount = allOrders.filter((order) => order.orderStatus === "DELIVERED").length;
+
+  const renderSkeletons = () => (
+    <div className="mt-8 flex flex-col gap-5" aria-label="Loading orders">
+      {[1, 2].map((item) => (
+        <div key={item} className="animate-pulse rounded-2xl border border-gray-200 bg-white p-5">
+          <div className="flex gap-4">
+            <div className="h-24 w-24 shrink-0 rounded-xl bg-gray-200" />
+            <div className="flex-1 space-y-3">
+              <div className="h-5 w-2/3 rounded bg-gray-200" />
+              <div className="h-3 w-1/3 rounded bg-gray-200" />
+              <div className="h-3 w-1/2 rounded bg-gray-200" />
+            </div>
+          </div>
+          <div className="mt-7 h-2 w-full rounded bg-gray-200" />
+          <div className="mt-6 h-10 w-32 rounded-lg bg-gray-200" />
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <div className="min-h-screen mt-20 bg-[#fafafa] border-t">
@@ -178,9 +243,17 @@ const Orders = () => {
 
         {/* Heading */}
 
-        <h1 className="text-2xl font-bold tracking-wide">
-          MY ORDERS
-        </h1>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500">Account</p>
+            <h1 className="mt-2 text-3xl font-black tracking-tight">My orders</h1>
+            <p className="mt-2 text-sm text-gray-500">Track every purchase from checkout to delivery.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-center text-xs sm:min-w-[220px]">
+            <div className="rounded-xl border bg-white px-4 py-3"><strong className="block text-lg text-gray-900">{activeOrderCount}</strong><span className="text-gray-500">In progress</span></div>
+            <div className="rounded-xl border bg-white px-4 py-3"><strong className="block text-lg text-gray-900">{deliveredOrderCount}</strong><span className="text-gray-500">Delivered</span></div>
+          </div>
+        </div>
 
         {/* Search */}
 
@@ -220,7 +293,7 @@ const Orders = () => {
         </div>
         {/* Orders List */}
 
-{filteredOrders.length === 0 ? (
+      {loading ? renderSkeletons() : filteredOrders.length === 0 ? (
   <div className="flex flex-col items-center justify-center py-24">
 
     <Package size={70} className="text-gray-300" />
@@ -289,7 +362,7 @@ className="p-5 border-b last:border-b-0"
 <div className="flex gap-4 flex-1">
 
 <img
-src={item.image?.[0]}
+src={item.image?.[0] || "/placeholder.png"}
 alt={item.name}
 className="w-24 h-24 rounded-xl object-cover border"
 />
@@ -416,10 +489,6 @@ className={`w-2 h-2 rounded-full ${dotColor[currentStatus]}`}
   currentStatus !== "Cancelled" &&
   i <= currentIndex;
 
-const current =
-  currentStatus !== "Cancelled" &&
-  i === currentIndex;
-
       return (
 
         <React.Fragment key={stage}>
@@ -516,7 +585,7 @@ const current =
 
   <div className="flex gap-3">
 
-    {currentStatus !== "Delivered" &&
+    {!order.isCustomOrder && currentStatus !== "Delivered" &&
       currentStatus !== "Cancelled" && (
 
       <button

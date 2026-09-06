@@ -3,21 +3,22 @@ import { ShopContext } from '../context/ShopContext'
 import Title from './Title';
 import ProductItem from './ProductItem';
 
-const RelatedProducts = ({category,subCategory,color,topwearCategory}) => {
+const RelatedProducts = ({category,subCategory,topwearCategory}) => {
 
   const {products}=useContext(ShopContext);
   const [related,setRelated]=useState([]);
 
   useEffect(()=>{
-    if(products.length>0){
-        let productsCopy=products.slice();
-        productsCopy=productsCopy.filter((item)=>category===item.category);
-        productsCopy=productsCopy.filter((item)=>subCategory===item.subCategory);
-        // productsCopy=productsCopy.filter((item)=>color===item.color);
-        productsCopy=productsCopy.filter((item)=>topwearCategory===item.topwearCategory);
-        setRelated(productsCopy.slice(0,20))
+    if(products.length > 0){
+        const productsCopy = products.filter((item) => {
+          const sameCategory = category && item.category === category;
+          const sameSubCategory = subCategory && item.subCategory === subCategory;
+          const sameTopwear = topwearCategory && item.topwearCategory === topwearCategory;
+          return sameCategory || sameSubCategory || sameTopwear;
+        });
+        setRelated(productsCopy.slice(0, 8));
     }
-  },[products])
+  }, [products, category, subCategory, topwearCategory])
 
   return (
     <div className=' mt-7 mb-12'>

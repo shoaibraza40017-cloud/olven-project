@@ -23,18 +23,51 @@ const Navbar = () => {
   const [searchExpanded, setSearchExpanded] = useState(false);
   const [hoveredProfile, setHoveredProfile] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
 
   const {
+    search,
+    setSearch,
     setShowSearch,
     getCartCount,
     navigate,
     token,
     setToken,
     setCartItems,
+    products,
     wishlistItems,
     user,
     getProfileImage,
   } = useContext(ShopContext);
+
+  const searchSuggestions = search.trim()
+    ? products
+        .filter((product) => {
+          const searchableText = [
+            product.name,
+            product.secondaryName,
+            product.category,
+            product.subCategory,
+            product.topwearCategory,
+            product.bottomwearCategory,
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+          return searchableText.includes(search.trim().toLowerCase());
+        })
+        .slice(0, 6)
+    : [];
+
+  const openSearchResults = (value = search) => {
+    const query = value.trim();
+    if (!query) return;
+    setSearch(query);
+    setShowSearch(true);
+    setSearchFocused(false);
+    setMobileSearchOpen(false);
+    navigate("/collection");
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -54,6 +87,7 @@ const Navbar = () => {
   const navLinks = [
     { name: 'Home', to: '/' },
     { name: 'Collection', to: '/collection' },
+    { name: 'Customize', to: '/customize' },
     { name: 'About Us', to: '/about' },
     { name: 'Contact', to: '/contact' },
     // { name: 'Avish Product', to: '/avish-product' },
@@ -211,7 +245,7 @@ const Navbar = () => {
               {/* RIGHT - Search Bar + Icons */}
               <div className="flex items-center gap-4 flex-shrink-0">
                 {/* Search Bar with Glass Effect */}
-                <div className="w-64 xl:w-80">
+                <div className="relative w-64 xl:w-80">
                   <div 
                     className={`w-full bg-white/40 backdrop-blur-sm rounded-full flex items-center px-4 py-2 transition-all duration-300 border ${
                       searchExpanded 
@@ -223,14 +257,38 @@ const Navbar = () => {
                     <input
                       type="text"
                       placeholder="Search..."
+                      value={search}
                       className="bg-transparent outline-none w-full text-sm text-gray-700 placeholder:text-gray-400"
+                      onChange={(e) => setSearch(e.target.value)}
                       onFocus={() => {
+                        setSearchFocused(true);
                         setShowSearch(true);
                         setSearchExpanded(true);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") openSearchResults();
                       }}
                       onBlur={() => setSearchExpanded(false)}
                     />
                   </div>
+                  {searchFocused && searchSuggestions.length > 0 && (
+                    <div className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl z-50">
+                      {searchSuggestions.map((product) => (
+                        <button
+                          key={product._id}
+                          type="button"
+                          onMouseDown={() => openSearchResults(product.name)}
+                          className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-gray-50"
+                        >
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-semibold text-gray-900">{product.name}</span>
+                            <span className="block truncate text-xs text-gray-500">{product.category || product.topwearCategory || "Product"}</span>
+                          </span>
+                          <FaSearch className="shrink-0 text-xs text-gray-400" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Profile Icon */}
@@ -444,13 +502,34 @@ const Navbar = () => {
               <div className="flex items-center gap-3">
                 <div className="flex-1 bg-gray-100 rounded-full flex items-center px-4 py-3">
                   <FaSearch className="w-4 h-4 text-gray-500 mr-2" />
-                  <input
+                    <input
                     type="text"
                     placeholder="Search for products, brands and more"
+                      value={search}
                     className="bg-transparent outline-none w-full text-sm placeholder-gray-400"
+                      onChange={(e) => setSearch(e.target.value)}
+                    onFocus={() => setSearchFocused(true)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") openSearchResults();
+                      }}
                     autoFocus
                   />
                 </div>
+                  {searchFocused && searchSuggestions.length > 0 && (
+                    <div className="mt-2 overflow-hidden rounded-xl border border-gray-200 bg-white text-left shadow-xl">
+                      {searchSuggestions.map((product) => (
+                        <button
+                          key={product._id}
+                          type="button"
+                          onMouseDown={() => openSearchResults(product.name)}
+                          className="flex w-full items-center justify-between px-4 py-3 hover:bg-gray-50"
+                        >
+                          <span className="truncate text-sm font-semibold text-gray-900">{product.name}</span>
+                          <FaSearch className="ml-3 shrink-0 text-xs text-gray-400" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 <button
                   onClick={() => {
                     setMobileSearchOpen(false);

@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { ShopContext } from "../context/ShopContext";
 import {
   Shirt,
   ShoppingBag,
@@ -18,53 +19,20 @@ import {
   Zap,
 } from "lucide-react";
 
-import t1 from "../assets/home/t1.jpeg";
-import t2 from "../assets/home/t2.jpeg";
-import t3 from "../assets/home/t3.jpeg";
-import t4 from "../assets/home/black.jpeg";
-
-const categories = [
-  {
-    id: "01",
-    title: "CASUAL",
-    desc: "Everyday comfort, effortless style.",
-    icon: Shirt,
-    img: t1,
-  },
-  {
-    id: "02",
-    title: "OVERSIZED",
-    desc: "Room to move. Made to stand out.",
-    icon: ShoppingBag,
-    img: t2,
-  },
-  {
-    id: "03",
-    title: "STREETWEAR",
-    desc: "Bold fits for bolder moves.",
-    icon: CircleDot,
-    img: "https://images.unsplash.com/photo-1523398002811-999ca8dec234?q=80&w=600&auto=format&fit=crop",
-  },
-  {
-    id: "04",
-    title: "MINIMAL",
-    desc: "Clean looks. Timeless impact.",
-    icon: Circle,
-    img: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?q=80&w=600&auto=format&fit=crop",
-  },
-  {
-    id: "05",
-    title: "UTILITY",
-    desc: "Functional fits for every mission.",
-    icon: Shirt,
-    img: t3,
-  },
-];
-
 export default function FindYourVibe() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { media } = useContext(ShopContext);
+  const vibeMedia = media.filter((item) => item.section === "vibe");
+
+  const visibleVibeCategories = vibeMedia.map((item, index) => ({
+    id: String(index + 1).padStart(2, "0"),
+    title: item.title || `VIBE ${index + 1}`,
+    desc: "Find your next fit.",
+    icon: [Shirt, ShoppingBag, CircleDot, Circle, Shirt, ShoppingBag][index % 6],
+    img: item.url,
+  }));
 
   const handleSubscribe = async () => {
     if (!email.trim()) {
@@ -134,7 +102,10 @@ export default function FindYourVibe() {
         `}</style>
         <div className="marquee-wrap overflow-hidden mb-8">
           <div className="marquee-track flex gap-4 w-max">
-            {[...categories, ...categories].map((cat, idx) => {
+            {visibleVibeCategories.length === 0 && (
+              <p className="w-full py-16 text-center text-neutral-500">No vibe images available.</p>
+            )}
+            {[...visibleVibeCategories, ...visibleVibeCategories].map((cat, idx) => {
               const Icon = cat.icon;
               return (
                 <div
@@ -189,15 +160,15 @@ export default function FindYourVibe() {
           <div className="p-8 lg:p-10 flex flex-col justify-center min-w-0">
             <div className="flex items-center gap-2 text-white/70 text-xs font-semibold tracking-wider mb-4">
               <Sparkles size={14} />
-              EXCLUSIVE FOR YOU
+              DUDEDICE COMMUNITY
             </div>
             <h2 className="text-3xl sm:text-4xl font-black text-white leading-tight mb-4">
-              GET 10% OFF
+              JOIN THE
               <br />
-              ON YOUR FIRST ORDER
+              INNER CIRCLE
             </h2>
             <p className="text-white/60 text-sm leading-relaxed">
-              Join the Dudedice Club and be the first to know about new drops, offers & more.
+              Meet people who wear their attitude. Share your fit, discover new drops, and be part of the Dudedice community.
             </p>
           </div>
 
@@ -222,24 +193,26 @@ export default function FindYourVibe() {
             </div>
             <div className="flex flex-wrap gap-6 text-white/70 text-xs">
               <div className="flex items-center gap-2">
-                <Tag size={14} /> Exclusive Drops
+                <Tag size={14} /> Community Drops
               </div>
               <div className="flex items-center gap-2">
-                <Gift size={14} /> Special Offers
+                <Gift size={14} /> Fit Stories
               </div>
               <div className="flex items-center gap-2">
-                <Zap size={14} /> Early Access
+                <Zap size={14} /> Member Access
               </div>
             </div>
           </div>
 
           {/* Right image */}
           <div className="relative w-full h-[400px] lg:h-[400px] overflow-hidden min-h-0 min-w-0">
-            <img
-              src={t4}
-              alt="Hoodie"
-              className="block w-full h-full object-cover lg:absolute lg:inset-0"
-            />
+            {vibeMedia[0]?.url && (
+              <img
+                src={vibeMedia[0].url}
+                alt={vibeMedia[0].title || "Find Your Vibe"}
+                className="block w-full h-full object-cover lg:absolute lg:inset-0"
+              />
+            )}
           </div>
         </div>
       </div>

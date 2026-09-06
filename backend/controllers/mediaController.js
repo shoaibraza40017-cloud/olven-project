@@ -12,7 +12,7 @@ export const uploadMedia = async (req, res) => {
       });
     }
 
-    const { title } = req.body;
+    const { title, section = "latest" } = req.body;
 
     const isVideo = req.file.mimetype.startsWith("video");
 
@@ -38,6 +38,7 @@ export const uploadMedia = async (req, res) => {
       public_id: uploadResult.public_id,
       type: isVideo ? "video" : "image",
       title: title || "New Drop",
+      section,
     });
 
     // ============================
@@ -163,6 +164,7 @@ export const deleteMedia = async (req, res) => {
 export const updateMedia = async (req, res) => {
   try {
     const { id } = req.params;
+    const { title, section } = req.body;
 
     if (!req.file) {
       return res.status(400).json({
@@ -212,6 +214,8 @@ export const updateMedia = async (req, res) => {
         url: uploadResult.secure_url,
         public_id: uploadResult.public_id,
         type: isVideo ? "video" : "image",
+        ...(title !== undefined && { title }),
+        ...(section !== undefined && { section }),
       },
       { new: true }
     );

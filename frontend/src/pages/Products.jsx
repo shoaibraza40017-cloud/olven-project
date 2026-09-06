@@ -578,7 +578,7 @@ const Products = () => {
                 "100% Original Product",
                 "Cash on Delivery is available on this product",
                 "Easy Return Policy within 7 days",
-                "Free shipping on orders above ₹999"
+                "Free shipping on orders above ₹1499"
               ].map((text, index) => (
                 <motion.p
                   key={index}

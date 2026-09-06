@@ -49,6 +49,11 @@ const SideBar = () => {
           {isOpen && "Orders"}
         </NavLink>
 
+        <NavLink to="/custom-orders" className={linkClass}>
+          <img src={assets.order_icon} className="w-5 h-5" />
+          {isOpen && "Custom Orders"}
+        </NavLink>
+
         <NavLink to="/coupons" className={linkClass}>
           <img src={assets.order_icon} className="w-5 h-5" />
           {isOpen && "Coupons"}

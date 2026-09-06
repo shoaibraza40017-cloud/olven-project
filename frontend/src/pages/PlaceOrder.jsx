@@ -192,12 +192,14 @@ const onSubmitHandler = async (event) => {
       }
     }
 
-    let finalAmount = getCartAmount() + delivery_fee
+    const subtotal = getCartAmount()
+    const shippingCharge = subtotal >= 1499 ? 0 : delivery_fee
+    let finalAmount = subtotal + shippingCharge
 
     if (appliedCoupon) {
 
       const discount = Math.round(
-        (appliedCoupon.discount / 100) * getCartAmount()
+        (appliedCoupon.discount / 100) * subtotal
       )
 
       finalAmount -= discount

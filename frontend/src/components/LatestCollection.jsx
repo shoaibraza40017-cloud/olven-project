@@ -17,18 +17,6 @@ const LatestCollection = () => {
      CATEGORY HANDLERS
   ========================= */
 
-  const handleTopwearClick = (value) => {
-    setBottomwearCategory("");
-    setImageCategory("");
-    setTopwearCategory(topwearCategory === value ? "" : value);
-  };
-
-  const handleBottomwearClick = (value) => {
-    setTopwearCategory("");
-    setImageCategory("");
-    setBottomwearCategory(bottomwearCategory === value ? "" : value);
-  };
-
   const handleImageCategoryClick = (value) => {
     setTopwearCategory("");
     setBottomwearCategory("");
@@ -72,7 +60,7 @@ const LatestCollection = () => {
       );
     }
 
-    setFilterProducts(data);
+    setFilterProducts(data.slice(0, 16));
   }, [products, topwearCategory, bottomwearCategory, imageCategory]);
 
   /* =========================
@@ -93,9 +81,13 @@ const LatestCollection = () => {
 
       {/* ================= SHOP BY CATEGORY ================= */}
       <div className="px-4 md:px-10">
-        <h2 className="text-xl sm:text-2xl font-bold mb-5 text-center w-full">
-  SHOP BY CATEGORY
-</h2>
+        <div className="text-center mb-7">
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-neutral-900">
+            SHOP BY CATEGORY
+          </h2>
+          <p className="mt-2 text-sm text-gray-500">Start with the fit that feels like you.</p>
+          <div className="mx-auto mt-4 h-1 w-14 rounded-full bg-black" />
+        </div>
 
         {/* 🔥 FIXED CATEGORY LAYOUT */}
 <div className="w-full overflow-x-auto md:overflow-visible">
@@ -105,7 +97,7 @@ const LatestCollection = () => {
         key={i}
         onClick={() => handleImageCategoryClick(cat.name)}
         className="
-          flex flex-col items-center cursor-pointer group
+          flex flex-col items-center cursor-pointer group rounded-2xl px-2 py-3 transition-all duration-300 hover:-translate-y-1 hover:bg-gray-50
 
           w-[25%] min-w-[25%]   /* MOBILE - untouched */
 

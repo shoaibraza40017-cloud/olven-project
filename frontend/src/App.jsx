@@ -27,6 +27,7 @@ import Wishlist from "./pages/Wishlist";
 import OrderDetails from "./pages/OrderDetails";
 import Profile from "./pages/Profile";
 import Checkout from "./pages/BuyNow";
+import Customize from "./pages/Customize";
 
 const App = () => {
   const location = useLocation();
@@ -101,6 +102,7 @@ const App = () => {
           element={<OrderDetails />}
         />
         <Route path="/checkout" element={<Checkout />} />
+        <Route path="/customize" element={<Customize />} />
       </Routes>
 
       {!isAuthPage && !hideFooter && <Footer />}

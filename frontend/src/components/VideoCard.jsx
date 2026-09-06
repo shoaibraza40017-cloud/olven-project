@@ -1,23 +1,9 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
-
-const API = import.meta.env.VITE_BACKEND_URL;
+import React, { useContext } from "react";
+import { ShopContext } from "../context/ShopContext";
 
 const LatestCollection = () => {
-  const [media, setMedia] = useState([]);
-
-  const fetchMedia = async () => {
-    try {
-      const res = await axios.get(`${API}/api/media`);
-      setMedia(res.data.data || []);
-    } catch (err) {
-      console.error("Fetch error:", err);
-    }
-  };
-
-  useEffect(() => {
-    fetchMedia();
-  }, []);
+  const { media } = useContext(ShopContext);
+  const latestMedia = media.filter((item) => !item.section || item.section === "latest").slice(0, 6);
 
   return (
     <div className="w-full py-6 overflow-hidden">
@@ -31,7 +17,7 @@ const LatestCollection = () => {
       <div className="overflow-hidden">
         <div className="flex w-max animate-marquee">
 
-          {[...media, ...media].map((item, index) => (
+          {[...latestMedia, ...latestMedia].map((item, index) => (
             <div
               key={index}
               className="

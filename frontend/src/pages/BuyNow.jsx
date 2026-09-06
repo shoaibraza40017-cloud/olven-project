@@ -24,6 +24,7 @@ import { UserContext } from "../context/UserContext";
 
 import AddAddressModal from "../components/profile/AddAddressModal";
 import EditAddressModal from "../components/profile/EditAddressModal";
+import CouponInput from "../components/CouponInput";
 
 import { getProfile } from "../services/userService";
 
@@ -45,11 +46,11 @@ const BuyNow = () => {
   delivery_fee,
   backendUrl,
   clearCart,
+  appliedCoupon,
 } = useContext(ShopContext);
 
   const {
     user,
-    refreshUser,
   } = useContext(UserContext);
 
  
@@ -71,7 +72,7 @@ const BuyNow = () => {
   const [editAddress, setEditAddress] =
     useState(null);
 
-    const FREE_DELIVERY_LIMIT = 999;
+    const FREE_DELIVERY_LIMIT = 1499;
 
   // -----------------------------
   // PRICE
@@ -98,8 +99,11 @@ const subtotal = useMemo(() => {
 }, [subtotal, delivery_fee]);
 
   const totalAmount = useMemo(() => {
-    return subtotal + deliveryCharge;
-  }, [subtotal, deliveryCharge]);
+    const discount = appliedCoupon
+      ? Math.round((appliedCoupon.discount / 100) * subtotal)
+      : 0;
+    return subtotal + deliveryCharge - discount;
+  }, [subtotal, deliveryCharge, appliedCoupon]);
 
   // -----------------------------
   // PAGE LOAD
@@ -718,6 +722,10 @@ razorpay.open();
 
     </div>
 
+    <div className="px-6 pt-5">
+      <CouponInput />
+    </div>
+
     {/* Product */}
 
 <div className="p-6">
@@ -940,6 +948,13 @@ razorpay.open();
     </div>
 
   </div>
+
+  {appliedCoupon && (
+    <div className="flex justify-between text-green-600">
+      <span>Coupon Discount ({appliedCoupon.discount}%)</span>
+      <span>-{currency}{Math.round((appliedCoupon.discount / 100) * subtotal)}</span>
+    </div>
+  )}
 
 </div>
           </div>

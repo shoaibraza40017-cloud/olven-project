@@ -4,6 +4,7 @@ import Title from '../components/Title'
 import { assets } from '../assets/assets'
 import CartTotal from '../components/CartTotal'
 import CouponInput from '../components/CouponInput'
+import RelatedProducts from '../components/RelatedProducts'
 import { Link } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -100,6 +101,10 @@ navigate("/checkout", {
   },
 });
 };
+
+  const similarSource = cartData.length > 0
+    ? products.find((product) => product._id === cartData[0]._id)
+    : null
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -226,7 +231,7 @@ navigate("/checkout", {
         >
           <AnimatePresence mode="popLayout">
             {cartData.length > 0 ? (
-              cartData.map((item, index) => {
+              cartData.map((item) => {
                 const productData = products.find(
                   (product) => product._id === item._id
                 )
@@ -572,6 +577,14 @@ navigate("/checkout", {
           </div>
         </motion.div>
       </div>
+
+      {similarSource && (
+        <RelatedProducts
+          category={similarSource.category}
+          subCategory={similarSource.subCategory}
+          topwearCategory={similarSource.topwearCategory}
+        />
+      )}
 
       <style jsx>{`
         /* Custom Scrollbar */

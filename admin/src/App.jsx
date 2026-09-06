@@ -16,6 +16,7 @@ import HeroUpload from "./pages/HeroUpload";
 import ArifBanner from "./pages/ArifBanner";
 import Review from "./pages/Review";
 import Media from "./pages/MediaUpload";
+import CustomOrders from "./pages/CustomOrders";
 
 export const backendUrl =
   import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
@@ -66,6 +67,7 @@ const App = () => {
             <Route path="/list" element={<List token={token} />} />
             <Route path="/editProduct/:id" element={<Edit token={token} />} />
             <Route path="/orders" element={<Orders token={token} />} />
+            <Route path="/custom-orders" element={<CustomOrders token={token} />} />
             <Route path="/coupons" element={<Coupon token={token} />} />
             <Route path="/users" element={<Users token={token} />} />
             <Route path="/admin/hero" element={<HeroUpload token={token} />} />

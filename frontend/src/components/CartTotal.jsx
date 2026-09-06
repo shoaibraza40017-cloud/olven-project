@@ -3,7 +3,7 @@ import { ShopContext } from "../context/ShopContext";
 import Title from "./Title";
 import { motion, AnimatePresence } from "framer-motion";
 
-const FREE_DELIVERY_LIMIT = 999;
+const FREE_DELIVERY_LIMIT = 1499;
 
 const CartTotal = () => {
   const {

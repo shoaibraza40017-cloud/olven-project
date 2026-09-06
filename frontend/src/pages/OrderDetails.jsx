@@ -33,6 +33,10 @@ const OrderDetails = () => {
   }
 
   const { order, item } = state;
+
+  if (order.isCustomOrder) {
+    return <CustomOrderDetails order={order} />;
+  }
   // const [tracking, setTracking] = useState(null);
   // const [loadingTracking, setLoadingTracking] = useState(true);
   /* ---------------- IMAGE ---------------- */
@@ -115,6 +119,51 @@ const statusMap = {
   CANCELLED: "Cancelled",
   "CANCEL REQUESTED": "Cancelled",
 };
+
+function CustomOrderDetails({ order }) {
+  const navigate = useNavigate();
+  const [activeImage, setActiveImage] = useState(0);
+  const images = order.designImages || [];
+  const statusMap = {
+    PROCESSING: "Packing",
+    SHIPPED: "Shipped",
+    DELIVERED: "Delivered",
+    CANCELLED: "Cancelled",
+  };
+  const currentStatus = statusMap[order.orderStatus] || "OrderPlaced";
+  const stages = ["OrderPlaced", "Packing", "Shipped", "OutForDelivery", "Delivered"];
+  const currentIndex = stages.indexOf(currentStatus);
+  const address = order.address || {};
+
+  return (
+    <main className="min-h-screen bg-[#f6f6f6] px-4 pb-12 pt-24 sm:px-8">
+      <div className="mx-auto max-w-4xl">
+        <button onClick={() => navigate(-1)} className="mb-5 rounded-lg border bg-white px-4 py-2 text-sm">Back to orders</button>
+        <div className="overflow-hidden rounded-2xl border bg-white shadow-sm">
+          <div className="flex flex-col justify-between gap-3 border-b p-5 sm:flex-row sm:items-center sm:p-7">
+            <div><p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Customized order</p><h1 className="mt-2 text-2xl font-bold">{order.productName}</h1><p className="mt-1 text-sm text-gray-500">Order #{order._id.slice(-8)}</p></div>
+            <span className="rounded-full bg-orange-100 px-4 py-2 text-sm font-semibold text-orange-700">{order.orderStatus}</span>
+          </div>
+          <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1fr_1fr]">
+            <section>
+              <div className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-gray-100">
+                {images.length ? <img src={images[activeImage]} alt="Custom design" className="h-full w-full object-contain" /> : <p className="text-sm text-gray-500">No design image uploaded</p>}
+              </div>
+              <div className="mt-3 flex gap-2 overflow-x-auto">{images.map((image, index) => <button key={image} onClick={() => setActiveImage(index)} className={`shrink-0 rounded-lg border-2 ${index === activeImage ? "border-black" : "border-transparent"}`}><img src={image} alt="Design thumbnail" className="h-16 w-16 rounded-md object-cover" /></button>)}</div>
+            </section>
+            <section className="space-y-4 text-sm">
+              <div className="grid grid-cols-2 gap-3"><p><b>Color</b><br />{order.color}</p><p><b>Size</b><br />{order.size}</p><p><b>Placement</b><br />{order.placement}</p><p><b>Payment</b><br />{order.paymentMethod}</p></div>
+              <div className="rounded-xl bg-gray-50 p-4"><b>Custom text</b><p className="mt-1 text-gray-600">{order.designText || "None"}</p></div>
+              <div className="rounded-xl bg-gray-50 p-4"><b>Delivery address</b><p className="mt-1 text-gray-600">{address.address}, {address.city}, {address.state} - {address.pincode}</p><p className="text-gray-600">Phone: {address.phone}</p></div>
+              <div className="flex justify-between border-t pt-4 text-lg"><b>Total</b><b>₹{order.amount}</b></div>
+            </section>
+          </div>
+          <div className="border-t p-5 sm:p-7"><h2 className="mb-5 text-lg font-bold">Delivery tracking</h2><div className="flex items-center">{stages.map((stage, index) => <React.Fragment key={stage}><div className={`h-4 w-4 shrink-0 rounded-full ${index <= currentIndex ? "bg-green-500" : "border-2 border-gray-300 bg-white"}`} />{index < stages.length - 1 && <div className={`h-1 flex-1 ${index < currentIndex ? "bg-green-500" : "bg-gray-200"}`} />}</React.Fragment>)}</div><div className="mt-3 flex justify-between text-[11px] text-gray-500"><span>Order</span><span>Pack</span><span>Ship</span><span>Out</span><span>Done</span></div>{order.shipyaari?.awb && <p className="mt-5 text-sm text-gray-600">Shipyaari AWB: <b>{order.shipyaari.awb}</b></p>}</div>
+        </div>
+      </div>
+    </main>
+  );
+}
 
 const currentStatus =
   statusMap[shipyaariStatus] || "OrderPlaced";

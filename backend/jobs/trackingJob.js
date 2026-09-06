@@ -1,5 +1,6 @@
 import cron from "node-cron";
 import Order from "../models/orderModel.js";
+import customOrderModel from "../models/customOrderModel.js";
 import { getTracking } from "../services/shipyaariService.js";
 
 console.log("✅ Tracking Job Loaded");
@@ -18,7 +19,12 @@ cron.schedule("*/10 * * * *", async () => {
       },
     });
 
-    console.log(`Orders Found: ${orders.length}`);
+    const customOrders = await customOrderModel.find({
+      "shipyaari.awb": { $exists: true, $ne: "" },
+      "shipyaari.trackingStatus": { $ne: "Delivered" },
+    });
+
+    console.log(`Orders Found: ${orders.length}, Custom Orders Found: ${customOrders.length}`);
 
     for (const order of orders) {
       try {
@@ -49,6 +55,20 @@ cron.schedule("*/10 * * * *", async () => {
           `Tracking Error (${order.shipyaari.awb}):`,
           err.message
         );
+      }
+    }
+
+    for (const order of customOrders) {
+      try {
+        const tracking = await getTracking(order.shipyaari.awb);
+        const info = tracking.data?.[0]?.trackingInfo?.[0];
+        if (!tracking.success || !info) continue;
+        order.shipyaari.trackingStatus = info.currentStatus || "";
+        order.shipyaari.trackingData = info;
+        order.shipyaari.lastSyncedAt = new Date();
+        await order.save();
+      } catch (error) {
+        console.log(`Custom Tracking Error (${order.shipyaari.awb}):`, error.message);
       }
     }
 

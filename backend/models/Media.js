@@ -19,6 +19,12 @@ const mediaSchema = new mongoose.Schema(
       type: String,
       default: "New Drop", // 🔥 default fallback
     },
+    section: {
+      type: String,
+      enum: ["latest", "vibe", "collections"],
+      default: "latest",
+      index: true,
+    },
   },
   { timestamps: true }
 );

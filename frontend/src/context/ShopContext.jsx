@@ -1,5 +1,5 @@
 
-import { createContext, useEffect, useState } from "react";
+import { createContext, useEffect, useRef, useState } from "react";
 // import { products } from "../assets/assets";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
@@ -10,6 +10,23 @@ export const ShopContext= createContext();
  
 const ShopContextProvider = (props)=>{
  
+  const [token, setToken] = useState(
+    localStorage.getItem("token") || ""
+  );
+
+  const isExpiredTokenError = (message = "") =>
+    /invalid|expired|authorized|token/i.test(message);
+
+  const handleAuthFailure = (message = "") => {
+    if (!isExpiredTokenError(message)) return false;
+
+    localStorage.removeItem("token");
+    setToken("");
+    setUser(null);
+    setCartItems({});
+    setWishlistItems([]);
+    return true;
+  };
   const currency='₹';
   const delivery_fee= 41;
   const [search,setSearch]=useState('');
@@ -21,10 +38,12 @@ const ShopContextProvider = (props)=>{
  
   const backendUrl = import.meta.env.VITE_BACKEND_URL
   const [products,setProduucts]=useState([])
+  const [media, setMedia] = useState([])
+  const mediaRequestRef = useRef(null)
+  const [wishlistItems, setWishlistItems] = useState([])
  
  
   // wishlist
-  const [wishlistItems, setWishlistItems] = useState([])
   const [appliedCoupon, setAppliedCoupon] = useState(null);
  
  
@@ -156,6 +175,24 @@ const getTotalAmount = () => {
       toast.error(error.message)
     }
   }
+
+  const getMediaData = async () => {
+    if (mediaRequestRef.current) return mediaRequestRef.current;
+
+    mediaRequestRef.current = axios.get(`${backendUrl}/api/media`)
+      .then(({ data }) => {
+        const mediaData = data.data || data || [];
+        setMedia(mediaData);
+        return mediaData;
+      })
+      .catch((error) => {
+        mediaRequestRef.current = null;
+        console.error(error);
+        return [];
+      });
+
+    return mediaRequestRef.current;
+  }
  
   // const getUserCart= async(token)=>{
   //   try {
@@ -207,12 +244,15 @@ const getTotalAmount = () => {
 
     if (response.data.success) {
       setCartItems(response.data.cartData);
-    } else {
+    } else if (!handleAuthFailure(response.data.message)) {
       toast.error(response.data.message);
     }
   } catch (error) {
-    console.log(error);
-    toast.error(error.response?.data?.message || error.message);
+    const message = error.response?.data?.message || error.message;
+    if (!handleAuthFailure(message)) {
+      console.log(error);
+      toast.error(message);
+    }
   }
 };
 
@@ -228,13 +268,14 @@ const getTotalAmount = () => {
       }
     );
 
-    console.log(response.data);
-
     if (response.data.success) {
       setUser(response.data.user);
+    } else {
+      handleAuthFailure(response.data.message);
     }
   } catch (error) {
-    console.log(error);
+    const message = error.response?.data?.message || error.message;
+    if (!handleAuthFailure(message)) console.log(error);
   }
 };
 
@@ -281,12 +322,15 @@ const getUserWishlist = async (token) => {
 
     if (response.data.success) {
       setWishlistItems(response.data.wishlist);
-    } else {
+    } else if (!handleAuthFailure(response.data.message)) {
       toast.error(response.data.message);
     }
   } catch (error) {
-    console.error(error);
-    toast.error(error.response?.data?.message || error.message);
+    const message = error.response?.data?.message || error.message;
+    if (!handleAuthFailure(message)) {
+      console.error(error);
+      toast.error(message);
+    }
   }
 };
 
@@ -361,12 +405,6 @@ const updateUserWishlist = async (productId) => {
 };
  
  
-  // wishlist
-const [token, setToken] = useState(
-  localStorage.getItem("token") || ""
-);
-
-
 const clearCart = () => {
   setCartItems({});
   localStorage.removeItem("cart");
@@ -385,19 +423,15 @@ useEffect(() => {
   useEffect(()=>{
       getProductsData()
   },[])
- 
-  useEffect(()=>{
-    if(!token && localStorage.getItem('token')){
-        setToken(localStorage.getItem('token'))
-        getUserCart(localStorage.getItem('token'))
-    }
-  },[])
- 
+
+  useEffect(() => {
+    getMediaData()
+  }, [])
  
   const value={
-      products,getProductsData,currency,delivery_fee,navigate,
+      products,getProductsData,media,getMediaData,currency,delivery_fee,navigate,
       search,setSearch,showSearch,setShowSearch,
-      cartItems,setCartItems,clearCart,addToCart,setCartItems,
+      cartItems,setCartItems,clearCart,addToCart,
       getCartCount,updateQuantity,getCartAmount, getDeliveryCharge, getTotalAmount, 
       backendUrl,token,setToken,user, setUser,  getProfileImage,
       wishlistItems, addToWishlist, getUserWishlist, setWishlistItems, updateUserWishlist,
