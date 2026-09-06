@@ -5,7 +5,7 @@ import { backendUrl } from "../App";
 
 const HeroManager = () => {
   const [heroes, setHeroes] = useState([]);
-//test
+
   useEffect(() => {
     fetchHeroes();
   }, []);

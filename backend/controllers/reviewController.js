@@ -1,6 +1,6 @@
 import reviewModel from "../models/reviewModel.js";
 
-// Get all reviews for a specific product
+
 export const getReviews = async (req, res) => {
   try {
     const productId = req.params.productId;

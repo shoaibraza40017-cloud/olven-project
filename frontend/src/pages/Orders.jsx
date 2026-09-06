@@ -25,7 +25,7 @@ const Orders = () => {
   const [showModal, setShowModal] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
   const navigate = useNavigate();
-  // const [trackingData, setTrackingData] = useState({});
+  
 
   const trackingStages = [
     "OrderPlaced",
