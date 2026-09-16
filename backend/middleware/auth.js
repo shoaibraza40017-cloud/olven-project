@@ -20,9 +20,7 @@ const authUser = async (req, res, next) => {
       return next();
     }
 
-    /**
-     * ✅ NORMAL USER TOKEN
-     */
+    
     if (!decoded.id) {
       return res.json({
         success: false,

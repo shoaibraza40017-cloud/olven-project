@@ -8,7 +8,7 @@ export default function HeroSlider({ banners }) {
   const [touchEnd, setTouchEnd] = useState(null);
   const total = banners.length;
 
-  // Minimum swipe distance
+  
   const minSwipeDistance = 50;
 
   useEffect(() => {

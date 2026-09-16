@@ -106,7 +106,7 @@ const Edit = ({token}) => {
           }else{
             toast.error(response.data.message)
           }
-          // console.log(response.data)
+          // console.log(response.data)/
 
       } catch (error) {
           console.log(error)
