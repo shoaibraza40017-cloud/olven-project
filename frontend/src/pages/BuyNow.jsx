@@ -98,6 +98,14 @@ const subtotal = useMemo(() => {
     : delivery_fee;
 }, [subtotal, delivery_fee]);
 
+  const isCodAvailable = subtotal >= FREE_DELIVERY_LIMIT;
+
+  useEffect(() => {
+    if (!isCodAvailable && paymentMethod === "COD") {
+      setPaymentMethod("RAZORPAY");
+    }
+  }, [isCodAvailable, paymentMethod]);
+
   const totalAmount = useMemo(() => {
     const discount = appliedCoupon
       ? Math.round((appliedCoupon.discount / 100) * subtotal)
@@ -219,6 +227,12 @@ const handlePlaceOrder = async () => {
     // CASH ON DELIVERY
     // ==========================
     if (paymentMethod === "COD") {
+      if (!isCodAvailable) {
+        toast.error("Cash on Delivery is only available for orders of ₹1,499 and above. Please use Online Payment.");
+        setLoading(false);
+        return;
+      }
+
       const { data } = await axios.post(
         `${backendUrl}/api/order/place`,
         orderData,
@@ -590,25 +604,34 @@ razorpay.open();
   {/* Cash On Delivery */}
 
   <label
-    className={`flex items-center justify-between border rounded-2xl p-5 cursor-pointer transition-all
+    onClick={(e) => {
+      if (!isCodAvailable) {
+        e.preventDefault();
+        toast.info("Cash on Delivery is only available on orders of ₹1,499 and above.");
+      }
+    }}
+    className={`flex items-start justify-between border rounded-2xl p-5 transition-all
       ${
-        paymentMethod === "COD"
-          ? "border-black bg-gray-50"
-          : "border-gray-200 hover:border-black"
+        !isCodAvailable
+          ? "border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed"
+          : paymentMethod === "COD"
+            ? "border-black bg-gray-50 cursor-pointer"
+            : "border-gray-200 hover:border-black cursor-pointer"
       }`}
   >
-    <div className="flex items-center gap-4">
+    <div className="flex items-start gap-4">
 
       <input
         type="radio"
-        checked={paymentMethod === "COD"}
-        onChange={() => setPaymentMethod("COD")}
-        className="accent-black"
+        disabled={!isCodAvailable}
+        checked={paymentMethod === "COD" && isCodAvailable}
+        onChange={() => isCodAvailable && setPaymentMethod("COD")}
+        className="accent-black mt-1"
       />
 
       <div>
 
-        <h3 className="font-semibold">
+        <h3 className="font-semibold text-gray-800">
 
           Cash on Delivery
 
@@ -616,52 +639,68 @@ razorpay.open();
 
         <p className="text-sm text-gray-500 mt-1">
 
-          Pay when your order arrives.
+          {isCodAvailable
+            ? "Pay when your order arrives."
+            : "Available only on orders of ₹1,499 and above."}
 
         </p>
+
+        {!isCodAvailable && subtotal > 0 && (
+          <p className="text-xs text-amber-700 font-medium mt-2">
+            💡 Add items worth <b>₹{FREE_DELIVERY_LIMIT - subtotal}</b> more to enable Cash on Delivery
+          </p>
+        )}
 
       </div>
 
     </div>
 
-    <span className="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full">
+    <span className={`text-xs px-3 py-1 rounded-full shrink-0 font-medium ${
+      isCodAvailable 
+        ? "bg-green-100 text-green-700" 
+        : "bg-amber-100 text-amber-700"
+    }`}>
 
-      Available
+      {isCodAvailable ? "Available" : "Min ₹1,499"}
 
     </span>
 
   </label>
 
-  {/* Razorpay */}
+  {/* Online Payment (Razorpay) */}
 
   <label
-    className={`flex items-center justify-between border rounded-2xl p-5 cursor-pointer transition-all
+    onClick={() => setPaymentMethod("RAZORPAY")}
+    className={`flex items-start justify-between border rounded-2xl p-5 cursor-pointer transition-all
       ${
         paymentMethod === "RAZORPAY"
           ? "border-black bg-gray-50"
           : "border-gray-200 hover:border-black"
       }`}
   >
-    <div className="flex items-center gap-4">
+    <div className="flex items-start gap-4">
 
       <input
         type="radio"
         checked={paymentMethod === "RAZORPAY"}
         onChange={() => setPaymentMethod("RAZORPAY")}
-        className="accent-black"
+        className="accent-black mt-1"
       />
 
       <div>
 
-        <h3 className="font-semibold">
-
-          Razorpay
-
-        </h3>
+        <div className="flex items-center gap-2 flex-wrap">
+          <h3 className="font-bold text-gray-800">
+            Online Payment
+          </h3>
+          <span className="text-[10px] bg-blue-100 text-blue-700 font-semibold px-2 py-0.5 rounded-full">
+            Instant & Secure
+          </span>
+        </div>
 
         <p className="text-sm text-gray-500 mt-1">
 
-          UPI, Cards, Net Banking & Wallets
+          UPI (Google Pay, PhonePe, Paytm), Credit / Debit Cards, Net Banking & Wallets
 
         </p>
 
@@ -669,7 +708,7 @@ razorpay.open();
 
     </div>
 
-    <span className="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full">
+    <span className="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full shrink-0 font-medium">
 
       Recommended
 

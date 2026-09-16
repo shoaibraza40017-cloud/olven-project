@@ -99,6 +99,14 @@ export const placeOrder = async (req, res) => {
     try {
         const userId = req.user._id;
         const { items, amount, address, orderFrom } = req.body;
+
+        if (!amount || Number(amount) < 1499) {
+            return res.status(400).json({
+                success: false,
+                message: "Cash on Delivery is only available for orders of ₹1,499 and above. Please choose Online Payment."
+            });
+        }
+
         const fixedItems = [];
         let hasAccessoriesProduct = false;
         let totalWeight = 0;

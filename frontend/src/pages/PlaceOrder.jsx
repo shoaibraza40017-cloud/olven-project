@@ -8,7 +8,6 @@ import { toast } from 'react-toastify'
 import { motion, AnimatePresence } from 'framer-motion'
 
 const PlaceOrder = () => {
-const [method, setMethod] = useState('COD')
 const [isSubmitting, setIsSubmitting] = useState(false)
 const [activeStep, setActiveStep] = useState(1)
 const { getProductsData } = useContext(ShopContext);
@@ -23,6 +22,16 @@ const {
   products,
   appliedCoupon
 } = useContext(ShopContext)
+
+const subtotal = getCartAmount();
+const isCodAvailable = subtotal >= 1499;
+const [method, setMethod] = useState(isCodAvailable ? 'COD' : 'razorpay')
+
+useEffect(() => {
+  if (!isCodAvailable && method === 'COD') {
+    setMethod('razorpay')
+  }
+}, [isCodAvailable, method])
 
 const [formData, setFormData] = useState({
   firstName: '',
@@ -216,6 +225,12 @@ const onSubmitHandler = async (event) => {
 
       case 'COD':
 
+        if (!isCodAvailable) {
+          toast.error("Cash on Delivery is only available for orders of ₹1,499 and above. Please use Online Payment.")
+          setIsSubmitting(false)
+          return
+        }
+
         const { data } = await axios.post(
           backendUrl + "/api/order/place",
           orderData,
@@ -399,7 +414,7 @@ const onSubmitHandler = async (event) => {
               <Title text1={"PAYMENT"} text2={"METHOD"} />
               
               <div className='mt-4 space-y-3'>
-                {/* Razorpay Option */}
+                {/* Online Payment (Razorpay) Option */}
                 <motion.div
                   variants={paymentMethodVariants}
                   initial="initial"
@@ -421,40 +436,63 @@ const onSubmitHandler = async (event) => {
                       transition={{ type: "spring", stiffness: 500, damping: 30 }}
                     />
                   )}
-                  <div className='flex items-center gap-3'>
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all duration-300 ${
-                      method === 'razorpay' ? 'border-black' : 'border-gray-300'
-                    }`}>
-                      {method === 'razorpay' && (
-                        <motion.div
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          className="w-3 h-3 bg-black rounded-full"
-                        />
-                      )}
+                  <div className='flex items-start justify-between gap-3'>
+                    <div className='flex items-start gap-3'>
+                      <div className={`w-5 h-5 mt-0.5 rounded-full border-2 flex items-center justify-center transition-all duration-300 shrink-0 ${
+                        method === 'razorpay' ? 'border-black' : 'border-gray-300'
+                      }`}>
+                        {method === 'razorpay' && (
+                          <motion.div
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            className="w-3 h-3 bg-black rounded-full"
+                          />
+                        )}
+                      </div>
+                      <div>
+                        <div className='flex items-center gap-2 flex-wrap'>
+                          <p className='text-sm font-bold text-gray-800 tracking-wide'>
+                            ONLINE PAYMENT
+                          </p>
+                          <span className='text-[10px] font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full'>
+                            Instant & Secure
+                          </span>
+                        </div>
+                        <p className='text-xs text-gray-500 mt-1 leading-relaxed'>
+                          UPI (GPay, PhonePe, Paytm), Credit / Debit Cards, Net Banking & Wallets
+                        </p>
+                      </div>
                     </div>
                     <img 
                       src={assets.razorpay_logo} 
                       alt="Razorpay" 
-                      className='h-6 object-contain'
+                      className='h-5 object-contain shrink-0 mt-0.5'
                     />
                   </div>
                 </motion.div>
 
-                {/* COD Option - Uncomment if needed */}
+                {/* COD Option */}
                 <motion.div
-                  variants={paymentMethodVariants}
+                  variants={isCodAvailable ? paymentMethodVariants : {}}
                   initial="initial"
-                  whileHover="hover"
-                  whileTap="tap"
-                  onClick={() => setMethod('COD')}
-                  className={`relative overflow-hidden rounded-xl border-2 p-4 cursor-pointer transition-all duration-300 ${
-                    method === 'COD' 
-                      ? 'border-black bg-black/5' 
-                      : 'border-gray-200 hover:border-gray-300'
+                  whileHover={isCodAvailable ? "hover" : undefined}
+                  whileTap={isCodAvailable ? "tap" : undefined}
+                  onClick={() => {
+                    if (isCodAvailable) {
+                      setMethod('COD');
+                    } else {
+                      toast.info("Cash on Delivery is only available on orders of ₹1,499 and above.");
+                    }
+                  }}
+                  className={`relative overflow-hidden rounded-xl border-2 p-4 transition-all duration-300 ${
+                    !isCodAvailable
+                      ? 'border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed'
+                      : method === 'COD' 
+                        ? 'border-black bg-black/5 cursor-pointer' 
+                        : 'border-gray-200 hover:border-gray-300 cursor-pointer'
                   }`}
                 >
-                  {method === 'COD' && (
+                  {method === 'COD' && isCodAvailable && (
                     <motion.div
                       layoutId="paymentIndicator"
                       className="absolute top-2 right-2 w-4 h-4 bg-black rounded-full"
@@ -462,21 +500,44 @@ const onSubmitHandler = async (event) => {
                       animate={{ scale: 1 }}
                     />
                   )}
-                  <div className='flex items-center gap-3'>
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all duration-300 ${
-                      method === 'COD' ? 'border-black' : 'border-gray-300'
-                    }`}>
-                      {method === 'COD' && (
-                        <motion.div
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          className="w-3 h-3 bg-black rounded-full"
-                        />
-                      )}
+                  <div className='flex items-start justify-between gap-3'>
+                    <div className='flex items-start gap-3'>
+                      <div className={`w-5 h-5 mt-0.5 rounded-full border-2 flex items-center justify-center transition-all duration-300 shrink-0 ${
+                        method === 'COD' && isCodAvailable ? 'border-black' : 'border-gray-300'
+                      }`}>
+                        {method === 'COD' && isCodAvailable && (
+                          <motion.div
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            className="w-3 h-3 bg-black rounded-full"
+                          />
+                        )}
+                      </div>
+                      <div>
+                        <div className='flex items-center gap-2'>
+                          <p className='text-sm font-semibold text-gray-800'>
+                            CASH ON DELIVERY
+                          </p>
+                        </div>
+                        <p className='text-xs text-gray-500 mt-1 leading-relaxed'>
+                          {isCodAvailable 
+                            ? 'Pay with cash when your package arrives.' 
+                            : 'Available only on orders of ₹1,499 and above.'}
+                        </p>
+                        {!isCodAvailable && subtotal > 0 && (
+                          <p className='text-[11px] text-amber-700 font-medium mt-1.5'>
+                            💡 Add items worth <b>₹{1499 - subtotal}</b> more to unlock Cash on Delivery
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    <p className='text-sm font-medium text-gray-700'>
-                      CASH ON DELIVERY
-                    </p>
+                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                      isCodAvailable 
+                        ? 'bg-green-100 text-green-700' 
+                        : 'bg-amber-100 text-amber-700'
+                    }`}>
+                      {isCodAvailable ? 'Available' : 'Min ₹1,499'}
+                    </span>
                   </div>
                 </motion.div>
               </div>
