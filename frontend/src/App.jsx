@@ -1,4 +1,4 @@
-import eact, { useEffect } from "react";
+import React, { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -7,7 +7,7 @@ import "aos/dist/aos.css";
 import Navbar from "./components/Navbar";
 import SearchBar from "./components/SearchBar";
 import Footer from "./components/Footer";
-import Home from "./pages/Home";
+// import Home from "./pages/Home";
 import Collection from "./pages/Collection";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
@@ -76,7 +76,7 @@ const App = () => {
       {!isAuthPage && <SearchBar />}
 
       <Routes>
-        <Route path="/" element={<Home />} />
+        {/*<Route path="/" element={<Home />} />*/}
         <Route path="/profile" element={<Profile />} />
         <Route path="/collection" element={<Collection />} />
         {/* <Route path="/avish" element={<Avish />} /> */}
